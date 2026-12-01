@@ -9,7 +9,7 @@
     <meta name="author" content="KIMI Properties">
     <meta name="geo.region" content="IN-MH">
     <meta name="geo.placename" content="Nagpur">
-    <link rel="canonical" href="https://kimiproperties.in/listings/resale-2-bhk-flat-for-sale-manish-nagar-nagpur-6a9c4b4d631aa569b275a728">
+    <link rel="canonical" href="https://www.kimiproperties.in/listings/resale-2-bhk-flat-for-sale-manish-nagar-nagpur-6a9c4b4d631aa569b275a728">
 
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website">
@@ -35,19 +35,19 @@
       "@type": "ListItem",
       "position": 1,
       "name": "Home",
-      "item": "https://kimiproperties.in/"
+      "item": "https://www.kimiproperties.in/"
     },
     {
       "@type": "ListItem",
       "position": 2,
       "name": "Properties",
-      "item": "https://kimiproperties.in/properties"
+      "item": "https://www.kimiproperties.in/properties"
     },
     {
       "@type": "ListItem",
       "position": 3,
       "name": "Resale 2 BHK Flat for Sale – Manish Nagar, Nagpur",
-      "item": "https://kimiproperties.in/listings/resale-2-bhk-flat-for-sale-manish-nagar-nagpur-6a9c4b4d631aa569b275a728"
+      "item": "https://www.kimiproperties.in/listings/resale-2-bhk-flat-for-sale-manish-nagar-nagpur-6a9c4b4d631aa569b275a728"
     }
   ]
 }
@@ -58,7 +58,7 @@
   "@type": "RealEstateListing",
   "name": "Resale 2 BHK Flat for Sale – Manish Nagar, Nagpur",
   "description": "🏠 Property Type: 2 BHK Flat\n🔄 Transaction: Resale\n📍 Location: Manish Nagar, Nagpur\n💰 Price: ₹53 Lakh\n🤝 Price: Negotiable\n🔑 Status: Ready to Move\n🏡 Purpose: For Sale\nअगर आप comfortable location में Ready-to-Move 2 BHK flat की तलाश कर रहे हैं, तो यह property आपके लिए एक अच्छा विकल्प हो सकती है।\n📞 For more details, site visit & booking, contact KiMiProperties 9696976950",
-  "url": "https://kimiproperties.in/listings/resale-2-bhk-flat-for-sale-manish-nagar-nagpur-6a9c4b4d631aa569b275a728",
+  "url": "https://www.kimiproperties.in/listings/resale-2-bhk-flat-for-sale-manish-nagar-nagpur-6a9c4b4d631aa569b275a728",
   "image": "https://ohqsrhswsjqiuagprwii.supabase.co/storage/v1/object/public/kimi-properties/1788627584392-qxi1wgbf1i.jpeg",
   "datePosted": "2026-09-05T17:03:09.683Z",
   "offers": {
@@ -568,9 +568,13 @@
         // Update canonical dynamically to SEO slug URL
         try {
             const slugBase = String(prop.name || 'property').toLowerCase().replace(/[^\x00-\x7F]/g, ' ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60).replace(/-+$/g, '') || 'property';
-            const canonicalUrl = `https://kimiproperties.in/listings/${slugBase}-${prop._id || prop.id}`;
+            const canonicalUrl = `https://www.kimiproperties.in/listings/${slugBase}-${prop._id || prop.id}`;
             const canonLink = document.querySelector('link[rel="canonical"]');
             if (canonLink) canonLink.href = canonicalUrl;
+            const robotsMetaDynamic = document.querySelector('meta[name="robots"]');
+            if (robotsMetaDynamic && window.location.pathname.startsWith('/listings/')) {
+                robotsMetaDynamic.content = 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
+            }
         } catch(e) {}
 
         // Fetch full media separately for detail view
@@ -626,7 +630,7 @@
                 "name": cleanName,
                 "description": prop.description || descContent,
                 "url": window.location.href,
-                "image": (prop.images && prop.images[0]) || "https://kimiproperties.in/assets/logo.png",
+                "image": (prop.images && prop.images[0]) || "https://www.kimiproperties.in/assets/logo.png",
                 "datePosted": prop.createdAt || new Date().toISOString(),
                 "offers": {
                     "@type": "Offer",

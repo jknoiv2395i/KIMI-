@@ -233,7 +233,7 @@ const GUIDES_DATA = [
     }
 ];
 
-function renderSharedHead({ title, metaDesc, canonicalUrl, ogImage = 'https://kimiproperties.in/assets/logo.png', schemas = [], depthPrefix = '/' }) {
+function renderSharedHead({ title, metaDesc, canonicalUrl, ogImage = 'https://www.kimiproperties.in/assets/logo.png', schemas = [], depthPrefix = '/' }) {
     const schemaScripts = schemas.map(s => `    <script type="application/ld+json">\n${JSON.stringify(s, null, 2)}\n    </script>`).join('\n');
     return `<!DOCTYPE html>
 <html lang="en">
@@ -418,15 +418,15 @@ function buildGuidesPages() {
             "@context": "https://schema.org",
             "@type": "CollectionPage",
             "name": "Nagpur Real Estate Buying & Investment Guides",
-            "url": "https://kimiproperties.in/guides",
+            "url": "https://www.kimiproperties.in/guides",
             "description": "Practical checklists and corridor guides for MIDC industrial sheds, commercial leasing, homes, home loans, and 7/12 agricultural land in Nagpur."
         },
         {
             "@context": "https://schema.org",
             "@type": "BreadcrumbList",
             "itemListElement": [
-                { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://kimiproperties.in/" },
-                { "@type": "ListItem", "position": 2, "name": "Guides", "item": "https://kimiproperties.in/guides" }
+                { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://www.kimiproperties.in/" },
+                { "@type": "ListItem", "position": 2, "name": "Guides", "item": "https://www.kimiproperties.in/guides" }
             ]
         }
     ];
@@ -442,7 +442,7 @@ function buildGuidesPages() {
     const guidesHubHtml = `${renderSharedHead({
         title: 'Nagpur Property Buying & MIDC Investment Guides | KIMI Properties',
         metaDesc: 'Practical Nagpur real estate guides covering Butibori & Hingna MIDC investments, 7/12 land verification, residential areas, home loans, and MahaRERA.',
-        canonicalUrl: 'https://kimiproperties.in/guides',
+        canonicalUrl: 'https://www.kimiproperties.in/guides',
         schemas: hubSchema
     })}
 <body>
@@ -469,7 +469,7 @@ ${renderSharedFooterAndScripts()}`;
     fs.mkdirSync(guidesDir, { recursive: true });
 
     for (const g of GUIDES_DATA) {
-        const canonical = `https://kimiproperties.in/guides/${g.slug}`;
+        const canonical = `https://www.kimiproperties.in/guides/${g.slug}`;
         const schemas = [
             {
                 "@context": "https://schema.org",
@@ -482,20 +482,20 @@ ${renderSharedFooterAndScripts()}`;
                 "author": {
                     "@type": "Person",
                     "name": "Founder & Principal Property Advisor, KIMI Properties",
-                    "url": "https://kimiproperties.in/about"
+                    "url": "https://www.kimiproperties.in/about"
                 },
                 "publisher": {
                     "@type": "Organization",
                     "name": "KIMI Properties",
-                    "logo": { "@type": "ImageObject", "url": "https://kimiproperties.in/assets/logo.png" }
+                    "logo": { "@type": "ImageObject", "url": "https://www.kimiproperties.in/assets/logo.png" }
                 }
             },
             {
                 "@context": "https://schema.org",
                 "@type": "BreadcrumbList",
                 "itemListElement": [
-                    { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://kimiproperties.in/" },
-                    { "@type": "ListItem", "position": 2, "name": "Guides", "item": "https://kimiproperties.in/guides" },
+                    { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://www.kimiproperties.in/" },
+                    { "@type": "ListItem", "position": 2, "name": "Guides", "item": "https://www.kimiproperties.in/guides" },
                     { "@type": "ListItem", "position": 3, "name": g.title, "item": canonical }
                 ]
             },

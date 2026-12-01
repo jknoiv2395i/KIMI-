@@ -9,7 +9,7 @@
     <meta name="author" content="KIMI Properties">
     <meta name="geo.region" content="IN-MH">
     <meta name="geo.placename" content="Nagpur">
-    <link rel="canonical" href="https://kimiproperties.in/listings/1900-sq-ft-industrial-property-for-sale-in-hingna-midc-nagpu-6a8de0582e440d3007268986">
+    <link rel="canonical" href="https://www.kimiproperties.in/listings/1900-sq-ft-industrial-property-for-sale-in-hingna-midc-nagpu-6a8de0582e440d3007268986">
 
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website">
@@ -35,19 +35,19 @@
       "@type": "ListItem",
       "position": 1,
       "name": "Home",
-      "item": "https://kimiproperties.in/"
+      "item": "https://www.kimiproperties.in/"
     },
     {
       "@type": "ListItem",
       "position": 2,
       "name": "Properties",
-      "item": "https://kimiproperties.in/properties"
+      "item": "https://www.kimiproperties.in/properties"
     },
     {
       "@type": "ListItem",
       "position": 3,
       "name": "1,900 Sq.Ft. Industrial Property for Sale in Hingna MIDC, Nagpur | ₹82 Lakh",
-      "item": "https://kimiproperties.in/listings/1900-sq-ft-industrial-property-for-sale-in-hingna-midc-nagpu-6a8de0582e440d3007268986"
+      "item": "https://www.kimiproperties.in/listings/1900-sq-ft-industrial-property-for-sale-in-hingna-midc-nagpu-6a8de0582e440d3007268986"
     }
   ]
 }
@@ -58,7 +58,7 @@
   "@type": "RealEstateListing",
   "name": "1,900 Sq.Ft. Industrial Property for Sale in Hingna MIDC, Nagpur | ₹82 Lakh",
   "description": "Hingna MIDC, Nagpur में 1900 Sq.Ft. की Industrial Property Sale के लिए उपलब्ध है।\nProperty की कुल कीमत ₹82 लाख है। Property के सभी documents clear हैं और eligible buyer के लिए लगभग 60% तक bank finance उपलब्ध हो सकता है, subject to bank approval and valuation.\nHingna MIDC की established industrial location में होने के कारण यह property industrial activity, godown, manufacturing या storage purpose के लिए suitable option है।\nGenuine buyers और serious inquiries का स्वागत है। Property visit के लिए संपर्क करें।",
-  "url": "https://kimiproperties.in/listings/1900-sq-ft-industrial-property-for-sale-in-hingna-midc-nagpu-6a8de0582e440d3007268986",
+  "url": "https://www.kimiproperties.in/listings/1900-sq-ft-industrial-property-for-sale-in-hingna-midc-nagpu-6a8de0582e440d3007268986",
   "image": "https://ohqsrhswsjqiuagprwii.supabase.co/storage/v1/object/public/kimi-properties/1787682708853-hmhhk04ta2v.jpeg",
   "datePosted": "2026-08-25T18:35:04.471Z",
   "offers": {
@@ -563,9 +563,13 @@ Genuine buyers और serious inquiries का स्वागत है। Prop
         // Update canonical dynamically to SEO slug URL
         try {
             const slugBase = String(prop.name || 'property').toLowerCase().replace(/[^\x00-\x7F]/g, ' ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60).replace(/-+$/g, '') || 'property';
-            const canonicalUrl = `https://kimiproperties.in/listings/${slugBase}-${prop._id || prop.id}`;
+            const canonicalUrl = `https://www.kimiproperties.in/listings/${slugBase}-${prop._id || prop.id}`;
             const canonLink = document.querySelector('link[rel="canonical"]');
             if (canonLink) canonLink.href = canonicalUrl;
+            const robotsMetaDynamic = document.querySelector('meta[name="robots"]');
+            if (robotsMetaDynamic && window.location.pathname.startsWith('/listings/')) {
+                robotsMetaDynamic.content = 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
+            }
         } catch(e) {}
 
         // Fetch full media separately for detail view
@@ -621,7 +625,7 @@ Genuine buyers और serious inquiries का स्वागत है। Prop
                 "name": cleanName,
                 "description": prop.description || descContent,
                 "url": window.location.href,
-                "image": (prop.images && prop.images[0]) || "https://kimiproperties.in/assets/logo.png",
+                "image": (prop.images && prop.images[0]) || "https://www.kimiproperties.in/assets/logo.png",
                 "datePosted": prop.createdAt || new Date().toISOString(),
                 "offers": {
                     "@type": "Offer",

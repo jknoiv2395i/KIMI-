@@ -1,4 +1,4 @@
-# KIMI Properties - https://kimiproperties.in
+# KIMI Properties - https://www.kimiproperties.in
 # Industrial, Commercial, Residential & Agricultural Real Estate in Nagpur
 
 User-agent: *
@@ -54,4 +54,4 @@ Allow: /
 User-agent: LinkedInBot
 Allow: /
 
-Sitemap: https://kimiproperties.in/sitemap.xml
+Sitemap: https://www.kimiproperties.in/sitemap.xml

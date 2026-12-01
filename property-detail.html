@@ -5,17 +5,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Property Details | KIMI Properties Nagpur</title>
     <meta name="description" content="View property details, photos, videos, pricing and location on KIMI Properties Nagpur. Industrial, Commercial, Residential & Agricultural properties.">
-    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+    <meta name="robots" content="noindex, follow">
     <meta name="author" content="KIMI Properties">
     <meta name="geo.region" content="IN-MH">
     <meta name="geo.placename" content="Nagpur">
-    <link rel="canonical" href="https://kimiproperties.in/property-detail">
+    <link rel="canonical" href="https://www.kimiproperties.in/property-detail">
 
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website">
     <meta property="og:title" content="Property Details | KIMI Properties Nagpur">
     <meta property="og:description" content="View property details, photos, videos, pricing and location on KIMI Properties Nagpur.">
-    <meta property="og:image" content="https://kimiproperties.in/assets/logo.png">
+    <meta property="og:image" content="https://www.kimiproperties.in/assets/logo.png">
     <meta property="og:locale" content="en_IN">
     <meta property="og:site_name" content="KIMI Properties">
 
@@ -23,7 +23,7 @@
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Property Details | KIMI Properties Nagpur">
     <meta name="twitter:description" content="View property details, photos, videos, pricing and location on KIMI Properties Nagpur.">
-    <meta name="twitter:image" content="https://kimiproperties.in/assets/logo.png">
+    <meta name="twitter:image" content="https://www.kimiproperties.in/assets/logo.png">
 
     <!-- BreadcrumbList Schema -->
     <script type="application/ld+json">
@@ -31,9 +31,9 @@
       "@context": "https://schema.org",
       "@type": "BreadcrumbList",
       "itemListElement": [
-        {"@type": "ListItem", "position": 1, "name": "Home", "item": "https://kimiproperties.in/"},
-        {"@type": "ListItem", "position": 2, "name": "Properties", "item": "https://kimiproperties.in/properties"},
-        {"@type": "ListItem", "position": 3, "name": "Property Details", "item": "https://kimiproperties.in/property-detail"}
+        {"@type": "ListItem", "position": 1, "name": "Home", "item": "https://www.kimiproperties.in/"},
+        {"@type": "ListItem", "position": 2, "name": "Properties", "item": "https://www.kimiproperties.in/properties"},
+        {"@type": "ListItem", "position": 3, "name": "Property Details", "item": "https://www.kimiproperties.in/property-detail"}
       ]
     }
     </script>
@@ -525,9 +525,13 @@
         // Update canonical dynamically to SEO slug URL
         try {
             const slugBase = String(prop.name || 'property').toLowerCase().replace(/[^\x00-\x7F]/g, ' ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60).replace(/-+$/g, '') || 'property';
-            const canonicalUrl = `https://kimiproperties.in/listings/${slugBase}-${prop._id || prop.id}`;
+            const canonicalUrl = `https://www.kimiproperties.in/listings/${slugBase}-${prop._id || prop.id}`;
             const canonLink = document.querySelector('link[rel="canonical"]');
             if (canonLink) canonLink.href = canonicalUrl;
+            const robotsMetaDynamic = document.querySelector('meta[name="robots"]');
+            if (robotsMetaDynamic && window.location.pathname.startsWith('/listings/')) {
+                robotsMetaDynamic.content = 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
+            }
         } catch(e) {}
 
         // Fetch full media separately for detail view
@@ -583,7 +587,7 @@
                 "name": cleanName,
                 "description": prop.description || descContent,
                 "url": window.location.href,
-                "image": (prop.images && prop.images[0]) || "https://kimiproperties.in/assets/logo.png",
+                "image": (prop.images && prop.images[0]) || "https://www.kimiproperties.in/assets/logo.png",
                 "datePosted": prop.createdAt || new Date().toISOString(),
                 "offers": {
                     "@type": "Offer",

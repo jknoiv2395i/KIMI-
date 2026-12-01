@@ -9,7 +9,7 @@
     <meta name="author" content="KIMI Properties">
     <meta name="geo.region" content="IN-MH">
     <meta name="geo.placename" content="Nagpur">
-    <link rel="canonical" href="https://kimiproperties.in/listings/6000-sqft-godoun-for-sell-in-butibori-midc-6a9a6ed7cb23e0ea62d16244">
+    <link rel="canonical" href="https://www.kimiproperties.in/listings/6000-sqft-godoun-for-sell-in-butibori-midc-6a9a6ed7cb23e0ea62d16244">
 
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website">
@@ -35,19 +35,19 @@
       "@type": "ListItem",
       "position": 1,
       "name": "Home",
-      "item": "https://kimiproperties.in/"
+      "item": "https://www.kimiproperties.in/"
     },
     {
       "@type": "ListItem",
       "position": 2,
       "name": "Properties",
-      "item": "https://kimiproperties.in/properties"
+      "item": "https://www.kimiproperties.in/properties"
     },
     {
       "@type": "ListItem",
       "position": 3,
       "name": "6,000 Sq.Ft. Industrial Godown for Sale in Butibori MIDC, Nagpur",
-      "item": "https://kimiproperties.in/listings/6000-sqft-godoun-for-sell-in-butibori-midc-6a9a6ed7cb23e0ea62d16244"
+      "item": "https://www.kimiproperties.in/listings/6000-sqft-godoun-for-sell-in-butibori-midc-6a9a6ed7cb23e0ea62d16244"
     }
   ]
 }
@@ -58,7 +58,7 @@
   "@type": "RealEstateListing",
   "name": "6,000 Sq.Ft. Industrial Godown for Sale in Butibori MIDC, Nagpur",
   "description": " MIDC Approved Industrial Plot with 6000 Sq.Ft PEB Shed Structure for Sale in Butibori MIDC, Nagpur - Block C. Clear Title Property, Ready to Move. Suitable for Factory, Godown, Warehouse & Manufacturing Unit. With Power, Water Connection and Wide Approach Road.",
-  "url": "https://kimiproperties.in/listings/6000-sqft-godoun-for-sell-in-butibori-midc-6a9a6ed7cb23e0ea62d16244",
+  "url": "https://www.kimiproperties.in/listings/6000-sqft-godoun-for-sell-in-butibori-midc-6a9a6ed7cb23e0ea62d16244",
   "image": "https://ohqsrhswsjqiuagprwii.supabase.co/storage/v1/object/public/kimi-properties/1788505265949-72jjw0l2qmx.jpeg",
   "datePosted": "2026-09-04T07:10:15.299Z",
   "offers": {
@@ -560,9 +560,13 @@
         // Update canonical dynamically to SEO slug URL
         try {
             const slugBase = String(prop.name || 'property').toLowerCase().replace(/[^\x00-\x7F]/g, ' ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60).replace(/-+$/g, '') || 'property';
-            const canonicalUrl = `https://kimiproperties.in/listings/${slugBase}-${prop._id || prop.id}`;
+            const canonicalUrl = `https://www.kimiproperties.in/listings/${slugBase}-${prop._id || prop.id}`;
             const canonLink = document.querySelector('link[rel="canonical"]');
             if (canonLink) canonLink.href = canonicalUrl;
+            const robotsMetaDynamic = document.querySelector('meta[name="robots"]');
+            if (robotsMetaDynamic && window.location.pathname.startsWith('/listings/')) {
+                robotsMetaDynamic.content = 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
+            }
         } catch(e) {}
 
         // Fetch full media separately for detail view
@@ -618,7 +622,7 @@
                 "name": cleanName,
                 "description": prop.description || descContent,
                 "url": window.location.href,
-                "image": (prop.images && prop.images[0]) || "https://kimiproperties.in/assets/logo.png",
+                "image": (prop.images && prop.images[0]) || "https://www.kimiproperties.in/assets/logo.png",
                 "datePosted": prop.createdAt || new Date().toISOString(),
                 "offers": {
                     "@type": "Offer",

@@ -9,7 +9,7 @@
     <meta name="author" content="KIMI Properties">
     <meta name="geo.region" content="IN-MH">
     <meta name="geo.placename" content="Nagpur">
-    <link rel="canonical" href="https://kimiproperties.in/listings/wanadongri-2-bhk-flat-30-6a7f0d4fdf2c0a282416a8f6">
+    <link rel="canonical" href="https://www.kimiproperties.in/listings/wanadongri-2-bhk-flat-30-6a7f0d4fdf2c0a282416a8f6">
 
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website">
@@ -35,19 +35,19 @@
       "@type": "ListItem",
       "position": 1,
       "name": "Home",
-      "item": "https://kimiproperties.in/"
+      "item": "https://www.kimiproperties.in/"
     },
     {
       "@type": "ListItem",
       "position": 2,
       "name": "Properties",
-      "item": "https://kimiproperties.in/properties"
+      "item": "https://www.kimiproperties.in/properties"
     },
     {
       "@type": "ListItem",
       "position": 3,
       "name": "2 BHK Flat for Sale in Wanadongri, Nagpur (₹30 Lakh)",
-      "item": "https://kimiproperties.in/listings/wanadongri-2-bhk-flat-30-6a7f0d4fdf2c0a282416a8f6"
+      "item": "https://www.kimiproperties.in/listings/wanadongri-2-bhk-flat-30-6a7f0d4fdf2c0a282416a8f6"
     }
   ]
 }
@@ -58,7 +58,7 @@
   "@type": "RealEstateListing",
   "name": "2 BHK Flat for Sale in Wanadongri, Nagpur (₹30 Lakh)",
   "description": "2 BHK Flat for Sale in Wanadongri, Nagpur – Krishna Apartment\n\nReady-to-move 2 BHK residential flat available for sale in Krishna Apartment, Wanadongri. The flat is located on the 1st Floor and is suitable for both family living and investment.\n\n📍 Location: Wanadongri, Nagpur\n🏢 Project: Krishna Apartment\n🛏️ Configuration: 2 BHK\n🏠 Floor: 1st Floor\n💰 Owner Asking Price: ₹300000\n\nInterested buyers can contact us for more details and to schedule a site visit.",
-  "url": "https://kimiproperties.in/listings/wanadongri-2-bhk-flat-30-6a7f0d4fdf2c0a282416a8f6",
+  "url": "https://www.kimiproperties.in/listings/wanadongri-2-bhk-flat-30-6a7f0d4fdf2c0a282416a8f6",
   "image": "https://ohqsrhswsjqiuagprwii.supabase.co/storage/v1/object/public/kimi-properties/1788184246658-og3zhr3a8h.jpeg",
   "datePosted": "2026-08-14T12:42:55.100Z",
   "offers": {
@@ -570,9 +570,13 @@ Interested buyers can contact us for more details and to schedule a site visit.<
         // Update canonical dynamically to SEO slug URL
         try {
             const slugBase = String(prop.name || 'property').toLowerCase().replace(/[^\x00-\x7F]/g, ' ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60).replace(/-+$/g, '') || 'property';
-            const canonicalUrl = `https://kimiproperties.in/listings/${slugBase}-${prop._id || prop.id}`;
+            const canonicalUrl = `https://www.kimiproperties.in/listings/${slugBase}-${prop._id || prop.id}`;
             const canonLink = document.querySelector('link[rel="canonical"]');
             if (canonLink) canonLink.href = canonicalUrl;
+            const robotsMetaDynamic = document.querySelector('meta[name="robots"]');
+            if (robotsMetaDynamic && window.location.pathname.startsWith('/listings/')) {
+                robotsMetaDynamic.content = 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
+            }
         } catch(e) {}
 
         // Fetch full media separately for detail view
@@ -628,7 +632,7 @@ Interested buyers can contact us for more details and to schedule a site visit.<
                 "name": cleanName,
                 "description": prop.description || descContent,
                 "url": window.location.href,
-                "image": (prop.images && prop.images[0]) || "https://kimiproperties.in/assets/logo.png",
+                "image": (prop.images && prop.images[0]) || "https://www.kimiproperties.in/assets/logo.png",
                 "datePosted": prop.createdAt || new Date().toISOString(),
                 "offers": {
                     "@type": "Offer",

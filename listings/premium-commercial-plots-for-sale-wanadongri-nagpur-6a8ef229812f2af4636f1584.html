@@ -9,7 +9,7 @@
     <meta name="author" content="KIMI Properties">
     <meta name="geo.region" content="IN-MH">
     <meta name="geo.placename" content="Nagpur">
-    <link rel="canonical" href="https://kimiproperties.in/listings/premium-commercial-plots-for-sale-wanadongri-nagpur-6a8ef229812f2af4636f1584">
+    <link rel="canonical" href="https://www.kimiproperties.in/listings/premium-commercial-plots-for-sale-wanadongri-nagpur-6a8ef229812f2af4636f1584">
 
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website">
@@ -35,19 +35,19 @@
       "@type": "ListItem",
       "position": 1,
       "name": "Home",
-      "item": "https://kimiproperties.in/"
+      "item": "https://www.kimiproperties.in/"
     },
     {
       "@type": "ListItem",
       "position": 2,
       "name": "Properties",
-      "item": "https://kimiproperties.in/properties"
+      "item": "https://www.kimiproperties.in/properties"
     },
     {
       "@type": "ListItem",
       "position": 3,
       "name": "Premium Commercial Plots for Sale | Wanadongri, Nagpur",
-      "item": "https://kimiproperties.in/listings/premium-commercial-plots-for-sale-wanadongri-nagpur-6a8ef229812f2af4636f1584"
+      "item": "https://www.kimiproperties.in/listings/premium-commercial-plots-for-sale-wanadongri-nagpur-6a8ef229812f2af4636f1584"
     }
   ]
 }
@@ -58,7 +58,7 @@
   "@type": "RealEstateListing",
   "name": "Premium Commercial Plots for Sale | Wanadongri, Nagpur",
   "description": "Premium Commercial Plots for Sale in Wanadongri, Nagpur\nWanadongri Sangam Road, Nagpur में 40 Ft Road Touch 3 प्रीमियम कमर्शियल प्लॉट बिक्री के लिए उपलब्ध हैं। यह तेजी से विकसित होने वाला क्षेत्र है, जो अपार्टमेंट, फ्लैट स्कीम, कमर्शियल बिल्डिंग और लॉन्ग-टर्म इन्वेस्टमेंट के लिए बेहतरीन विकल्प है.\nPlot Sizes:\nPlot 1 – 5,271 Sq.Ft.\nPlot 2 – 5,278 Sq.Ft.\nPlot 3 – 5,431 Sq.Ft.\nLocation Highlights:\nYCCE College – 2 मिनट\nDental College – 3 मिनट\nD-Mart – 5 मिनट\nAmravati Road – 5 मिनट\nMetro Station – लगभग 1 KM\nSamruddhi Expressway – 10 मिनट\nयह प्रॉपर्टी हाई विजिबिलिटी, आसान एक्सेस और शानदार इन्वेस्टमेंट पोटेंशियल के साथ आती है। सभी आवश्यक दस्तावेज उपलब्ध हैं।",
-  "url": "https://kimiproperties.in/listings/premium-commercial-plots-for-sale-wanadongri-nagpur-6a8ef229812f2af4636f1584",
+  "url": "https://www.kimiproperties.in/listings/premium-commercial-plots-for-sale-wanadongri-nagpur-6a8ef229812f2af4636f1584",
   "image": "https://ohqsrhswsjqiuagprwii.supabase.co/storage/v1/object/public/kimi-properties/1787752892231-d06xyzgb6s.jpeg",
   "datePosted": "2026-08-26T14:03:21.512Z",
   "offers": {
@@ -573,9 +573,13 @@ Samruddhi Expressway – 10 मिनट
         // Update canonical dynamically to SEO slug URL
         try {
             const slugBase = String(prop.name || 'property').toLowerCase().replace(/[^\x00-\x7F]/g, ' ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60).replace(/-+$/g, '') || 'property';
-            const canonicalUrl = `https://kimiproperties.in/listings/${slugBase}-${prop._id || prop.id}`;
+            const canonicalUrl = `https://www.kimiproperties.in/listings/${slugBase}-${prop._id || prop.id}`;
             const canonLink = document.querySelector('link[rel="canonical"]');
             if (canonLink) canonLink.href = canonicalUrl;
+            const robotsMetaDynamic = document.querySelector('meta[name="robots"]');
+            if (robotsMetaDynamic && window.location.pathname.startsWith('/listings/')) {
+                robotsMetaDynamic.content = 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
+            }
         } catch(e) {}
 
         // Fetch full media separately for detail view
@@ -631,7 +635,7 @@ Samruddhi Expressway – 10 मिनट
                 "name": cleanName,
                 "description": prop.description || descContent,
                 "url": window.location.href,
-                "image": (prop.images && prop.images[0]) || "https://kimiproperties.in/assets/logo.png",
+                "image": (prop.images && prop.images[0]) || "https://www.kimiproperties.in/assets/logo.png",
                 "datePosted": prop.createdAt || new Date().toISOString(),
                 "offers": {
                     "@type": "Offer",

@@ -251,11 +251,17 @@ document.addEventListener('DOMContentLoaded', () => {
             dynamicLocations = content.locations;
         }
 
+        const activeUrlParams = new URLSearchParams(window.location.search);
+
         if (dynamicLocations.length > 0) {
             const locOptions = `<option value="all">Any Location</option>` + 
                               dynamicLocations.map(loc => `<option value="${loc}">${loc}</option>`).join('');
             if (heroLocation) heroLocation.innerHTML = locOptions;
-            if (propLocation) propLocation.innerHTML = locOptions;
+            if (propLocation) {
+                propLocation.innerHTML = locOptions;
+                const pLoc = activeUrlParams.get('location');
+                if (pLoc) propLocation.value = pLoc;
+            }
         }
 
         // Populate Category Dropdowns
@@ -265,7 +271,16 @@ document.addEventListener('DOMContentLoaded', () => {
             const catOptions = `<option value="all">All Types</option>` + 
                               content.categories.map(cat => `<option value="${cat}">${cat}</option>`).join('');
             if (heroType) heroType.innerHTML = catOptions;
-            if (typeFilter) typeFilter.innerHTML = catOptions;
+            if (typeFilter) {
+                typeFilter.innerHTML = catOptions;
+                const pType = activeUrlParams.get('type') || activeUrlParams.get('category');
+                if (pType) {
+                    const matchOpt = Array.from(typeFilter.options).find(opt =>
+                        opt.value === pType || opt.value.toLowerCase().includes(pType.toLowerCase())
+                    );
+                    if (matchOpt) typeFilter.value = matchOpt.value;
+                }
+            }
         }
 
         // Populate Grids
@@ -413,6 +428,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     let activeCategory = 'all';
     let activeCondition = 'all';
+    let activePurpose = 'all';
 
     function filterProperties() {
         if (!propertiesGrid) return;
@@ -428,8 +444,12 @@ document.addEventListener('DOMContentLoaded', () => {
         cards.forEach(card => {
             const cardLocation = card.getAttribute('data-location') || '';
             const cardType = card.getAttribute('data-type') || '';
+            const cardPurpose = card.getAttribute('data-purpose') || 'Buy';
             const cardTx = card.getAttribute('data-transaction') || 'New';
             const cardStatus = card.getAttribute('data-status') || '';
+
+            // Match Purpose
+            let matchPurpose = (!activePurpose || activePurpose === 'all' || cardPurpose.toLowerCase() === activePurpose.toLowerCase());
 
             // Match Location
             let matchLocation = (!locationValue || locationValue === 'all' || cardLocation === 'all' || locationValue === cardLocation || cardLocation.includes(locationValue));
@@ -455,7 +475,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             }
 
-            if (matchLocation && matchDropdownType && matchCategoryTab && matchConditionTab) {
+            if (matchPurpose && matchLocation && matchDropdownType && matchCategoryTab && matchConditionTab) {
                 card.style.display = 'flex';
                 visibleCount++;
             } else {
@@ -532,13 +552,42 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    // Hero Glass Search Bar Submission -> /properties
+    const heroSearchForm = document.getElementById('hero-search-form');
+    if (heroSearchForm) {
+        heroSearchForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const params = new URLSearchParams();
+            const purposeVal = document.getElementById('hero-purpose')?.value;
+            const locVal = document.getElementById('hero-location')?.value;
+            const typeVal = document.getElementById('hero-type')?.value;
+            const condVal = document.getElementById('hero-condition')?.value;
+            if (purposeVal && purposeVal !== 'all') params.set('purpose', purposeVal);
+            if (locVal && locVal !== 'all') params.set('location', locVal);
+            if (typeVal && typeVal !== 'all') params.set('type', typeVal);
+            if (condVal && condVal !== 'all') params.set('condition', condVal);
+            const qs = params.toString();
+            window.location.href = qs ? `/properties?${qs}` : '/properties';
+        });
+    }
+
     // Handle URL parameters for category & filters
     const urlParams = new URLSearchParams(window.location.search);
     const paramLocation = urlParams.get('location');
     const paramType = urlParams.get('type');
     const paramCategory = urlParams.get('category');
+    const paramPurpose = urlParams.get('purpose');
+    const paramCondition = urlParams.get('condition');
 
-    if (paramLocation || paramType || paramCategory) {
+    if (paramLocation || paramType || paramCategory || paramPurpose || paramCondition) {
+        if (paramPurpose) activePurpose = paramPurpose;
+        if (paramCondition) {
+            activeCondition = paramCondition;
+            conditionPillBtns.forEach(btn => {
+                const c = btn.getAttribute('data-condition');
+                btn.classList.toggle('active', c && c.toLowerCase() === paramCondition.toLowerCase());
+            });
+        }
         if (paramLocation) {
             const locEl = document.getElementById('location-filter');
             if (locEl) locEl.value = paramLocation;

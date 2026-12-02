@@ -1,3 +1,18 @@
+function getApiUrl(path) {
+    if (!path.startsWith('/')) path = '/' + path;
+    const isLocalDev = window.location.hostname === 'localhost' ||
+                       window.location.hostname === '127.0.0.1' ||
+                       window.location.hostname === '';
+    const isFileProtocol = window.location.protocol === 'file:';
+    const isDifferentPort = window.location.port && window.location.port !== '3001';
+
+    if (isFileProtocol || (isLocalDev && isDifferentPort)) {
+        return 'http://localhost:3001' + path;
+    }
+    return path;
+}
+window.getApiUrl = getApiUrl;
+
 document.addEventListener('DOMContentLoaded', () => {
     // Testimonial Carousel
     const grid = document.querySelector('.testimonials-grid');
@@ -378,21 +393,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }
 
-        function getApiUrl(path) {
-            if (!path.startsWith('/')) path = '/' + path;
-            const isLocalDev = window.location.hostname === 'localhost' || 
-                               window.location.hostname === '127.0.0.1' || 
-                               window.location.hostname === '';
-            const isFileProtocol = window.location.protocol === 'file:';
-            const isDifferentPort = window.location.port && window.location.port !== '3001';
-            
-            if (isFileProtocol || (isLocalDev && isDifferentPort)) {
-                return 'http://localhost:3001' + path;
-            }
-            return path;
-        }
-
-        // Step B: Background Fetch & Update
+        // Step B: Background Fetch & Update (uses global getApiUrl)
         try {
             console.log("fetchFrontendData: fetching fresh content from API");
             const res = await fetch(getApiUrl('/api/content'));
@@ -782,6 +783,22 @@ document.addEventListener('DOMContentLoaded', () => {
     setInterval(flushBuffer, 3000);
 })();
 
+// Shared WhatsApp dispatcher (never fails silently on popup-blocked browsers)
+function dispatchToWhatsApp(waUrl) {
+    let opened = false;
+    try {
+        const win = window.open(waUrl, '_blank', 'noopener,noreferrer');
+        if (win && !win.closed && typeof win.closed !== 'undefined') {
+            opened = true;
+        }
+    } catch (e) {}
+
+    if (!opened) {
+        window.location.href = waUrl;
+    }
+    return opened;
+}
+
 // Free Property Valuation Lead Handler
 window.handleValuationSubmit = function(event) {
     event.preventDefault();
@@ -802,37 +819,45 @@ window.handleValuationSubmit = function(event) {
         timestamp: new Date().toISOString()
     };
 
-    // Store lead locally for Admin Panel inspection
+    const waMessage = `*New Property Valuation Lead — KIMI Properties*\n\n` +
+                      `*Name:* ${leadData.name}\n` +
+                      `*Phone:* ${leadData.phone}\n` +
+                      `*Location:* ${leadData.location}\n` +
+                      `*Source:* ${window.location.href}`;
+    const waUrl = `https://wa.me/919696976950?text=${encodeURIComponent(waMessage)}`;
+
     try {
         const leads = JSON.parse(localStorage.getItem('kimi_valuation_leads') || '[]');
         leads.unshift(leadData);
         localStorage.setItem('kimi_valuation_leads', JSON.stringify(leads));
-    } catch(err) {}
+    } catch (err) {}
 
-    // Post event to backend API and dispatch lead
-    fetch(getApiUrl('/api/contact/submit'), {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-            name: leadData.name,
-            phone: leadData.phone,
-            requirement: 'Free Property Valuation in ' + leadData.location,
-            location: leadData.location,
-            type: 'Valuation Lead'
-        })
-    }).catch(err => console.log('Lead dispatch locally buffered'));
+    try {
+        fetch(getApiUrl('/api/contact/submit'), {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            keepalive: true,
+            body: JSON.stringify({
+                name: leadData.name,
+                phone: leadData.phone,
+                requirement: 'Free Property Valuation in ' + leadData.location,
+                location: leadData.location,
+                type: 'Valuation Lead'
+            })
+        }).catch(() => {});
 
-    fetch(getApiUrl('/api/analytics/events'), {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ type: 'valuation_lead', leadData })
-    }).catch(err => console.log('Lead saved locally'));
+        fetch(getApiUrl('/api/analytics/events'), {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            keepalive: true,
+            body: JSON.stringify({ type: 'valuation_lead', leadData })
+        }).catch(() => {});
+    } catch (err) {}
 
-    // Google Analytics 4 - Conversion Event Tracking
     if (typeof gtag === 'function') {
         gtag('event', 'generate_lead', {
             event_category: 'Leads',
-            event_label: 'Free Property Valuation - ' + (locEl.value.trim() || 'Nagpur'),
+            event_label: 'Free Property Valuation - ' + (leadData.location || 'Nagpur'),
             value: 1,
             currency: 'INR',
             transport_type: 'beacon'
@@ -846,7 +871,22 @@ window.handleValuationSubmit = function(event) {
     }
 
     if (form) form.style.display = 'none';
-    if (successMsg) successMsg.style.display = 'block';
+    if (successMsg) {
+        successMsg.style.display = 'block';
+        let waFallbackBtn = successMsg.querySelector('.val-wa-continue');
+        if (!waFallbackBtn) {
+            waFallbackBtn = document.createElement('a');
+            waFallbackBtn.className = 'val-wa-continue';
+            waFallbackBtn.style.cssText = 'display:inline-flex;align-items:center;gap:8px;margin-top:14px;padding:10px 18px;border-radius:10px;background:#25D366;color:#fff;font-weight:700;font-size:14px;text-decoration:none;';
+            waFallbackBtn.target = '_blank';
+            waFallbackBtn.rel = 'noopener noreferrer';
+            waFallbackBtn.textContent = 'Send Lead on WhatsApp →';
+            successMsg.appendChild(waFallbackBtn);
+        }
+        waFallbackBtn.href = waUrl;
+    }
+
+    dispatchToWhatsApp(waUrl);
 };
 
 // Track Property Card Click in GA4
@@ -866,6 +906,7 @@ window.trackPropertyClick = function(id, name) {
 // WhatsApp Contact Form Lead Handler
 window.handleContactSubmit = function(event) {
     event.preventDefault();
+    const form = event.target;
     const fnameEl = document.getElementById('contact-fname');
     const lnameEl = document.getElementById('contact-lname');
     const phoneEl = document.getElementById('contact-phone');
@@ -880,30 +921,40 @@ window.handleContactSubmit = function(event) {
     const email = emailEl ? emailEl.value.trim() : '';
     const message = msgEl.value.trim();
 
-    // Format message layout nicely
-    const waMessage = `*New Contact Inquiry on KIMI Properties*\n\n` +
-                      `*Name:* ${fname} ${lname}\n` +
+    if (!fname || !phone) return;
+
+    const fullName = `${fname} ${lname}`.trim();
+    const waMessage = `*New Lead Inquiry — KIMI Properties*\n\n` +
+                      `*Name:* ${fullName}\n` +
                       `*Phone:* ${phone}\n` +
-                      `*Email:* ${email || 'Not provided'}\n\n` +
-                      `*Message:* ${message}`;
+                      `*Email:* ${email || 'Not provided'}\n` +
+                      `*Requirement:* ${message}\n` +
+                      `*Page:* ${window.location.href}`;
 
-    const encodedMsg = encodeURIComponent(waMessage);
-    const waUrl = `https://wa.me/919696976950?text=${encodedMsg}`;
+    const waUrl = `https://wa.me/919696976950?text=${encodeURIComponent(waMessage)}`;
 
-    // Dispatch lead to backend CRM endpoint
-    fetch(getApiUrl('/api/contact/submit'), {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-            name: `${fname} ${lname}`.trim(),
-            phone: phone,
-            email: email,
-            requirement: message,
-            type: 'Contact Form Inquiry'
-        })
-    }).catch(err => console.log('Contact dispatch locally buffered'));
+    try {
+        const leads = JSON.parse(localStorage.getItem('kimi_contact_leads') || '[]');
+        leads.unshift({ name: fullName, phone, email, requirement: message, timestamp: new Date().toISOString() });
+        localStorage.setItem('kimi_contact_leads', JSON.stringify(leads));
+    } catch (err) {}
 
-    // Google Analytics 4 - Conversion Event Tracking
+    try {
+        fetch(getApiUrl('/api/contact/submit'), {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            keepalive: true,
+            body: JSON.stringify({
+                name: fullName,
+                phone: phone,
+                email: email,
+                requirement: message,
+                type: 'Contact Form Inquiry',
+                source: window.location.pathname || '/contact'
+            })
+        }).catch(() => {});
+    } catch (err) {}
+
     if (typeof gtag === 'function') {
         gtag('event', 'generate_lead', {
             event_category: 'Contact Form',
@@ -920,11 +971,19 @@ window.handleContactSubmit = function(event) {
         });
     }
 
-    // Clear the form inputs
-    event.target.reset();
+    let statusBox = document.getElementById('contact-wa-feedback');
+    if (!statusBox && form && form.parentElement) {
+        statusBox = document.createElement('div');
+        statusBox.id = 'contact-wa-feedback';
+        statusBox.style.cssText = 'margin-top:14px;padding:14px 16px;border-radius:12px;background:#ECFDF5;border:1px solid #A7F3D0;color:#065F46;font-size:14px;display:flex;flex-direction:column;gap:8px;';
+        form.parentElement.appendChild(statusBox);
+    }
+    if (statusBox) {
+        statusBox.innerHTML = `<strong>Inquiry saved & sending to WhatsApp...</strong><a href="${waUrl}" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;justify-content:center;padding:9px 14px;border-radius:8px;background:#25D366;color:#FFFFFF;font-weight:700;text-decoration:none;width:fit-content;">Open WhatsApp Chat →</a>`;
+    }
 
-    // Open WhatsApp URL
-    window.open(waUrl, '_blank');
+    form.reset();
+    dispatchToWhatsApp(waUrl);
 };
 
 // Auto-track WhatsApp & Phone Call conversions in Google Analytics

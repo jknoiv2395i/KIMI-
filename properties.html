@@ -62,7 +62,7 @@
     }
     </script>
     
-    <link rel="stylesheet" href="/style.css?v=3.4">
+    <link rel="stylesheet" href="/style.css?v=3.5">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -124,44 +124,84 @@
     <main id="main-content">
         <section class="search-properties-section">
         <div class="container">
-            <h1>Find Your Dream Property in Nagpur</h1>
-            
-            <div class="search-filter-wrapper">
-                <div class="search-filter-bar">
-                    <!-- Location Segment -->
-                    <div class="filter-segment">
-                        <div class="segment-icon">
-                            <img src="/assets/icon-location.webp" alt="Location filter icon" width="40" height="40" style="width: 100%; height: 100%; object-fit: contain;">
-                        </div>
-                        <div class="segment-text">
-                            <span>Location</span>
-                            <select id="location-filter" aria-label="Filter by location">
-                                <option value="all">Any Location</option>
-                            </select>
-                        </div>
+            <div class="pe-hero-head">
+                <h1>Verified Properties in Nagpur</h1>
+                <p class="pe-hero-sub">Filter active residential flats, commercial spaces, MIDC industrial sheds, and 7/12 agricultural land by location, purpose, and budget.</p>
+            </div>
+
+            <div class="properties-explorer-bar" role="region" aria-label="Property Filters">
+                <div class="pe-controls-row">
+                    <div class="pe-search-box">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                        <input type="search" id="keyword-search" placeholder="Search Butibori, Hingna, 2 BHK, shed..." aria-label="Search properties by keyword">
                     </div>
-                    
-                    <!-- Type Segment -->
-                    <div class="filter-segment">
-                        <div class="segment-icon">
-                            <img src="/assets/icon-type.webp" alt="Property type filter icon" width="40" height="40" style="width: 100%; height: 100%; object-fit: contain;">
-                        </div>
-                        <div class="segment-text">
-                            <span>Type of Property</span>
-                            <select id="type-filter" aria-label="Filter by property type">
-                                <option value="all">All Types</option>
-                                <option value="Residential (Purchase)">Residential (Purchase)</option>
-                                <option value="Residential Rental">Residential Rental</option>
-                                <option value="Commercial (Purchase)">Commercial (Purchase)</option>
-                                <option value="Commercial Rental">Commercial Rental</option>
-                                <option value="Industrial">Industrial</option>
-                                <option value="Plots">Plots</option>
-                                <option value="Agricultural Land">Agricultural Land</option>
-                            </select>
-                        </div>
+
+                    <div class="pe-select-wrap">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                        <select id="location-filter" aria-label="Filter by location">
+                            <option value="all">All Locations</option>
+                        </select>
                     </div>
-                    
-                    <button class="btn-browse-action" id="apply-filters">Browse Property</button>
+
+                    <div class="pe-select-wrap">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M5 21V7l8-4v18M19 21V11l-6-4"/></svg>
+                        <select id="type-filter" aria-label="Filter by property type">
+                            <option value="all">All Property Types</option>
+                            <option value="Residential (Purchase)">Residential (Purchase)</option>
+                            <option value="Residential Rental">Residential Rental</option>
+                            <option value="Commercial (Purchase)">Commercial (Purchase)</option>
+                            <option value="Commercial Rental">Commercial Rental</option>
+                            <option value="Industrial">Industrial</option>
+                            <option value="Plots">Plots</option>
+                            <option value="Agricultural Land">Agricultural Land</option>
+                        </select>
+                    </div>
+
+                    <div class="pe-purpose-pills" id="purpose-filter-bar" role="group" aria-label="Filter by purpose">
+                        <button type="button" class="purpose-pill-btn active" data-purpose="all">All</button>
+                        <button type="button" class="purpose-pill-btn" data-purpose="Buy">Buy</button>
+                        <button type="button" class="purpose-pill-btn" data-purpose="Rent">Rent</button>
+                    </div>
+                </div>
+
+                <div class="pe-pills-row">
+                    <div class="category-subsections-bar" id="category-subsections-bar" role="group" aria-label="Browse by category">
+                        <button type="button" class="cat-tab-btn active" data-category="all">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                            <span>All Properties</span>
+                            <span class="cat-count" data-cat-count="all"></span>
+                        </button>
+                        <button type="button" class="cat-tab-btn" data-category="Residential">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M3 7v14M21 7v14M6 11h4M14 11h4M6 16h4M14 16h4M9 3l3 4 3-4"/></svg>
+                            <span>Residential</span>
+                            <span class="cat-count" data-cat-count="Residential"></span>
+                        </button>
+                        <button type="button" class="cat-tab-btn" data-category="Commercial">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="16" y2="10"/><line x1="8" y1="14" x2="16" y2="14"/></svg>
+                            <span>Commercial</span>
+                            <span class="cat-count" data-cat-count="Commercial"></span>
+                        </button>
+                        <button type="button" class="cat-tab-btn" data-category="Industrial">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 20h20M6 20V10l4-3v3l4-3v3l4-3v13"/></svg>
+                            <span>Industrial</span>
+                            <span class="cat-count" data-cat-count="Industrial"></span>
+                        </button>
+                        <button type="button" class="cat-tab-btn" data-category="Agriculture">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22V10"/><path d="M12 10a7 7 0 0 1 7-7"/><path d="M12 10a7 7 0 0 0-7-7"/></svg>
+                            <span>Agricultural</span>
+                            <span class="cat-count" data-cat-count="Agriculture"></span>
+                        </button>
+                    </div>
+
+                    <div class="pe-condition-group">
+                        <div class="condition-subsections-bar" id="condition-subsections-bar" role="group" aria-label="Filter by condition">
+                            <span class="condition-filter-label">Condition:</span>
+                            <button type="button" class="condition-pill-btn active" data-condition="all">All</button>
+                            <button type="button" class="condition-pill-btn" data-condition="New">New Construction</button>
+                            <button type="button" class="condition-pill-btn" data-condition="Resale">Resale / Existing</button>
+                        </div>
+                        <button type="button" class="pe-reset-btn" id="reset-filters-btn" hidden>Reset Filters ✕</button>
+                    </div>
                 </div>
             </div>
         </div>
@@ -169,51 +209,16 @@
 
     <section class="properties-listing-section">
         <div class="container">
-            <!-- Category Sub-Sections Card -->
-            <div class="category-subsections-wrapper">
-                <div class="category-subsections-card">
-                    <div class="cat-card-header">
-                        <span class="cat-card-subtitle">Property Types &amp; Condition</span>
-                        <h2 class="cat-card-title">Browse By Category</h2>
-                    </div>
-                    
-                    <div class="subsections-right-group">
-                        <div class="category-subsections-bar" id="category-subsections-bar">
-                            <button class="cat-tab-btn active" data-category="all">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-                                All Properties
-                            </button>
-                            <button class="cat-tab-btn" data-category="Residential">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M3 7v14M21 7v14M6 11h4M14 11h4M6 16h4M14 16h4M9 3l3 4 3-4"/></svg>
-                                Residential
-                            </button>
-                            <button class="cat-tab-btn" data-category="Commercial">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="16" y2="10"/><line x1="8" y1="14" x2="16" y2="14"/><line x1="8" y1="18" x2="16" y2="18"/></svg>
-                                Commercial
-                            </button>
-                            <button class="cat-tab-btn" data-category="Industrial">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 20h20M6 20V10l4-3v3l4-3v3l4-3v13"/><line x1="10" y1="14" x2="10.01" y2="14"/><line x1="14" y1="14" x2="14.01" y2="14"/><line x1="18" y1="14" x2="18.01" y2="14"/></svg>
-                                Industrial
-                            </button>
-                            <button class="cat-tab-btn" data-category="Agriculture">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a10 10 0 0 0-10 10c0 5.5 4.5 10 10 10s10-4.5 10-10A10 10 0 0 0 12 2zm0 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16z"/><path d="M12 6v12M8 10l4-4 4 4"/></svg>
-                                Agricultural
-                            </button>
-                        </div>
-
-                        <!-- New vs Old / Resale Condition Segregation -->
-                        <div class="condition-subsections-bar" id="condition-subsections-bar">
-                            <span class="condition-filter-label">Segregate:</span>
-                            <button class="condition-pill-btn active" data-condition="all">All</button>
-                            <button class="condition-pill-btn" data-condition="New">✨ New Construction</button>
-                            <button class="condition-pill-btn" data-condition="Resale">🏡 Resale / Existing</button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
             <div class="results-header">
                 <div class="results-count"><span id="result-count">13</span> Properties Found</div>
+                <div class="pe-sort-wrap">
+                    <label for="sort-filter">Sort by</label>
+                    <select id="sort-filter" aria-label="Sort properties">
+                        <option value="default">Featured First</option>
+                        <option value="price-asc">Price: Low to High</option>
+                        <option value="price-desc">Price: High to Low</option>
+                    </select>
+                </div>
             </div>
 
             <div class="listings-grid" id="properties-grid">
@@ -909,6 +914,15 @@
 </div>
 <!-- SSR:END -->
 </div>
+
+            <div id="no-results-state" class="pe-empty-state" hidden>
+                <h3>No properties match those exact filters</h3>
+                <p>Try clearing a filter or broadening your locality search across Nagpur.</p>
+                <div class="pe-empty-actions">
+                    <button type="button" class="pe-empty-reset" id="empty-reset-btn">Show All Properties</button>
+                    <a href="https://wa.me/919696976950?text=Hello%20KIMI%20Properties!%20Please%20share%20matching%20Nagpur%20property%20options." target="_blank" rel="noopener noreferrer" class="pe-empty-wa">Ask Advisor on WhatsApp →</a>
+                </div>
+            </div>
         </div>
     </section>
 
@@ -1026,6 +1040,6 @@
         </a>
     </div>
     <script defer src="/property-helpers.js?v=1.0"></script>
-    <script defer src="/script.js?v=3.3"></script>
+    <script defer src="/script.js?v=3.5"></script>
 </body>
 </html>

@@ -315,7 +315,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (heroType) heroType.innerHTML = catOptions;
             if (typeFilter) {
                 typeFilter.innerHTML = catOptions;
-                const pType = activeUrlParams.get('type') || activeUrlParams.get('category');
+                const pType = activeUrlParams.get('type');
                 if (pType) {
                     const matchOpt = Array.from(typeFilter.options).find(opt =>
                         opt.value === pType || opt.value.toLowerCase().includes(pType.toLowerCase())
@@ -370,6 +370,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 });
                 const rcEl = document.getElementById('result-count');
                 if (rcEl) rcEl.textContent = propsToShow.length;
+                if (typeof updateCategoryCounts === 'function') updateCategoryCounts();
                 if (typeof filterProperties === 'function') filterProperties();
                 initScrollObserver();
             };
@@ -447,26 +448,73 @@ document.addEventListener('DOMContentLoaded', () => {
     // Start the hybrid loading sequence
     fetchFrontendData();
 
-    // Property Category Sub-Sections & Filter Logic
+    // Property Category Sub-Sections & Interactive Explorer Filter Logic
     const applyFiltersBtn = document.getElementById('apply-filters');
     const propertiesGrid = document.getElementById('properties-grid');
     const resultCountSpan = document.getElementById('result-count');
     const categoryTabBtns = document.querySelectorAll('.cat-tab-btn');
     const conditionPillBtns = document.querySelectorAll('.condition-pill-btn');
+    const purposePillBtns = document.querySelectorAll('.purpose-pill-btn');
+    const locationSelectEl = document.getElementById('location-filter');
+    const typeSelectEl = document.getElementById('type-filter');
+    const keywordInputEl = document.getElementById('keyword-search');
+    const sortSelectEl = document.getElementById('sort-filter');
+    const resetFiltersBtn = document.getElementById('reset-filters-btn');
+    const emptyStateEl = document.getElementById('no-results-state');
+    const emptyResetBtn = document.getElementById('empty-reset-btn');
 
     let activeCategory = 'all';
     let activeCondition = 'all';
     let activePurpose = 'all';
 
+    function parsePriceInr(card) {
+        const txt = (card.querySelector('.price-val')?.textContent || '').toLowerCase().replace(/,/g, '');
+        const m = txt.match(/([\d.]+)/);
+        if (!m) return 0;
+        const num = parseFloat(m[1]);
+        if (txt.includes('cr')) return num * 10000000;
+        if (txt.includes('lac') || txt.includes('lakh')) return num * 100000;
+        if (txt.includes('k')) return num * 1000;
+        return num;
+    }
+
+    function updateCategoryCounts() {
+        if (!propertiesGrid) return;
+        const cards = Array.from(propertiesGrid.querySelectorAll('.property-card'));
+        const counts = { all: cards.length, Residential: 0, Commercial: 0, Industrial: 0, Agriculture: 0 };
+        cards.forEach(c => {
+            const t = (c.getAttribute('data-type') || '').toLowerCase();
+            if (t.includes('residential') || t.includes('flat') || t.includes('bhk')) counts.Residential++;
+            if (t.includes('commercial') || t.includes('shop') || t.includes('office')) counts.Commercial++;
+            if (t.includes('industrial') || t.includes('shed') || t.includes('godown') || t.includes('midc')) counts.Industrial++;
+            if (t.includes('agri') || t.includes('land') || t.includes('farm')) counts.Agriculture++;
+        });
+        document.querySelectorAll('[data-cat-count]').forEach(badge => {
+            const key = badge.getAttribute('data-cat-count');
+            if (key && key in counts) {
+                badge.textContent = counts[key];
+            }
+        });
+    }
+
     function filterProperties() {
         if (!propertiesGrid) return;
-        const locationSelect = document.getElementById('location-filter');
-        const typeSelect = document.getElementById('type-filter');
+        const locationValue = locationSelectEl ? locationSelectEl.value : 'all';
+        const typeValue = typeSelectEl ? typeSelectEl.value : 'all';
+        const query = keywordInputEl ? keywordInputEl.value.trim().toLowerCase() : '';
+        const sortMode = sortSelectEl ? sortSelectEl.value : 'default';
 
-        const locationValue = locationSelect ? locationSelect.value : 'all';
-        const typeValue = typeSelect ? typeSelect.value : 'all';
-        
-        const cards = propertiesGrid.querySelectorAll('.property-card');
+        const cards = Array.from(propertiesGrid.querySelectorAll('.property-card'));
+
+        if (sortMode === 'price-asc' || sortMode === 'price-desc') {
+            cards.sort((a, b) => {
+                const pa = parsePriceInr(a);
+                const pb = parsePriceInr(b);
+                return sortMode === 'price-asc' ? pa - pb : pb - pa;
+            });
+            cards.forEach(c => propertiesGrid.appendChild(c));
+        }
+
         let visibleCount = 0;
 
         cards.forEach(card => {
@@ -476,24 +524,17 @@ document.addEventListener('DOMContentLoaded', () => {
             const cardTx = card.getAttribute('data-transaction') || 'New';
             const cardStatus = card.getAttribute('data-status') || '';
 
-            // Match Purpose
-            let matchPurpose = (!activePurpose || activePurpose === 'all' || cardPurpose.toLowerCase() === activePurpose.toLowerCase());
+            const matchPurpose = (!activePurpose || activePurpose === 'all' || cardPurpose.toLowerCase() === activePurpose.toLowerCase());
+            const matchLocation = (!locationValue || locationValue === 'all' || cardLocation === 'all' || locationValue === cardLocation || cardLocation.toLowerCase().includes(locationValue.toLowerCase()));
+            const matchDropdownType = (!typeValue || typeValue === 'all' || cardType === 'all' || typeValue === cardType || cardType.toLowerCase().includes(typeValue.toLowerCase()) || typeValue.toLowerCase().includes(cardType.toLowerCase()));
 
-            // Match Location
-            let matchLocation = (!locationValue || locationValue === 'all' || cardLocation === 'all' || locationValue === cardLocation || cardLocation.includes(locationValue));
-            
-            // Match Dropdown Type
-            let matchDropdownType = (!typeValue || typeValue === 'all' || cardType === 'all' || typeValue === cardType || cardType.includes(typeValue) || typeValue.includes(cardType));
-
-            // Match Category Tab (Residential, Commercial, Industrial, Agricultural)
             let matchCategoryTab = true;
             if (activeCategory && activeCategory !== 'all') {
                 const searchCat = activeCategory.toLowerCase();
                 const itemCat = cardType.toLowerCase();
-                matchCategoryTab = itemCat.includes(searchCat);
+                matchCategoryTab = itemCat.includes(searchCat) || (searchCat === 'agriculture' && itemCat.includes('agri'));
             }
 
-            // Match Condition Tab (New vs Resale)
             let matchConditionTab = true;
             if (activeCondition && activeCondition !== 'all') {
                 if (activeCondition === 'New') {
@@ -503,7 +544,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             }
 
-            if (matchPurpose && matchLocation && matchDropdownType && matchCategoryTab && matchConditionTab) {
+            let matchKeyword = true;
+            if (query) {
+                const hay = (card.innerText || '').toLowerCase();
+                matchKeyword = hay.includes(query);
+            }
+
+            if (matchPurpose && matchLocation && matchDropdownType && matchCategoryTab && matchConditionTab && matchKeyword) {
                 card.style.display = 'flex';
                 visibleCount++;
             } else {
@@ -514,25 +561,67 @@ document.addEventListener('DOMContentLoaded', () => {
         if (resultCountSpan) {
             resultCountSpan.textContent = visibleCount;
         }
+        if (emptyStateEl) {
+            emptyStateEl.hidden = visibleCount > 0;
+        }
+        if (resetFiltersBtn) {
+            const hasActive = Boolean(
+                query ||
+                (locationValue && locationValue !== 'all') ||
+                (typeValue && typeValue !== 'all') ||
+                activeCategory !== 'all' ||
+                activeCondition !== 'all' ||
+                activePurpose !== 'all'
+            );
+            resetFiltersBtn.hidden = !hasActive;
+        }
     }
 
-    // Category Tab Button Click Handlers
+    function resetAllFilters() {
+        activeCategory = 'all';
+        activeCondition = 'all';
+        activePurpose = 'all';
+        if (keywordInputEl) keywordInputEl.value = '';
+        if (locationSelectEl) locationSelectEl.value = 'all';
+        if (typeSelectEl) typeSelectEl.value = 'all';
+        if (sortSelectEl) sortSelectEl.value = 'default';
+        categoryTabBtns.forEach(b => b.classList.toggle('active', b.getAttribute('data-category') === 'all'));
+        conditionPillBtns.forEach(b => b.classList.toggle('active', b.getAttribute('data-condition') === 'all'));
+        purposePillBtns.forEach(b => b.classList.toggle('active', b.getAttribute('data-purpose') === 'all'));
+        filterProperties();
+        if (window.history.pushState) {
+            window.history.pushState({}, '', window.location.pathname);
+        }
+    }
+
+    updateCategoryCounts();
+
+    // Instant Search, Select, Purpose, Category, Condition & Sort Handlers
+    if (keywordInputEl) keywordInputEl.addEventListener('input', filterProperties);
+    if (locationSelectEl) locationSelectEl.addEventListener('change', filterProperties);
+    if (typeSelectEl) typeSelectEl.addEventListener('change', filterProperties);
+    if (sortSelectEl) sortSelectEl.addEventListener('change', filterProperties);
+    if (resetFiltersBtn) resetFiltersBtn.addEventListener('click', resetAllFilters);
+    if (emptyResetBtn) emptyResetBtn.addEventListener('click', resetAllFilters);
+
+    if (purposePillBtns.length > 0) {
+        purposePillBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                purposePillBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                activePurpose = btn.getAttribute('data-purpose') || 'all';
+                filterProperties();
+            });
+        });
+    }
+
     if (categoryTabBtns.length > 0) {
         categoryTabBtns.forEach(btn => {
             btn.addEventListener('click', () => {
                 categoryTabBtns.forEach(b => b.classList.remove('active'));
                 btn.classList.add('active');
                 activeCategory = btn.getAttribute('data-category') || 'all';
-
-                // Sync Type Dropdown if matching option exists
-                const typeSelect = document.getElementById('type-filter');
-                if (typeSelect && activeCategory !== 'all') {
-                    const matchOption = Array.from(typeSelect.options).find(opt => opt.value.toLowerCase().includes(activeCategory.toLowerCase()));
-                    if (matchOption) typeSelect.value = matchOption.value;
-                } else if (typeSelect && activeCategory === 'all') {
-                    typeSelect.value = 'all';
-                }
-
+                if (typeSelectEl) typeSelectEl.value = 'all';
                 filterProperties();
 
                 if (window.history.pushState) {
@@ -543,7 +632,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // Condition Pill Button Click Handlers (New vs Resale)
     if (conditionPillBtns.length > 0) {
         conditionPillBtns.forEach(btn => {
             btn.addEventListener('click', () => {
@@ -556,17 +644,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     if (applyFiltersBtn && propertiesGrid) {
-        applyFiltersBtn.addEventListener('click', () => {
-            filterProperties();
-            
-            // Visual feedback
-            applyFiltersBtn.style.opacity = '0.7';
-            applyFiltersBtn.textContent = 'Searching...';
-            setTimeout(() => {
-                applyFiltersBtn.style.opacity = '1';
-                applyFiltersBtn.textContent = 'Browse Property';
-            }, 400);
-        });
+        applyFiltersBtn.addEventListener('click', filterProperties);
     }
 
     // Mobile Menu Toggle
@@ -608,7 +686,13 @@ document.addEventListener('DOMContentLoaded', () => {
     const paramCondition = urlParams.get('condition');
 
     if (paramLocation || paramType || paramCategory || paramPurpose || paramCondition) {
-        if (paramPurpose) activePurpose = paramPurpose;
+        if (paramPurpose) {
+            activePurpose = paramPurpose;
+            purposePillBtns.forEach(btn => {
+                const p = btn.getAttribute('data-purpose');
+                btn.classList.toggle('active', p && p.toLowerCase() === paramPurpose.toLowerCase());
+            });
+        }
         if (paramCondition) {
             activeCondition = paramCondition;
             conditionPillBtns.forEach(btn => {

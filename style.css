@@ -5051,3 +5051,248 @@ h1, h2, h3, h4, h5, h6, .brand-text, .hero-title, .cta-title, .section-header h2
         font-size: 15.5px;
     }
 }
+
+
+/* =========================================================
+   Fluid Expand & Contract UI System Across All Mobile Presets
+   Scales proportions identically across 320px - 768px devices
+   ========================================================= */
+@media (max-width: 768px) {
+    .container {
+        padding-left: clamp(14px, 4.2vw, 24px) !important;
+        padding-right: clamp(14px, 4.2vw, 24px) !important;
+    }
+
+    .container-section,
+    .featured-section,
+    .cities-section {
+        padding-top: clamp(24px, 6.5vw, 44px) !important;
+        padding-bottom: clamp(24px, 6.5vw, 44px) !important;
+    }
+
+    .section-title {
+        font-size: clamp(23px, 6.8vw, 32px) !important;
+        line-height: 1.18 !important;
+        margin-bottom: clamp(10px, 3vw, 18px) !important;
+    }
+
+    .section-header {
+        gap: clamp(10px, 3vw, 16px) !important;
+    }
+
+    /* Hero Expand & Contract */
+    .hero-dream-canvas {
+        padding: clamp(10px, 3vw, 18px) clamp(8px, 2.8vw, 16px) clamp(16px, 4.5vw, 24px) !important;
+    }
+    .hero-dream-frame {
+        border-radius: clamp(18px, 5vw, 24px) !important;
+        padding: clamp(12px, 3.6vw, 18px) !important;
+        gap: clamp(10px, 3vw, 16px) !important;
+    }
+    .hero-dream-brand-card {
+        padding: clamp(6px, 1.8vw, 8px) clamp(8px, 2.4vw, 12px) !important;
+        gap: clamp(6px, 1.8vw, 10px) !important;
+    }
+    .hero-dream-logo-img {
+        height: clamp(18px, 5.2vw, 24px) !important;
+    }
+    .hero-dream-cta-pill {
+        font-size: clamp(11px, 3vw, 13px) !important;
+        padding: clamp(5px, 1.5vw, 7px) clamp(11px, 3.2vw, 16px) !important;
+    }
+    .hamburger.hero-dream-hamburger {
+        width: clamp(38px, 10.5vw, 44px) !important;
+        height: clamp(36px, 10vw, 42px) !important;
+        padding: clamp(8px, 2.2vw, 10px) !important;
+    }
+    .hero-dream-title {
+        font-size: clamp(28px, 8.8vw, 42px) !important;
+        line-height: 0.96 !important;
+    }
+    .hero-social-circle {
+        width: clamp(32px, 9vw, 40px) !important;
+        height: clamp(32px, 9vw, 40px) !important;
+    }
+    .hero-dream-desc {
+        font-size: clamp(12px, 3.3vw, 14px) !important;
+        line-height: 1.46 !important;
+    }
+    .hero-dream-search-dock {
+        padding: clamp(10px, 3vw, 14px) !important;
+        gap: clamp(7px, 2vw, 10px) !important;
+        border-radius: clamp(14px, 4vw, 18px) !important;
+    }
+    .hero-search-label {
+        font-size: clamp(10px, 2.8vw, 12px) !important;
+    }
+    .hero-search-select {
+        height: clamp(36px, 9.8vw, 42px) !important;
+        font-size: clamp(11.5px, 3.2vw, 13.5px) !important;
+        padding: 0 24px 0 clamp(8px, 2.4vw, 12px) !important;
+    }
+    .hero-search-btn {
+        height: clamp(40px, 11vw, 46px) !important;
+        font-size: clamp(13px, 3.6vw, 14.5px) !important;
+    }
+
+    /* Proportional Property Cards & Sliders */
+    .slider-grid {
+        gap: clamp(14px, 4vw, 22px) !important;
+    }
+    .slider-grid .property-card {
+        flex: 0 0 clamp(268px, 82vw, 360px) !important;
+        max-width: clamp(268px, 82vw, 360px) !important;
+    }
+    .slider-header-actions {
+        gap: clamp(10px, 3vw, 20px) !important;
+    }
+    .nav-btn {
+        width: clamp(40px, 11vw, 48px) !important;
+        height: clamp(40px, 11vw, 48px) !important;
+    }
+    .property-card .card-image-box {
+        height: clamp(264px, 72vw, 330px) !important;
+        min-height: clamp(264px, 72vw, 330px) !important;
+        aspect-ratio: auto !important;
+    }
+    .property-card .card-body {
+        padding: clamp(11px, 3.2vw, 16px) clamp(12px, 3.5vw, 16px) !important;
+    }
+    .property-card .price-val {
+        font-size: clamp(18px, 5vw, 22px) !important;
+    }
+    .property-card .card-title {
+        font-size: clamp(13.5px, 3.8vw, 15.5px) !important;
+        min-height: clamp(34px, 9.5vw, 42px) !important;
+    }
+    .property-card .card-location {
+        font-size: clamp(11.5px, 3.1vw, 13px) !important;
+    }
+    .property-card .specs-pill-grid {
+        gap: clamp(4px, 1.4vw, 8px) !important;
+        padding: clamp(6px, 1.8vw, 9px) 0 !important;
+    }
+    .property-card .spec-chip {
+        padding: clamp(5px, 1.5vw, 7px) clamp(3px, 1vw, 6px) !important;
+    }
+    .property-card .spec-label {
+        font-size: clamp(8.5px, 2.4vw, 10px) !important;
+    }
+    .property-card .spec-val {
+        font-size: clamp(10.5px, 2.9vw, 12px) !important;
+    }
+    .property-card .btn-primary-view {
+        font-size: clamp(12px, 3.3vw, 13.5px) !important;
+        padding: clamp(8px, 2.3vw, 11px) clamp(10px, 3vw, 16px) !important;
+    }
+    .property-card .btn-wa-direct,
+    .property-card .btn-call-direct {
+        width: clamp(34px, 9.5vw, 40px) !important;
+        height: clamp(34px, 9.5vw, 40px) !important;
+    }
+
+    /* Proportional Locations, Categories & Priority */
+    .priority-section {
+        padding: clamp(36px, 9vw, 60px) 0 !important;
+    }
+    .priority-title {
+        font-size: clamp(24px, 7.2vw, 34px) !important;
+    }
+    .priority-desc {
+        font-size: clamp(13.5px, 3.8vw, 16px) !important;
+    }
+    .benefit-card {
+        padding: clamp(14px, 4vw, 20px) !important;
+        gap: clamp(12px, 3.5vw, 16px) !important;
+    }
+    .category-card,
+    .city-card {
+        padding: clamp(12px, 3.6vw, 18px) !important;
+        gap: clamp(12px, 3.6vw, 16px) !important;
+    }
+    .city-img-box {
+        width: clamp(64px, 18.5vw, 82px) !important;
+        height: clamp(64px, 18.5vw, 82px) !important;
+        min-width: clamp(64px, 18.5vw, 82px) !important;
+        min-height: clamp(64px, 18.5vw, 82px) !important;
+    }
+    .city-info-box h3 {
+        font-size: clamp(14.5px, 4.2vw, 17.5px) !important;
+    }
+    .city-info-box p {
+        font-size: clamp(12px, 3.4vw, 14px) !important;
+    }
+
+    /* Proportional Praise, Valuation, FAQ, CTA & Contact */
+    .testimonials-praise-section {
+        padding: clamp(44px, 10vw, 72px) 0 !important;
+    }
+    .praise-main-title {
+        font-size: clamp(23px, 6.6vw, 30px) !important;
+        margin-bottom: clamp(24px, 6vw, 36px) !important;
+    }
+    .praise-card {
+        width: clamp(268px, 80vw, 355px) !important;
+        padding: clamp(18px, 5vw, 26px) !important;
+        min-height: auto !important;
+    }
+    .praise-text {
+        font-size: clamp(13.5px, 3.7vw, 15.5px) !important;
+    }
+    .valuation-section {
+        padding: clamp(40px, 10vw, 64px) 0 !important;
+    }
+    .valuation-card-box {
+        padding: clamp(20px, 5.5vw, 32px) clamp(16px, 4.5vw, 24px) !important;
+        gap: clamp(20px, 5vw, 30px) !important;
+        border-radius: clamp(18px, 5vw, 26px) !important;
+    }
+    .valuation-title {
+        font-size: clamp(22px, 6.2vw, 30px) !important;
+    }
+    .valuation-form-container {
+        padding: clamp(18px, 5vw, 26px) !important;
+    }
+    .faq-section {
+        padding: clamp(44px, 10vw, 72px) 0 !important;
+    }
+    .faq-section h2 {
+        font-size: clamp(22px, 6.4vw, 32px) !important;
+    }
+    .faq-item {
+        padding: clamp(14px, 4vw, 20px) clamp(14px, 4.2vw, 22px) !important;
+    }
+    .faq-item summary {
+        font-size: clamp(15px, 4.2vw, 18px) !important;
+    }
+    .cta-box {
+        padding: clamp(26px, 7vw, 40px) clamp(16px, 4.5vw, 22px) !important;
+        min-height: clamp(200px, 55vw, 250px) !important;
+    }
+    .cta-content {
+        max-width: 100% !important;
+    }
+    .cta-sub {
+        font-size: clamp(22px, 6.6vw, 32px) !important;
+    }
+    .cta-title {
+        font-size: clamp(19px, 5.4vw, 25px) !important;
+    }
+    .contact-header h1 {
+        font-size: clamp(26px, 7.5vw, 36px) !important;
+    }
+    .contact-form-box {
+        padding: clamp(18px, 5vw, 28px) !important;
+    }
+
+    /* Sticky Action Bar - Single Line Across Every Phone Preset */
+    .mobile-sticky-action-bar {
+        padding: clamp(8px, 2.2vw, 11px) clamp(10px, 3.2vw, 16px) !important;
+        gap: clamp(8px, 2.4vw, 12px) !important;
+    }
+    .mobile-bar-btn {
+        padding: clamp(10px, 2.8vw, 13px) clamp(8px, 2.5vw, 14px) !important;
+        font-size: clamp(12px, 3.4vw, 14.5px) !important;
+        white-space: nowrap !important;
+    }
+}

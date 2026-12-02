@@ -13,7 +13,32 @@ function getApiUrl(path) {
 }
 window.getApiUrl = getApiUrl;
 
+// Auto Expand & Contract UI Calibrator across all Mobile Presets (320px - 768px)
+function initMobilePresetAutomation() {
+    const root = document.documentElement;
+    const vw = window.innerWidth || root.clientWidth || 375;
+
+    if (vw <= 768) {
+        const clampedVw = Math.max(300, Math.min(768, vw));
+        const scale = Math.min(1.18, Math.max(0.84, clampedVw / 375));
+        root.style.setProperty('--mob-vw', clampedVw + 'px');
+        root.style.setProperty('--mob-scale', scale.toFixed(4));
+        root.dataset.mobilePreset =
+            vw < 360 ? 'compact' :
+            vw < 400 ? 'standard' :
+            vw < 480 ? 'large' : 'phablet';
+    } else {
+        root.style.removeProperty('--mob-vw');
+        root.style.removeProperty('--mob-scale');
+        root.dataset.mobilePreset = 'desktop';
+    }
+}
+initMobilePresetAutomation();
+window.addEventListener('resize', initMobilePresetAutomation, { passive: true });
+window.addEventListener('orientationchange', initMobilePresetAutomation, { passive: true });
+
 document.addEventListener('DOMContentLoaded', () => {
+    initMobilePresetAutomation();
     // Testimonial Carousel
     const grid = document.querySelector('.testimonials-grid');
     const nextBtn = document.querySelector('.control-btn.next');
@@ -39,7 +64,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const slideTo = (direction) => {
             const card = container.querySelector('.property-card');
-            const scrollAmount = card ? card.offsetWidth + 30 : 460;
+            const track = container.querySelector('.slider-grid');
+            const gapPx = track ? (parseFloat(getComputedStyle(track).gap) || 24) : 24;
+            const scrollAmount = card ? card.offsetWidth + gapPx : 460;
             const currentScroll = container.scrollLeft;
             let targetScroll = direction === 'next' ? currentScroll + scrollAmount : currentScroll - scrollAmount;
             

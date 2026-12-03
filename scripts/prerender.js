@@ -14,10 +14,157 @@ const API_BASE = process.env.SSR_API_BASE || 'http://localhost:3001';
 
 const GUIDES_DATA = [
     {
+        slug: 'butibori-midc-warehouse-rent-vs-buy',
+        topic: 'industrial',
+        topicLabel: 'Industrial & MIDC',
+        readTime: '4 min read',
+        tag: 'MIDC Cost Math',
+        title: 'Rent a Shed vs Buy a Plot in Butibori MIDC (2026 Cost Breakdown)',
+        metaDesc: 'Side-by-side 2026 math for logistics & factory owners in Butibori MIDC: ₹18–₹26/sq.ft rent vs ₹800–₹2,500/sq.ft purchase, MSEB 20–100 HP waits, and live sheds.',
+        whatItCovers: 'Exact 5-year breakeven calculation for leasing vs owning factory sheds in Butibori MIDC—plus active ready sheds you can inspect this week.',
+        lead: 'If your business pays ₹1.5 Lakh to ₹3.5 Lakh monthly warehouse rent in Nagpur, buying a built shed in Butibori MIDC often costs only slightly more per month than pure rent—while locking in industrial appreciation.',
+        sections: [
+            {
+                h2: '1. Monthly Rent vs Ownership Outflow (6,000 to 15,000 Sq.Ft.)',
+                p: 'Industrial godowns in Butibori Block B & C typically lease at ₹18 to ₹26 per sq.ft. depending on dock height, 60 ft container road touch, and overhead crane clearance.',
+                bullets: [
+                    'At ₹22/sq.ft., a 10,000 sq.ft. warehouse costs ₹2.20 Lakh/month (₹26.4 Lakh/year) with 5% annual escalation and zero equity.',
+                    'Ready resale MIDC sheds with clear BCC and 20–50 HP sanctioned power let operations start within 30 days versus 12–16 months for fresh greenfield builds.',
+                    'MSME Term Loans & CGTMSE financing cover 70%–75% of purchase value on clear-title allotment leases.'
+                ]
+            },
+            {
+                h2: '2. Hidden Checks Before Locking a Butibori Shed Deal',
+                p: 'Not every shed quoted cheaply carries compliant utility clearances. Inspect these four documents during your first visit:',
+                bullets: [
+                    'Pending MIDC Sub-Leasing or Transfer Premium: Clarify upfront whether seller or buyer pays MIDC transfer fee.',
+                    'MSEB Sanctioned Load & Transformer Sharing: Verify active 20 HP / 65 HP / 100 HP meter bills.',
+                    'Turning Radius & 60 ft Approach Road: Crucial for 32-ft container trailers and FMCG hubs.'
+                ]
+            }
+        ],
+        matchFn: (p) => {
+            const cat = (p.category || '').toLowerCase();
+            if (cat.includes('agri')) return false;
+            const hay = `${p.name || ''} ${p.location || ''} ${cat}`.toLowerCase();
+            return cat.includes('industrial') || hay.includes('butibori midc') || hay.includes('shed') || hay.includes('godown');
+        },
+        ctaHref: '/properties?category=Industrial',
+        ctaLabel: 'Browse Ready Butibori & Hingna Sheds',
+        faqs: [
+            {
+                q: 'What is the typical rent per sq.ft. for a warehouse in Butibori MIDC?',
+                a: 'Standard industrial godowns in Butibori range from ₹18 to ₹26 per sq.ft. per month depending on roof height, dock levelers, and highway touch proximity.'
+            },
+            {
+                q: 'How long does MIDC transfer permission take in Nagpur?',
+                a: 'With updated no-dues receipts, BCC, and clean allotment file submission, routine MIDC transfer clearances generally process in 4 to 8 weeks.'
+            }
+        ]
+    },
+    {
+        slug: 'nagpur-7-12-satbara-scam-red-flags',
+        topic: 'agriculture',
+        topicLabel: 'Agricultural & 7/12',
+        readTime: '5 min read',
+        tag: '7/12 Legal Alert',
+        title: '7 Red Flags on a Nagpur 7/12 Satbara Extract Before Paying Token',
+        metaDesc: 'Spot hidden co-heir disputes, bank crop loans, fragmentation limits, and missing road access on Nagpur district 7/12 extracts before paying earnest money.',
+        whatItCovers: 'A practical token-safety checklist for farm buyers around Umred Road, Parshivni, Hingna, and Amravati Road—paired with verified 7/12 listings.',
+        lead: '90% of stalled agricultural land deals around Umred Road, Parshivni, and Amravati Highway could have been avoided by reading three specific blocks of the digital 7/12 extract before handing over a token cheque.',
+        sections: [
+            {
+                h2: '1. Four Silent Traps Inside "Itar Adhikar" (Other Rights)',
+                p: 'Many buyers look only at the seller’s name on the top half of a Satbara Utara and skip the bottom-right remarks column:',
+                bullets: [
+                    'Old Society Crop Loan ("Seva Sahakari Sanstha Bogha"): Even a ₹40,000 unpaid loan freezes registry until Bank Release (Ferfar) is posted.',
+                    'Multiple Co-Heirs ("Samayik Khatedar") Missing Consent: Every brother, sister, and widowed heir listed must sign the sale deed or give registered POA.',
+                    'Kul / Protected Tenant Remarks: "Ku. Ka." entries require formal Sub-Divisional Officer (SDO) clearance before purchase.',
+                    'Reservation / Forest Buffer Overlays: Verify Taluka land-use records around Umred, Pench corridors, and highway acquisition notifications.'
+                ]
+            },
+            {
+                h2: '2. Road Access & Tukda Bandi (Fragmentation Act)',
+                p: 'A cheap per-acre rate means nothing if tractors cannot legally enter the parcel or if registration is blocked by Maharashtra Prevention of Fragmentation Act rules:',
+                bullets: [
+                    'Insist on seeing the actual Village Gut Map ("Nakasha") confirming a marked Shiv Rasta / Pandhan road touching your Survey/Gut number.',
+                    'Verify recent Government Mojni (demarcation) pillars rather than relying solely on seller rough tape measurements.',
+                    'Keep valid Shetkari (Farmer) Dakhla ready before drafting the Isar Chitti (agreement to sell).'
+                ]
+            }
+        ],
+        matchFn: (p) => {
+            const hay = `${p.name || ''} ${p.location || ''} ${p.category || ''}`.toLowerCase();
+            return hay.includes('agri') || hay.includes('acre') || hay.includes('farm') || hay.includes('umred') || hay.includes('parshivni');
+        },
+        ctaHref: '/properties?category=Agriculture',
+        ctaLabel: 'View Clear-Title 7/12 Land Listings',
+        faqs: [
+            {
+                q: 'How can I verify if a 7/12 extract around Nagpur is current?',
+                a: 'Check the digital Mahabhulekh barcode date and cross-verify recent Ferfar (Mutation Register) entries at the respective Talathi office before registry.'
+            },
+            {
+                q: 'Can KIMI Properties verify 7/12 and 8A papers before site visits?',
+                a: 'Yes. Every agricultural parcel we market undergoes preliminary 7/12, 8A, and physical road-access checks before site inspection.'
+            }
+        ]
+    },
+    {
+        slug: 'mihan-wardha-road-vs-hingna-roi',
+        topic: 'residential',
+        topicLabel: 'Residential & ROI',
+        readTime: '4 min read',
+        tag: 'Investor Comparison',
+        title: '₹50 Lakh Budget in Nagpur (2026): Wardha Road Flat vs Hingna vs Umred Land',
+        metaDesc: 'Compare rental yield and 5-year appreciation across Manish Nagar/Wanadongri 2BHK flats, Hingna commercial plots, and Umred Road farmland.',
+        whatItCovers: 'Clear comparison for buyers deciding how to deploy ₹30L–₹90L in Nagpur between rental cashflow flats, industrial sheds, and appreciation land.',
+        lead: 'Investors holding ₹30 Lakh to ₹90 Lakh in Nagpur face one common dilemma: buy a ready 2BHK apartment for steady monthly rent, pick up an industrial/commercial unit in Hingna, or hold appreciating acreage along Umred–Butibori.',
+        sections: [
+            {
+                h2: '1. Monthly Rental Yield vs Long-Term Appreciation',
+                p: 'Each Nagpur asset class behaves very differently across 3 to 7 years:',
+                bullets: [
+                    'Ready 2BHK Resale Flats (Manish Nagar / Wanadongri, ₹30L–₹55L): Immediate ₹12,000–₹20,000/month rental income (~3.2%–4.2% yield) + easy home loans + high family liquidity.',
+                    'Small Industrial Units (Hingna MIDC, ₹75L–₹95L): Stronger 6.5%–8.5% rental yields driven by engineering SMEs and spare-parts dealers.',
+                    'Clear-Title Highway Land (Umred / Amravati corridor, ₹40L–₹85L/acre): Zero monthly yield today, but historically highest capital appreciation near outer growth rings.'
+                ]
+            },
+            {
+                h2: '2. Match Your Choice to Your Horizon',
+                p: 'Choose flats if you want salaried bank leverage (80% loan) or immediate family stay. Choose Hingna / Butibori if you run or lease to B2B businesses. Choose clear-title 7/12 land only when farmer status and holding patience (5+ years) are clear.',
+                bullets: [
+                    'Avoid booking pre-launch promises far off-road without RL / NMRDA sanction.',
+                    'Always inspect 2–3 physical comps side-by-side on the same day before finalizing.'
+                ]
+            }
+        ],
+        matchFn: (p) => {
+            const hay = `${p.name || ''} ${p.location || ''} ${p.category || ''}`.toLowerCase();
+            return hay.includes('manish') || hay.includes('wanadongri') || hay.includes('hingna') || hay.includes('residential');
+        },
+        ctaHref: '/properties',
+        ctaLabel: 'Compare Active Properties Under Your Budget',
+        faqs: [
+            {
+                q: 'Which segment gives higher monthly rent in Nagpur?',
+                a: 'Verified industrial sheds and warehouses in Hingna and Butibori MIDC typically yield 6.5%–8.5% annually, compared to 3%–4% on residential flats.'
+            },
+            {
+                q: 'Is ₹30 Lakh to ₹55 Lakh enough for a ready flat in Nagpur?',
+                a: 'Yes. Verified 2BHK flats in Wanadongri and resale apartments in Manish Nagar actively trade in that exact bracket.'
+            }
+        ]
+    },
+    {
         slug: 'nagpur-investment-guide',
+        topic: 'industrial',
+        topicLabel: 'Industrial & MIDC',
+        readTime: '4 min read',
         tag: 'Investment & MIDC Zones',
         title: 'Nagpur Property Investment Guide 2026: Wardha Road, Butibori & Hingna',
         metaDesc: 'Where industrial buyers and plot investors look in Nagpur during 2026: Hingna MIDC, Butibori Block C, MIHAN SEZ, and Samruddhi corridor rates.',
+        whatItCovers: 'Corridor-by-corridor demand drivers across Butibori MIDC, Hingna Sangam Road, and Wardha Road with live matching industrial & plot listings.',
         lead: 'Industrial sheds, warehouse corridors, and residential townships around Nagpur have shifted toward three main infrastructure links: Butibori MIDC expansion, Samruddhi Mahamarg cargo connectivity, and Metro Phase 2 along Wardha Road.',
         sections: [
             {
@@ -46,6 +193,10 @@ const GUIDES_DATA = [
                 ]
             }
         ],
+        matchFn: (p) => {
+            const hay = `${p.name || ''} ${p.location || ''} ${p.category || ''}`.toLowerCase();
+            return hay.includes('industrial') || hay.includes('butibori') || hay.includes('hingna') || hay.includes('amravati');
+        },
         ctaHref: '/properties?category=Industrial',
         ctaLabel: 'Browse Active Industrial & Plot Listings',
         faqs: [
@@ -61,9 +212,13 @@ const GUIDES_DATA = [
     },
     {
         slug: 'best-residential-areas-nagpur',
+        topic: 'residential',
+        topicLabel: 'Residential Flats',
+        readTime: '4 min read',
         tag: 'Residential Corridors',
         title: 'Best Residential Areas in Nagpur for Families & Working Buyers',
         metaDesc: 'Practical comparison of Manish Nagar, Dharampeth, Wardha Road, Sadar, and Wanadongri for 2BHK/3BHK flat buyers in Nagpur.',
+        whatItCovers: 'Real ticket sizes, commute times to MIHAN/MIDC, and live verified 2BHK resale & new apartments you can visit right now.',
         lead: 'Choosing a neighborhood in Nagpur comes down to commute time, school and hospital reach, water reliability, and resale liquidity. Here is how the city’s most active residential belts compare today.',
         sections: [
             {
@@ -91,6 +246,10 @@ const GUIDES_DATA = [
                 ]
             }
         ],
+        matchFn: (p) => {
+            const hay = `${p.name || ''} ${p.location || ''} ${p.category || ''}`.toLowerCase();
+            return hay.includes('residential') || hay.includes('flat') || hay.includes('bhk') || hay.includes('manish') || hay.includes('wanadongri');
+        },
         ctaHref: '/properties?category=Residential',
         ctaLabel: 'See Verified Flats & Homes in Nagpur',
         faqs: [
@@ -106,9 +265,13 @@ const GUIDES_DATA = [
     },
     {
         slug: 'property-buying-checklist',
+        topic: 'legal',
+        topicLabel: 'Legal & Finance',
+        readTime: '5 min read',
         tag: 'Legal & 7/12 Verification',
         title: 'Property Buying Checklist in Nagpur: 7/12, 8A, MIDC & Title Search',
         metaDesc: 'Step-by-step document checklist before buying agricultural land, MIDC sheds, plots, or flats in Nagpur district, Maharashtra.',
+        whatItCovers: 'Required legal checks for agricultural land (7/12 & 8A), MIDC transfers, and NMC/NMRDA flat registries—plus verified listings.',
         lead: 'Most delays at the Nagpur sub-registrar desk happen when a missing link deed or pending mutation shows up late. Check these records before paying an earnest token.',
         sections: [
             {
@@ -140,8 +303,12 @@ const GUIDES_DATA = [
                 ]
             }
         ],
-        ctaHref: '/contact',
-        ctaLabel: 'Request Document Verification Support',
+        matchFn: (p) => {
+            const hay = `${p.name || ''} ${p.category || ''}`.toLowerCase();
+            return hay.includes('agri') || hay.includes('clear') || hay.includes('industrial') || hay.includes('residential');
+        },
+        ctaHref: '/properties',
+        ctaLabel: 'Browse Verified Title Properties',
         faqs: [
             {
                 q: 'Can non-farmers buy agricultural land in Maharashtra?',
@@ -155,9 +322,13 @@ const GUIDES_DATA = [
     },
     {
         slug: 'home-loan-guide-nagpur',
+        topic: 'legal',
+        topicLabel: 'Legal & Finance',
+        readTime: '4 min read',
         tag: 'Financing & Bank Approvals',
         title: 'Home Loan & Commercial Property Finance Guide for Nagpur Buyers',
         metaDesc: 'Required legal papers for bank loan approval on Nagpur flats, NA plots, and industrial sheds in Butibori or Hingna MIDC.',
+        whatItCovers: 'Exact property and ITR papers banks check in Nagpur so loan sanctions clear in 10 days—plus ready bank-loan-eligible properties.',
         lead: 'Banks in Nagpur run separate legal and technical valuations before releasing a sanction letter. Having the right file ready cuts processing time down from four weeks to ten days.',
         sections: [
             {
@@ -180,7 +351,11 @@ const GUIDES_DATA = [
                 ]
             }
         ],
-        ctaHref: '/properties',
+        matchFn: (p) => {
+            const hay = `${p.name || ''} ${p.category || ''}`.toLowerCase();
+            return hay.includes('residential') || hay.includes('flat') || hay.includes('industrial');
+        },
+        ctaHref: '/properties?category=Residential',
         ctaLabel: 'Browse Bank-Loan-Eligible Listings',
         faqs: [
             {
@@ -195,9 +370,13 @@ const GUIDES_DATA = [
     },
     {
         slug: 'maharera-rules-guide',
+        topic: 'legal',
+        topicLabel: 'Legal & Finance',
+        readTime: '4 min read',
         tag: 'Maharashtra Regulations',
         title: 'MahaRERA Rules for Nagpur Plot & Flat Buyers: Practical Guide',
         metaDesc: 'How Nagpur property buyers use MahaRERA to check builder track records, possession dates, carpet area definitions, and escrow rules.',
+        whatItCovers: 'How to verify P505 Nagpur MahaRERA numbers, RERA carpet area vs loading, and compare live registered & clear resale options.',
         lead: 'Under Maharashtra Real Estate Regulatory Authority (MahaRERA) rules, plotted layouts above 500 sq. meters or projects over 8 units require public disclosure before marketing.',
         sections: [
             {
@@ -218,7 +397,11 @@ const GUIDES_DATA = [
                 ]
             }
         ],
-        ctaHref: '/properties',
+        matchFn: (p) => {
+            const hay = `${p.name || ''} ${p.category || ''}`.toLowerCase();
+            return hay.includes('residential') || hay.includes('plot') || hay.includes('flat');
+        },
+        ctaHref: '/properties?category=Residential',
         ctaLabel: 'Explore Verified Nagpur Properties',
         faqs: [
             {
@@ -260,7 +443,7 @@ function renderSharedHead({ title, metaDesc, canonicalUrl, ogImage = 'https://ww
     <meta name="twitter:title" content="${escapeHtml(title)}">
     <meta name="twitter:description" content="${escapeHtml(metaDesc)}">
 ${schemaScripts}
-    <link rel="stylesheet" href="/style.css?v=3.0">
+    <link rel="stylesheet" href="/style.css?v=3.6">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -407,12 +590,24 @@ function renderSharedFooterAndScripts() {
             <span>WhatsApp Agent</span>
         </a>
     </div>
-    <script defer src="/script.js?v=3.0"></script>
+    <script defer src="/script.js?v=3.6"></script>
 </body>
 </html>`;
 }
 
-function buildGuidesPages() {
+function getMatchingProps(properties, matchFn) {
+    const matched = typeof matchFn === 'function' ? properties.filter(matchFn) : [];
+    return matched.length > 0 ? matched : properties;
+}
+
+function resolveGuideCover(matchedProps) {
+    const first = matchedProps[0];
+    if (!first) return '/assets/property-1.webp';
+    const raw = (Array.isArray(first.images) && first.images[0]) || first.image || '/assets/property-1.webp';
+    return normalizeImageFallback(raw);
+}
+
+function buildGuidesPages(properties = []) {
     const hubSchema = [
         {
             "@context": "https://schema.org",
@@ -431,17 +626,35 @@ function buildGuidesPages() {
         }
     ];
 
-    const guideCardsHtml = GUIDES_DATA.map(g => `
-        <a href="/guides/${g.slug}" class="guide-card">
-            <span class="guide-tag">${escapeHtml(g.tag)}</span>
-            <h2>${escapeHtml(g.title)}</h2>
-            <p>${escapeHtml(g.metaDesc)}</p>
-            <span class="guide-read-more">Read Practical Guide →</span>
-        </a>`).join('\n');
+    const guideCardsHtml = GUIDES_DATA.map(g => {
+        const matched = getMatchingProps(properties, g.matchFn);
+        const cover = resolveGuideCover(matched);
+        return `
+        <article class="guide-card" data-topic="${escapeHtml(g.topic || 'legal')}">
+            <a href="/guides/${g.slug}" class="guide-card-thumb" aria-label="Read ${escapeHtml(g.title)}">
+                <img src="${escapeHtml(cover)}" alt="${escapeHtml(g.title)}" width="400" height="220" loading="eager" decoding="async">
+                <span class="guide-card-match-badge">${matched.length} Verified Properties Inside</span>
+            </a>
+            <div class="guide-card-body">
+                <div class="guide-card-meta-row">
+                    <span class="guide-tag">${escapeHtml(g.tag)}</span>
+                    <span class="guide-read-time">${escapeHtml(g.readTime || '4 min read')}</span>
+                </div>
+                <h2><a href="/guides/${g.slug}" style="color:inherit;text-decoration:none;">${escapeHtml(g.title)}</a></h2>
+                <p>${escapeHtml(g.whatItCovers || g.metaDesc)}</p>
+                <div class="guide-card-actions">
+                    <a href="/guides/${g.slug}" class="guide-action-primary">Read Guide &amp; Shortlist →</a>
+                    <a href="${g.ctaHref}" class="guide-action-props">View ${matched.length} Listings ↗</a>
+                </div>
+            </div>
+        </article>`;
+    }).join('\n');
+
+    const featuredPreviewCards = properties.slice(0, 3).map(renderPropertyCardHTML).join('\n');
 
     const guidesHubHtml = `${renderSharedHead({
         title: 'Nagpur Property Buying & MIDC Investment Guides | KIMI Properties',
-        metaDesc: 'Practical Nagpur real estate guides covering Butibori & Hingna MIDC investments, 7/12 land verification, residential areas, home loans, and MahaRERA.',
+        metaDesc: 'Practical Nagpur real estate guides covering Butibori & Hingna MIDC investments, 7/12 land verification, residential areas, home loans, and MahaRERA—with verified live properties inside every guide.',
         canonicalUrl: 'https://www.kimiproperties.in/guides',
         schemas: hubSchema
     })}
@@ -454,14 +667,58 @@ ${renderSharedHeader('guides')}
                 <span class="breadcrumb-sep">/</span>
                 <span class="breadcrumb-current">Nagpur Real Estate Guides</span>
             </nav>
-            <h1 style="font-size: 40px; font-weight: 800; color: #0F172A; margin: 0 0 12px; letter-spacing: -0.5px;">Nagpur Property &amp; MIDC Buying Guides</h1>
-            <p style="font-size: 17px; color: #475569; max-width: 720px; line-height: 1.6;">Field-verified checklists prepared by our Nagpur brokerage team covering MIDC transfers, 7/12 extracts, neighborhood pricing, and MahaRERA rules.</p>
-            <div class="guides-grid">
+            <div class="guides-hero-panel">
+                <div>
+                    <h1 style="font-size: clamp(28px, 3.6vw, 40px); font-weight: 800; color: #0F172A; margin: 0 0 8px; letter-spacing: -0.5px;">Nagpur Property &amp; MIDC Buying Guides</h1>
+                    <p style="font-size: 16px; color: #475569; max-width: 720px; line-height: 1.55; margin: 0;">Field-verified checklists, local price math, and legal red flags from our Nagpur desk—each guide includes live matching properties for sale or rent.</p>
+                </div>
+                <a href="/properties" class="btn-connect" style="margin:0;white-space:nowrap;">Browse All ${properties.length} Listings →</a>
+            </div>
+
+            <div class="guides-filter-bar" id="guides-filter-bar" role="group" aria-label="Filter guides by topic">
+                <button type="button" class="guide-filter-pill active" data-topic="all">All Guides (${GUIDES_DATA.length})</button>
+                <button type="button" class="guide-filter-pill" data-topic="industrial">Industrial &amp; MIDC</button>
+                <button type="button" class="guide-filter-pill" data-topic="residential">Residential &amp; ROI</button>
+                <button type="button" class="guide-filter-pill" data-topic="agriculture">7/12 Land &amp; Red Flags</button>
+                <button type="button" class="guide-filter-pill" data-topic="legal">Legal, Loans &amp; RERA</button>
+            </div>
+
+            <div class="guides-grid" id="guides-grid">
                 ${guideCardsHtml}
             </div>
+
+            <section class="guide-related-properties" aria-label="Featured Properties Referenced Across Guides" style="margin-top: 32px;">
+                <div class="guide-related-head">
+                    <div>
+                        <h2>Active Nagpur Properties Featured in These Guides</h2>
+                        <p>Ready for inspection with 7/12, NMRDA/NIT, or MIDC allotment records verified.</p>
+                    </div>
+                    <a href="/properties" class="guide-jump-props" style="margin-left:0;">Explore All ${properties.length} Properties →</a>
+                </div>
+                <div class="guide-related-grid">
+                    ${featuredPreviewCards}
+                </div>
+            </section>
+
             ${renderAuthorBioBox()}
         </div>
     </main>
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        var pills = document.querySelectorAll('#guides-filter-bar .guide-filter-pill');
+        var cards = document.querySelectorAll('#guides-grid .guide-card');
+        pills.forEach(function(pill) {
+            pill.addEventListener('click', function() {
+                pills.forEach(function(p) { p.classList.remove('active'); });
+                pill.classList.add('active');
+                var topic = pill.getAttribute('data-topic');
+                cards.forEach(function(card) {
+                    card.style.display = (topic === 'all' || card.getAttribute('data-topic') === topic) ? 'flex' : 'none';
+                });
+            });
+        });
+    });
+    </script>
 ${renderSharedFooterAndScripts()}`;
 
     fs.writeFileSync(path.join(ROOT, 'guides.html'), guidesHubHtml, 'utf8');
@@ -470,12 +727,18 @@ ${renderSharedFooterAndScripts()}`;
 
     for (const g of GUIDES_DATA) {
         const canonical = `https://www.kimiproperties.in/guides/${g.slug}`;
+        const matchedAll = getMatchingProps(properties, g.matchFn);
+        const relatedThree = matchedAll.slice(0, 3);
+        const ogImg = resolveGuideCover(matchedAll);
+        const ogFull = ogImg.startsWith('http') ? ogImg : `https://www.kimiproperties.in${ogImg}`;
+        const waShareText = encodeURIComponent(`${g.title}\n\n${g.whatItCovers || g.metaDesc}\nRead full Nagpur guide + matching listings:\n${canonical}`);
         const schemas = [
             {
                 "@context": "https://schema.org",
                 "@type": "Article",
                 "headline": g.title,
                 "description": g.metaDesc,
+                "image": ogFull,
                 "mainEntityOfPage": canonical,
                 "datePublished": "2026-11-27",
                 "dateModified": new Date().toISOString().slice(0, 10),
@@ -517,6 +780,8 @@ ${renderSharedFooterAndScripts()}`;
                 ${s.bullets.map(b => `<li>${escapeHtml(b)}</li>`).join('\n                ')}
             </ul>`).join('\n');
 
+        const relatedCardsHtml = relatedThree.map(renderPropertyCardHTML).join('\n');
+
         const faqsHtml = g.faqs.map((f, idx) => `
             <details class="faq-item"${idx === 0 ? ' open' : ''} style="background: white; border: 1px solid #E5E7EB; border-radius: 14px; padding: 18px 22px; margin-bottom: 12px; cursor: pointer;">
                 <summary style="font-size: 17px; font-weight: 600; color: #0F172A; list-style: none; display: flex; justify-content: space-between;">
@@ -530,6 +795,7 @@ ${renderSharedFooterAndScripts()}`;
             title: `${g.title} | KIMI Properties`,
             metaDesc: g.metaDesc,
             canonicalUrl: canonical,
+            ogImage: ogFull,
             schemas
         })}
 <body>
@@ -543,20 +809,51 @@ ${renderSharedHeader('guides')}
                 <span class="breadcrumb-sep">/</span>
                 <span class="breadcrumb-current">${escapeHtml(g.tag)}</span>
             </nav>
-            <span class="guide-tag">${escapeHtml(g.tag)}</span>
-            <h1>${escapeHtml(g.title)}</h1>
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                <span class="guide-tag" style="margin-bottom:0;">${escapeHtml(g.tag)}</span>
+                <span class="guide-read-time">${escapeHtml(g.readTime || '4 min read')}</span>
+            </div>
+            <h1 style="margin-top:12px;">${escapeHtml(g.title)}</h1>
+
+            <div class="guide-purpose-banner">
+                <div class="guide-purpose-top">
+                    <span class="guide-purpose-label">What This Guide Is About</span>
+                    <span class="guide-read-time">${matchedAll.length} Live Matching Nagpur Properties</span>
+                </div>
+                <p class="guide-purpose-text">${escapeHtml(g.whatItCovers || g.metaDesc)}</p>
+                <div class="guide-share-strip">
+                    <a href="https://wa.me/?text=${waShareText}" target="_blank" rel="noopener noreferrer" class="guide-share-wa">Share on WhatsApp</a>
+                    <button type="button" class="guide-share-copy" onclick="navigator.clipboard&&navigator.clipboard.writeText(window.location.href).then(()=>{this.textContent='Link Copied ✓';setTimeout(()=>{this.textContent='Copy Guide Link';},2000);})">Copy Guide Link</button>
+                    <a href="#matching-properties" class="guide-jump-props">See ${matchedAll.length} Matching Properties ↓</a>
+                </div>
+            </div>
+
             <p class="guide-lead">${escapeHtml(g.lead)}</p>
             <div class="guide-article-body">
                 ${sectionsHtml}
             </div>
-            <section aria-label="Guide FAQ" style="margin-top: 40px;">
-                <h2 style="font-size: 24px; font-weight: 700; color: #0F172A; margin-bottom: 16px;">Common Questions</h2>
+
+            <section id="matching-properties" class="guide-related-properties" aria-label="Matching Properties for This Guide">
+                <div class="guide-related-head">
+                    <div>
+                        <h2>Verified Properties Matching This Guide</h2>
+                        <p>Live Nagpur listings you can inspect with site papers right now.</p>
+                    </div>
+                    <a href="${g.ctaHref}" class="guide-jump-props" style="margin-left:0;">View All ${matchedAll.length} Matching Listings →</a>
+                </div>
+                <div class="guide-related-grid">
+                    ${relatedCardsHtml}
+                </div>
+            </section>
+
+            <section aria-label="Guide FAQ" style="margin-top: 28px;">
+                <h2 style="font-size: 24px; font-weight: 700; color: #0F172A; margin-bottom: 14px;">Common Questions</h2>
                 ${faqsHtml}
             </section>
-            <div style="margin: 32px 0; padding: 24px; background: #0F172A; color: #FFFFFF; border-radius: 16px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px;">
+            <div style="margin: 26px 0; padding: 22px 24px; background: #0F172A; color: #FFFFFF; border-radius: 16px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px;">
                 <div>
                     <h3 style="margin: 0 0 6px; font-size: 20px; color: #FFFFFF;">Need Site Verification or Custom Shortlists?</h3>
-                    <p style="margin: 0; font-size: 14px; color: #CBD5E1;">Call or WhatsApp +91 96969 76950 for active Nagpur property pricing.</p>
+                    <p style="margin: 0; font-size: 14px; color: #CBD5E1;">Share this guide with your partner or message +91 96969 76950 for today’s verified property availability.</p>
                 </div>
                 <a href="${g.ctaHref}" style="background: #25D366; color: #FFFFFF; padding: 12px 20px; border-radius: 10px; font-weight: 700; font-size: 14px; text-decoration: none;">${escapeHtml(g.ctaLabel)} →</a>
             </div>
@@ -622,8 +919,8 @@ function injectSSRBlock(html, containerRegex, cardsHtml) {
 async function main() {
     const properties = await loadLiveCatalog();
 
-    // 1. Build Real Estate Guides Hub & 5 Articles
-    buildGuidesPages();
+    // 1. Build Real Estate Guides Hub & Articles with Matching Properties
+    buildGuidesPages(properties);
 
     // 2. Build static SSR property pages under listings/<slug>.html
     const listingsDir = path.join(ROOT, 'listings');
@@ -682,9 +979,9 @@ async function main() {
     console.log(`Injected ${properties.length} SSR cards and count into properties.html.`);
 
     // 5. Generate rich sitemap.xml
-    const sitemap = renderSitemapXML(properties);
+    const sitemap = renderSitemapXML(properties, undefined, GUIDES_DATA.map(g => g.slug));
     fs.writeFileSync(path.join(ROOT, 'sitemap.xml'), sitemap, 'utf8');
-    console.log(`Generated sitemap.xml with ${10 + properties.length} total indexed URLs.`);
+    console.log(`Generated sitemap.xml with ${5 + GUIDES_DATA.length + properties.length} total indexed URLs.`);
 }
 
 main().catch(err => {

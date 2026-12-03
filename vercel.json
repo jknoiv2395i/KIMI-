@@ -68,8 +68,9 @@
       "dest": "/$1.html"
     },
     {
-      "src": "^/guides/(nagpur-investment-guide|best-residential-areas-nagpur|property-buying-checklist|home-loan-guide-nagpur|maharera-rules-guide)$",
-      "dest": "/guides/$1.html"
+      "src": "^/guides/([^/]+)$",
+      "dest": "/guides/$1.html",
+      "check": true
     },
     {
       "src": "^/listings/([^/]+)$",

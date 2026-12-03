@@ -3,7 +3,7 @@
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
     <url>
         <loc>https://www.kimiproperties.in/</loc>
-        <lastmod>2026-12-01</lastmod>
+        <lastmod>2026-12-03</lastmod>
         <changefreq>daily</changefreq>
         <priority>1.0</priority>
         <image:image>
@@ -13,7 +13,7 @@
     </url>
     <url>
         <loc>https://www.kimiproperties.in/properties</loc>
-        <lastmod>2026-12-01</lastmod>
+        <lastmod>2026-12-03</lastmod>
         <changefreq>daily</changefreq>
         <priority>0.9</priority>
         <image:image>
@@ -23,49 +23,67 @@
     </url>
     <url>
         <loc>https://www.kimiproperties.in/guides</loc>
-        <lastmod>2026-12-01</lastmod>
+        <lastmod>2026-12-03</lastmod>
+        <changefreq>weekly</changefreq>
+        <priority>0.8</priority>
+    </url>
+    <url>
+        <loc>https://www.kimiproperties.in/guides/butibori-midc-warehouse-rent-vs-buy</loc>
+        <lastmod>2026-12-03</lastmod>
+        <changefreq>weekly</changefreq>
+        <priority>0.8</priority>
+    </url>
+    <url>
+        <loc>https://www.kimiproperties.in/guides/nagpur-7-12-satbara-scam-red-flags</loc>
+        <lastmod>2026-12-03</lastmod>
+        <changefreq>weekly</changefreq>
+        <priority>0.8</priority>
+    </url>
+    <url>
+        <loc>https://www.kimiproperties.in/guides/mihan-wardha-road-vs-hingna-roi</loc>
+        <lastmod>2026-12-03</lastmod>
         <changefreq>weekly</changefreq>
         <priority>0.8</priority>
     </url>
     <url>
         <loc>https://www.kimiproperties.in/guides/nagpur-investment-guide</loc>
-        <lastmod>2026-12-01</lastmod>
-        <changefreq>monthly</changefreq>
+        <lastmod>2026-12-03</lastmod>
+        <changefreq>weekly</changefreq>
         <priority>0.8</priority>
     </url>
     <url>
         <loc>https://www.kimiproperties.in/guides/best-residential-areas-nagpur</loc>
-        <lastmod>2026-12-01</lastmod>
-        <changefreq>monthly</changefreq>
+        <lastmod>2026-12-03</lastmod>
+        <changefreq>weekly</changefreq>
         <priority>0.8</priority>
     </url>
     <url>
         <loc>https://www.kimiproperties.in/guides/property-buying-checklist</loc>
-        <lastmod>2026-12-01</lastmod>
-        <changefreq>monthly</changefreq>
+        <lastmod>2026-12-03</lastmod>
+        <changefreq>weekly</changefreq>
         <priority>0.8</priority>
     </url>
     <url>
         <loc>https://www.kimiproperties.in/guides/home-loan-guide-nagpur</loc>
-        <lastmod>2026-12-01</lastmod>
-        <changefreq>monthly</changefreq>
+        <lastmod>2026-12-03</lastmod>
+        <changefreq>weekly</changefreq>
         <priority>0.8</priority>
     </url>
     <url>
         <loc>https://www.kimiproperties.in/guides/maharera-rules-guide</loc>
-        <lastmod>2026-12-01</lastmod>
-        <changefreq>monthly</changefreq>
+        <lastmod>2026-12-03</lastmod>
+        <changefreq>weekly</changefreq>
         <priority>0.8</priority>
     </url>
     <url>
         <loc>https://www.kimiproperties.in/about</loc>
-        <lastmod>2026-12-01</lastmod>
+        <lastmod>2026-12-03</lastmod>
         <changefreq>monthly</changefreq>
         <priority>0.7</priority>
     </url>
     <url>
         <loc>https://www.kimiproperties.in/contact</loc>
-        <lastmod>2026-12-01</lastmod>
+        <lastmod>2026-12-03</lastmod>
         <changefreq>monthly</changefreq>
         <priority>0.7</priority>
     </url>

@@ -47,7 +47,7 @@ const GUIDES_DATA = [
             const cat = (p.category || '').toLowerCase();
             if (cat.includes('agri')) return false;
             const hay = `${p.name || ''} ${p.location || ''} ${cat}`.toLowerCase();
-            return cat.includes('industrial') || hay.includes('butibori midc') || hay.includes('shed') || hay.includes('godown');
+            return hay.includes('butibori') || hay.includes('hingna') || hay.includes('shed') || hay.includes('godown');
         },
         ctaHref: '/properties?category=Industrial',
         ctaLabel: 'Browse Ready Butibori & Hingna Sheds',
@@ -590,7 +590,7 @@ function renderSharedFooterAndScripts() {
             <span>WhatsApp Agent</span>
         </a>
     </div>
-    <script defer src="/script.js?v=3.6"></script>
+    <script defer src="/script.js?v=3.7"></script>
 </body>
 </html>`;
 }

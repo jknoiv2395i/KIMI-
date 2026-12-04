@@ -484,10 +484,13 @@ document.addEventListener('DOMContentLoaded', () => {
         const counts = { all: cards.length, Residential: 0, Commercial: 0, Industrial: 0, Agriculture: 0 };
         cards.forEach(c => {
             const t = (c.getAttribute('data-type') || '').toLowerCase();
+            const titleTxt = (c.querySelector('.card-title')?.textContent || '').toLowerCase();
+            const locTxt = (c.getAttribute('data-location') || '').toLowerCase();
+            const isAgri = t.includes('agri') || t.includes('farm');
             if (t.includes('residential') || t.includes('flat') || t.includes('bhk')) counts.Residential++;
             if (t.includes('commercial') || t.includes('shop') || t.includes('office')) counts.Commercial++;
-            if (t.includes('industrial') || t.includes('shed') || t.includes('godown') || t.includes('midc')) counts.Industrial++;
-            if (t.includes('agri') || t.includes('land') || t.includes('farm')) counts.Agriculture++;
+            if (t.includes('industrial') || (!isAgri && (t.includes('shed') || t.includes('godown') || t.includes('midc') || titleTxt.includes('industrial') || locTxt.includes('midc')))) counts.Industrial++;
+            if (isAgri || (t.includes('land') && !titleTxt.includes('industrial') && !locTxt.includes('midc'))) counts.Agriculture++;
         });
         document.querySelectorAll('[data-cat-count]').forEach(badge => {
             const key = badge.getAttribute('data-cat-count');
@@ -532,7 +535,13 @@ document.addEventListener('DOMContentLoaded', () => {
             if (activeCategory && activeCategory !== 'all') {
                 const searchCat = activeCategory.toLowerCase();
                 const itemCat = cardType.toLowerCase();
-                matchCategoryTab = itemCat.includes(searchCat) || (searchCat === 'agriculture' && itemCat.includes('agri'));
+                const titleTxt = (card.querySelector('.card-title')?.textContent || '').toLowerCase();
+                const isAgriCard = itemCat.includes('agri') || itemCat.includes('farm');
+                if (searchCat === 'industrial') {
+                    matchCategoryTab = itemCat.includes('industrial') || (!isAgriCard && (itemCat.includes('shed') || itemCat.includes('godown') || itemCat.includes('midc') || titleTxt.includes('industrial') || cardLocation.toLowerCase().includes('midc')));
+                } else {
+                    matchCategoryTab = itemCat.includes(searchCat) || (searchCat === 'agriculture' && isAgriCard);
+                }
             }
 
             let matchConditionTab = true;
@@ -721,8 +730,24 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         }
 
+        filterProperties();
         setTimeout(filterProperties, 150);
     }
+
+    // Capture Google Ads / UTM attribution params once per session
+    (function captureAdAttribution() {
+        try {
+            const p = new URLSearchParams(window.location.search);
+            const keys = ['gclid', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'];
+            const found = {};
+            keys.forEach(k => { const v = p.get(k); if (v) found[k] = v; });
+            if (Object.keys(found).length > 0) {
+                found.landingUrl = window.location.href;
+                found.capturedAt = new Date().toISOString();
+                sessionStorage.setItem('kimi_ad_attribution', JSON.stringify(found));
+            }
+        } catch (err) {}
+    })();
     function initScrollObserver() {
         const observerOptions = {
             threshold: 0.1,
@@ -953,7 +978,8 @@ window.handleValuationSubmit = function(event) {
                 phone: leadData.phone,
                 requirement: 'Free Property Valuation in ' + leadData.location,
                 location: leadData.location,
-                type: 'Valuation Lead'
+                type: 'Valuation Lead',
+                attribution: (() => { try { return JSON.parse(sessionStorage.getItem('kimi_ad_attribution') || 'null'); } catch (e) { return null; } })()
             })
         }).catch(() => {});
 
@@ -1061,7 +1087,8 @@ window.handleContactSubmit = function(event) {
                 email: email,
                 requirement: message,
                 type: 'Contact Form Inquiry',
-                source: window.location.pathname || '/contact'
+                source: window.location.pathname || '/contact',
+                attribution: (() => { try { return JSON.parse(sessionStorage.getItem('kimi_ad_attribution') || 'null'); } catch (e) { return null; } })()
             })
         }).catch(() => {});
     } catch (err) {}

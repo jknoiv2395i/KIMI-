@@ -3,7 +3,7 @@
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
     <url>
         <loc>https://www.kimiproperties.in/</loc>
-        <lastmod>2026-12-03</lastmod>
+        <lastmod>2026-12-04</lastmod>
         <changefreq>daily</changefreq>
         <priority>1.0</priority>
         <image:image>
@@ -13,7 +13,7 @@
     </url>
     <url>
         <loc>https://www.kimiproperties.in/properties</loc>
-        <lastmod>2026-12-03</lastmod>
+        <lastmod>2026-12-04</lastmod>
         <changefreq>daily</changefreq>
         <priority>0.9</priority>
         <image:image>
@@ -23,69 +23,89 @@
     </url>
     <url>
         <loc>https://www.kimiproperties.in/guides</loc>
-        <lastmod>2026-12-03</lastmod>
+        <lastmod>2026-12-04</lastmod>
         <changefreq>weekly</changefreq>
         <priority>0.8</priority>
     </url>
     <url>
         <loc>https://www.kimiproperties.in/guides/butibori-midc-warehouse-rent-vs-buy</loc>
-        <lastmod>2026-12-03</lastmod>
+        <lastmod>2026-12-04</lastmod>
         <changefreq>weekly</changefreq>
         <priority>0.8</priority>
     </url>
     <url>
         <loc>https://www.kimiproperties.in/guides/nagpur-7-12-satbara-scam-red-flags</loc>
-        <lastmod>2026-12-03</lastmod>
+        <lastmod>2026-12-04</lastmod>
         <changefreq>weekly</changefreq>
         <priority>0.8</priority>
     </url>
     <url>
         <loc>https://www.kimiproperties.in/guides/mihan-wardha-road-vs-hingna-roi</loc>
-        <lastmod>2026-12-03</lastmod>
+        <lastmod>2026-12-04</lastmod>
         <changefreq>weekly</changefreq>
         <priority>0.8</priority>
     </url>
     <url>
         <loc>https://www.kimiproperties.in/guides/nagpur-investment-guide</loc>
-        <lastmod>2026-12-03</lastmod>
+        <lastmod>2026-12-04</lastmod>
         <changefreq>weekly</changefreq>
         <priority>0.8</priority>
     </url>
     <url>
         <loc>https://www.kimiproperties.in/guides/best-residential-areas-nagpur</loc>
-        <lastmod>2026-12-03</lastmod>
+        <lastmod>2026-12-04</lastmod>
         <changefreq>weekly</changefreq>
         <priority>0.8</priority>
     </url>
     <url>
         <loc>https://www.kimiproperties.in/guides/property-buying-checklist</loc>
-        <lastmod>2026-12-03</lastmod>
+        <lastmod>2026-12-04</lastmod>
         <changefreq>weekly</changefreq>
         <priority>0.8</priority>
     </url>
     <url>
         <loc>https://www.kimiproperties.in/guides/home-loan-guide-nagpur</loc>
-        <lastmod>2026-12-03</lastmod>
+        <lastmod>2026-12-04</lastmod>
         <changefreq>weekly</changefreq>
         <priority>0.8</priority>
     </url>
     <url>
         <loc>https://www.kimiproperties.in/guides/maharera-rules-guide</loc>
-        <lastmod>2026-12-03</lastmod>
+        <lastmod>2026-12-04</lastmod>
         <changefreq>weekly</changefreq>
         <priority>0.8</priority>
     </url>
     <url>
         <loc>https://www.kimiproperties.in/about</loc>
-        <lastmod>2026-12-03</lastmod>
+        <lastmod>2026-12-04</lastmod>
         <changefreq>monthly</changefreq>
         <priority>0.7</priority>
     </url>
     <url>
         <loc>https://www.kimiproperties.in/contact</loc>
-        <lastmod>2026-12-03</lastmod>
+        <lastmod>2026-12-04</lastmod>
         <changefreq>monthly</changefreq>
         <priority>0.7</priority>
+    </url>
+    <url>
+        <loc>https://www.kimiproperties.in/listings/10700-sqft-industrial-company-for-sale-in-butibori-midc-nagp-6b1286e440c605dadc62788c</loc>
+        <lastmod>2026-12-04</lastmod>
+        <changefreq>weekly</changefreq>
+        <priority>0.85</priority>
+        <image:image>
+            <image:loc>https://ohqsrhswsjqiuagprwii.supabase.co/storage/v1/object/public/kimi-properties/1796376339805-gykufx8sf0a.jpeg</image:loc>
+            <image:title>10,700 Sq.Ft. Industrial Property for Sale in Butibori MIDC, Nagpur</image:title>
+        </image:image>
+    </url>
+    <url>
+        <loc>https://www.kimiproperties.in/listings/premium-pre-leased-wrehouse-for-sale-11-5-aced-1-5-lakh-sq-f-6b124aa952505278ad7e8c55</loc>
+        <lastmod>2026-12-04</lastmod>
+        <changefreq>weekly</changefreq>
+        <priority>0.85</priority>
+        <image:image>
+            <image:loc>https://ohqsrhswsjqiuagprwii.supabase.co/storage/v1/object/public/kimi-properties/1796359900648-1dfb1snnulx.jpeg</image:loc>
+            <image:title>Pre-Leased 11.5 Acre Warehouse (1.5 Lakh+ Sq.Ft.) on Samruddhi Expressway, Dhamangaon</image:title>
+        </image:image>
     </url>
     <url>
         <loc>https://www.kimiproperties.in/listings/plot-area-16000-factory-for-sale-rent-in-butibori-midc-13000-6ac50d8d7f829703e5c24554</loc>

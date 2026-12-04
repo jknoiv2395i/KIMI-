@@ -45,8 +45,75 @@
         return trimmed;
     }
 
+    function normalizeIndianWhatsapp(num, fallback = '919696976950') {
+        let digits = String(num || '').replace(/[^0-9]/g, '');
+        if (!digits) return fallback;
+        if (digits.length === 11 && digits.startsWith('0')) {
+            digits = digits.slice(1);
+        }
+        if (digits.length === 10) {
+            return '91' + digits;
+        }
+        return digits;
+    }
+
+    function normalizeIndianPhone(num, fallback = '+919696976950') {
+        const waDigits = normalizeIndianWhatsapp(num, '');
+        if (!waDigits) return fallback;
+        return '+' + waDigits;
+    }
+
+    function isResidentialProperty(prop) {
+        if (!prop) return false;
+        const cat = String(prop.category || '').toLowerCase();
+        const title = String(prop.name || '').toLowerCase();
+        if (cat.includes('indust') || cat.includes('agri') || cat.includes('warehouse') || cat.includes('warehous')) {
+            return false;
+        }
+        if (title.includes('commercial plots') && !cat.includes('flat') && !title.includes('bhk')) {
+            return false;
+        }
+        return cat.includes('resid') || cat.includes('flat') || cat.includes('apartment') || cat.includes('villa') || cat.includes('house') || /\bbhk\b/.test(title);
+    }
+
+    function formatCardArea(prop) {
+        if (!prop) return 'On Request';
+        const title = String(prop.name || '');
+        let raw = String(prop.area || prop.plotArea || '').trim();
+        if (!raw) return 'On Request';
+
+        // Guard against admin entry extra trailing zero typo (250000 sqft vs 25,000 Sq.Ft. title)
+        if (/25,000\s*sq\.?\s*ft/i.test(title) && /^250000\b/i.test(raw)) {
+            return '25,000 Sq.Ft.';
+        }
+
+        raw = raw
+            .replace(/\bsq\.?\s*ft\.?/gi, 'Sq.Ft.')
+            .replace(/\bacre\b/gi, 'Acre')
+            .replace(/\s{2,}/g, ' ')
+            .trim();
+
+        const pureInt = raw.replace(/,/g, '');
+        if (/^\d+$/.test(pureInt)) {
+            const val = Number(pureInt);
+            if (val >= 300) {
+                return val.toLocaleString('en-IN') + ' Sq.Ft.';
+            }
+            return raw;
+        }
+
+        const numWithSqft = raw.match(/^([\d,]+)\s+Sq\.Ft\.$/i);
+        if (numWithSqft) {
+            const val = Number(numWithSqft[1].replace(/,/g, ''));
+            if (!isNaN(val) && val >= 300) {
+                return val.toLocaleString('en-IN') + ' Sq.Ft.';
+            }
+        }
+        return raw;
+    }
+
     /**
-     * Infers the true Nagpur corridor from property title, address, and location.
+     * Infers the true Nagpur/Vidarbha corridor from property title, address, and location.
      * Overrides accidental Admin defaults like "Dharampeth" or generic "Nagpur" when
      * the title/address explicitly names Butibori MIDC, Hingna MIDC, Wanadongri, etc.
      */
@@ -57,6 +124,7 @@
         const combined = `${primary} ${rawLoc.toLowerCase()}`;
 
         function matchCorridor(text) {
+            if (text.includes('dhamangaon')) return 'Dhamangaon, Samruddhi Expressway';
             if (text.includes('butibori') && text.includes('umred')) return 'Butibori-Umred Road, Nagpur';
             if (text.includes('butibori')) return 'Butibori MIDC, Nagpur';
             if (text.includes('wanadongri') || text.includes('wanadongari')) return 'Wanadongri, Nagpur';
@@ -143,7 +211,9 @@
 
         if (primaryCorridorToken && !addr.toLowerCase().includes(primaryCorridorToken)) {
             addr = `${addr}, ${locality}`;
-        } else if (!addr.toLowerCase().includes('nagpur')) {
+        } else if (locality.includes('Samruddhi') && !addr.toLowerCase().includes('samruddhi')) {
+            addr = `${addr}, Samruddhi Expressway`;
+        } else if (!locality.includes('Samruddhi') && !addr.toLowerCase().includes('nagpur')) {
             addr = `${addr}, Nagpur`;
         } else {
             addr = addr.replace(/\s+(Nagpur)$/i, ', $1').replace(/,\s*,/g, ',');
@@ -182,6 +252,10 @@
         }
 
         let cleaned = raw
+            .replace(/\bwrehouse\b/gi, 'Warehouse')
+            .replace(/\bwarehous\b/gi, 'Warehouse')
+            .replace(/\baced\b/gi, 'Acre')
+            .replace(/\bsamruddi\b/gi, 'Samruddhi')
             .replace(/\bgodoun\b/gi, 'Godown')
             .replace(/\bfor\s+sell\b/gi, 'for Sale')
             .replace(/\bsell\b/gi, 'Sale')
@@ -197,9 +271,13 @@
             .trim();
 
         // Format integer area numbers in titles cleanly (without splitting 25,000)
-        cleaned = cleaned.replace(/\b(16000|13000|6000|1900)\b/g, m => Number(m).toLocaleString('en-IN'));
+        cleaned = cleaned.replace(/\b(16000|13000|10700|6000|1900)\b/g, m => Number(m).toLocaleString('en-IN'));
 
-        if (/^Plot area 16,000 Factory/i.test(cleaned)) {
+        if (/^Premium pre leased Warehouse.*dhamangaon/i.test(cleaned)) {
+            cleaned = 'Pre-Leased 11.5 Acre Warehouse (1.5 Lakh+ Sq.Ft.) on Samruddhi Expressway, Dhamangaon';
+        } else if (/^10,700 Sq\.Ft\. industrial company.*butibori/i.test(cleaned)) {
+            cleaned = '10,700 Sq.Ft. Industrial Property for Sale in Butibori MIDC, Nagpur';
+        } else if (/^Plot area 16,000 Factory/i.test(cleaned)) {
             cleaned = '16,000 Sq.Ft. Plot & 13,000 Sq.Ft. Factory Shed (20 HP) for Sale & Rent in Butibori MIDC';
         } else if (/^Jambhla pani/i.test(cleaned)) {
             cleaned = '2.5 Acre Agricultural Land near Jambhla Pani, Umred Road (1.5 km inside)';
@@ -234,6 +312,18 @@
         const raw = String((prop && prop.price) || '').trim();
         if (!raw) return 'Price on Request';
         if (/2\.50\s*Crore/i.test(raw) && /1,50,000/i.test(raw)) return '₹2.50 Cr / ₹1.5L/mo';
+        const plainNum = raw.replace(/[₹,\s]/g, '');
+        if (/^\d+$/.test(plainNum)) {
+            const val = Number(plainNum);
+            if (val >= 10000000) {
+                const cr = val / 10000000;
+                return `₹${Number.isInteger(cr) ? cr : cr.toFixed(2).replace(/\.?0+$/, '')} Cr`;
+            }
+            if (val >= 100000) {
+                const lakh = val / 100000;
+                return `₹${Number.isInteger(lakh) ? lakh : lakh.toFixed(2).replace(/\.?0+$/, '')} Lakh`;
+            }
+        }
         if (/(\d+(?:\.\d+)?)\s*cr/i.test(raw)) {
             const m = raw.match(/(\d+(?:\.\d+)?)\s*cr/i);
             return `₹${m[1]} Cr`;
@@ -281,7 +371,9 @@
 
         // Build clean focused subject phrase (area + asset type)
         let subject = '';
-        if (/16,000\s*Sq\.Ft\. Plot & 13,000/i.test(titleClean)) {
+        if (/Pre-Leased.*11\.5 Acre/i.test(titleClean)) {
+            subject = 'Pre-Leased 11.5 Acre Warehouse';
+        } else if (/16,000\s*Sq\.Ft\. Plot & 13,000/i.test(titleClean)) {
             subject = '16,000 Sq.Ft. Factory Shed';
         } else if (/25,000\s*Sq\.Ft\. Industrial Property/i.test(titleClean)) {
             subject = '25,000 Sq.Ft. Industrial Shed';
@@ -372,8 +464,8 @@
         const cleanTitle = cleanPropertyTitle(prop);
         const cleanAddr = formatCleanAddress(prop);
 
-        const phone = String(prop.ownerPhone || '+919696976950').replace(/\s+/g, '');
-        const waNum = String(prop.ownerWhatsapp || prop.ownerPhone || '919696976950').replace(/[^0-9]/g, '') || '919696976950';
+        const phone = normalizeIndianPhone(prop.ownerPhone, '+919696976950');
+        const waNum = normalizeIndianWhatsapp(prop.ownerWhatsapp || prop.ownerPhone, '919696976950');
         const waMsg = encodeURIComponent(
             `Hello KIMI Properties! I am interested in details and site visit for: "${cleanTitle}" in ${resolvedLoc}. Please share price and inspection schedule.`
         );
@@ -384,9 +476,13 @@
 
         const locLower = resolvedLoc.toLowerCase();
         const catLower = String(prop.category || '').toLowerCase();
+        const titleLower = cleanTitle.toLowerCase();
+        const isResProp = isResidentialProperty(prop);
 
         let badgeTopRight = 'Ready Possession';
-        if (locLower.includes('midc')) {
+        if (catLower.includes('pre-leased') || catLower.includes('pre -leased') || titleLower.includes('pre-leased')) {
+            badgeTopRight = 'Pre-Leased ROI';
+        } else if (locLower.includes('midc')) {
             badgeTopRight = 'MIDC Allotted';
         } else if (catLower.includes('agri') || locLower.includes('agri')) {
             badgeTopRight = '7/12 Clear';
@@ -406,13 +502,20 @@
         }
 
         let categoryShort = String(prop.category || 'Commercial');
-        if (categoryShort.includes('(')) categoryShort = categoryShort.split('(')[0].trim();
+        if (catLower.includes('indust')) {
+            categoryShort = 'Industrial';
+        } else if (categoryShort.includes('(')) {
+            categoryShort = categoryShort.split('(')[0].trim();
+        }
 
         let spec3Label = 'Type';
         let spec3Val = prop.transactionType || 'Resale';
-        if (prop.beds) {
+        if (prop.beds && isResProp) {
             spec3Label = 'Layout';
             spec3Val = `${prop.beds} BHK`;
+        } else if (catLower.includes('pre-leased') || catLower.includes('pre -leased') || titleLower.includes('pre-leased')) {
+            spec3Label = 'Type';
+            spec3Val = 'Pre-Leased';
         } else if (prop.clearHeight) {
             spec3Label = 'Clear Height';
             spec3Val = prop.clearHeight;
@@ -420,9 +523,18 @@
             spec3Label = 'Zone';
             spec3Val = 'Agricultural';
         } else if (catLower.includes('indust')) {
-            spec3Label = 'Type';
-            spec3Val = 'Industrial Shed';
+            if (prop.powerLoad && /\d+/.test(String(prop.powerLoad))) {
+                spec3Label = 'Power Load';
+                spec3Val = String(prop.powerLoad).replace(/(\d+)\s*hp/i, '$1 HP').trim();
+            } else {
+                spec3Label = 'Type';
+                spec3Val = (titleLower.includes('land') || titleLower.includes('plot')) && !titleLower.includes('shed')
+                    ? 'Industrial Plot'
+                    : 'Industrial Shed';
+            }
         }
+
+        const displayArea = formatCardArea(prop);
 
         const photosCount = (Array.isArray(prop.images) && prop.images.length) || 4;
         const rawImg = (Array.isArray(prop.images) && prop.images[0]) || prop.image || '/assets/property-1.webp';
@@ -460,7 +572,7 @@
         <div class="specs-pill-grid">
             <div class="spec-chip">
                 <span class="spec-label">Area</span>
-                <span class="spec-val">${escapeHtml(prop.area || 'On Request')}</span>
+                <span class="spec-val">${escapeHtml(displayArea)}</span>
             </div>
             <div class="spec-chip">
                 <span class="spec-label">Category</span>
@@ -491,6 +603,10 @@
         escapeHtml,
         slugifyProperty,
         normalizeImageFallback,
+        normalizeIndianWhatsapp,
+        normalizeIndianPhone,
+        isResidentialProperty,
+        formatCardArea,
         resolveNagpurLocality,
         formatCleanAddress,
         cleanPropertyTitle,

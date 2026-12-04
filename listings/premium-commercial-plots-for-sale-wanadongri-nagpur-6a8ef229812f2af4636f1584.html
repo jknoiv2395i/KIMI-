@@ -261,6 +261,7 @@
         function gtag(){dataLayer.push(arguments);}
         gtag('js', new Date());
         gtag('config', 'G-EQCD673C8D');
+        gtag('config', 'AW-18410334361');
     </script>
 </head>
 <body>
@@ -656,8 +657,9 @@ Samruddhi Expressway – 10 मिनट
             document.head.appendChild(schemaTag);
         } catch(e) {}
 
-        // Price formatting
+        // Price formatting (delegates to shared KimiHelpers when loaded)
         const formatPrice = (price) => {
+            if (typeof KH.formatPrice === 'function') return KH.formatPrice(price, prop) || 'Contact for Price';
             if (!price || String(price).toLowerCase().includes('contact')) return price || 'Contact for Price';
             const num = String(price).replace(/,/g, '');
             if (!isNaN(num) && num.trim() !== '') {
@@ -667,7 +669,8 @@ Samruddhi Expressway – 10 मिनट
         };
 
         const priceVal = formatPrice(prop.price);
-        const priceUnitVal = prop.priceUnit || (prop.category && prop.category.toLowerCase().includes('rental') ? '/ month' : '');
+        const isDualDetail = /sale\s*&\s*rent/i.test(prop.name || '') || /Rent:.*Sale Price:/i.test(prop.price || '');
+        const priceUnitVal = prop.priceUnit || (isRentPropDetail && !isDualDetail && !/month|\/mo|rent:/i.test(priceVal) ? ' / month' : '');
         
         document.getElementById('pd-book-price').textContent = priceVal;
         document.getElementById('pd-book-unit').textContent = priceUnitVal;
@@ -993,7 +996,7 @@ Samruddhi Expressway – 10 मिनट
         };
     });
     </script>
-    <script defer src="/property-helpers.js?v=1.1"></script>
-    <script defer src="/script.js?v=3.7"></script>
+    <script defer src="/property-helpers.js?v=1.2"></script>
+    <script defer src="/script.js?v=3.8"></script>
 </body>
 </html>

@@ -82,9 +82,12 @@
         let raw = String(prop.area || prop.plotArea || '').trim();
         if (!raw) return 'On Request';
 
-        // Guard against admin entry extra trailing zero typo (250000 sqft vs 25,000 Sq.Ft. title)
+        // Guard against admin entry extra trailing zero / decimal-for-comma typos
         if (/25,000\s*sq\.?\s*ft/i.test(title) && /^250000\b/i.test(raw)) {
             return '25,000 Sq.Ft.';
+        }
+        if (/^48\.438\b/i.test(raw) && (/4,?500\s*sq/i.test(title) || /48,438\s*Sq/i.test(prop.description || ''))) {
+            return '48,438 Sq.Ft.';
         }
 
         raw = raw
@@ -254,8 +257,11 @@
         let cleaned = raw
             .replace(/\bwrehouse\b/gi, 'Warehouse')
             .replace(/\bwarehous\b/gi, 'Warehouse')
+            .replace(/\bindepndent\b/gi, 'Independent')
             .replace(/\baced\b/gi, 'Acre')
             .replace(/\bsamruddi\b/gi, 'Samruddhi')
+            .replace(/\bsq\s*,\s*metar\b/gi, 'Sq. Meter')
+            .replace(/\bmetar\b/gi, 'Meter')
             .replace(/\bgodoun\b/gi, 'Godown')
             .replace(/\bfor\s+sell\b/gi, 'for Sale')
             .replace(/\bsell\b/gi, 'Sale')
@@ -271,10 +277,16 @@
             .trim();
 
         // Format integer area numbers in titles cleanly (without splitting 25,000)
-        cleaned = cleaned.replace(/\b(16000|13000|10700|6000|1900)\b/g, m => Number(m).toLocaleString('en-IN'));
+        cleaned = cleaned.replace(/\b(16000|13000|10700|6000|4500|1900)\b/g, m => Number(m).toLocaleString('en-IN'));
 
         if (/^Premium pre leased Warehouse.*dhamangaon/i.test(cleaned)) {
             cleaned = 'Pre-Leased 11.5 Acre Warehouse (1.5 Lakh+ Sq.Ft.) on Samruddhi Expressway, Dhamangaon';
+        } else if (/^Premium Independent House.*manish nagar/i.test(cleaned)) {
+            cleaned = 'Independent House for Sale in Manish Nagar, Nagpur (₹3.10 Crore)';
+        } else if (/^10,700 Sq\.Ft\. industrial company.*rent.*hingna/i.test(cleaned)) {
+            cleaned = '10,700 Sq.Ft. Industrial Property for Rent in Hingna MIDC, Nagpur';
+        } else if (/^4,500 Sq\. Meter industrial plot.*butibori/i.test(cleaned)) {
+            cleaned = '4,500 Sq. Meter Industrial Plot (48,438 Sq.Ft.) for Sale in Butibori MIDC, Nagpur';
         } else if (/^10,700 Sq\.Ft\. industrial company.*butibori/i.test(cleaned)) {
             cleaned = '10,700 Sq.Ft. Industrial Property for Sale in Butibori MIDC, Nagpur';
         } else if (/^Plot area 16,000 Factory/i.test(cleaned)) {
@@ -294,13 +306,23 @@
         return cleaned;
     }
 
-    function formatPrice(price) {
+    function formatPrice(price, prop) {
         if (!price) return '';
-        const str = String(price)
+        let str = String(price)
+            .replace(/^\s*price\s*[,:\s]+/i, '')
+            .replace(/(\d)\s+\.(\d)/g, '$1.$2')
+            .replace(/\bcrore\b/gi, 'Crore')
             .replace(/\baced\b/gi, 'Acre')
             .replace(/\bsqft\b/gi, 'Sq.Ft.')
             .replace(/\s{2,}/g, ' ')
             .trim();
+
+        // Catch misplaced dot instead of Indian comma on rent (e.g. "1.65000" -> "165000")
+        if (/^\d+\.\d{5}$/.test(str)) {
+            const fixedDigits = str.replace('.', '');
+            return '₹' + Number(fixedDigits).toLocaleString('en-IN');
+        }
+
         const num = str.replace(/,/g, '');
         if (!isNaN(num) && num.trim() !== '') {
             return '₹' + Number(num).toLocaleString('en-IN');
@@ -309,7 +331,7 @@
     }
 
     function formatShortPrice(prop) {
-        const raw = String((prop && prop.price) || '').trim();
+        const raw = formatPrice((prop && prop.price) || '', prop);
         if (!raw) return 'Price on Request';
         if (/2\.50\s*Crore/i.test(raw) && /1,50,000/i.test(raw)) return '₹2.50 Cr / ₹1.5L/mo';
         const plainNum = raw.replace(/[₹,\s]/g, '');
@@ -321,7 +343,8 @@
             }
             if (val >= 100000) {
                 const lakh = val / 100000;
-                return `₹${Number.isInteger(lakh) ? lakh : lakh.toFixed(2).replace(/\.?0+$/, '')} Lakh`;
+                const suf = prop && prop.purpose === 'Rent' ? 'L/mo' : ' Lakh';
+                return `₹${Number.isInteger(lakh) ? lakh : lakh.toFixed(2).replace(/\.?0+$/, '')}${suf}`;
             }
         }
         if (/(\d+(?:\.\d+)?)\s*cr/i.test(raw)) {
@@ -340,7 +363,7 @@
             const m = raw.match(/(\d+(?:,\d+)?)/);
             return `₹${Number(m[1].replace(/,/g, '')).toLocaleString('en-IN')}/Sq.Ft.`;
         }
-        return formatPrice(raw).slice(0, 18);
+        return raw.slice(0, 18);
     }
 
     function trimToMaxWords(str, maxLen) {
@@ -373,6 +396,12 @@
         let subject = '';
         if (/Pre-Leased.*11\.5 Acre/i.test(titleClean)) {
             subject = 'Pre-Leased 11.5 Acre Warehouse';
+        } else if (/4,500\s*Sq\.\s*Meter Industrial Plot/i.test(titleClean)) {
+            subject = '4,500 Sq. Meter Industrial Plot';
+        } else if (/10,700\s*Sq\.Ft\. Industrial Property/i.test(titleClean)) {
+            subject = `10,700 Sq.Ft. Industrial Unit ${txWord}`;
+        } else if (/Independent House for Sale/i.test(titleClean)) {
+            subject = 'Independent House for Sale';
         } else if (/16,000\s*Sq\.Ft\. Plot & 13,000/i.test(titleClean)) {
             subject = '16,000 Sq.Ft. Factory Shed';
         } else if (/25,000\s*Sq\.Ft\. Industrial Property/i.test(titleClean)) {
@@ -561,7 +590,7 @@
     </div>
     <div class="card-body">
         <div class="price-row">
-            <span class="price-val">${escapeHtml(formatPrice(prop.price))}<span class="price-unit">${escapeHtml(prop.priceUnit || '')}</span></span>
+            <span class="price-val">${escapeHtml(formatPrice(prop.price, prop))}<span class="price-unit">${escapeHtml(prop.priceUnit || (isRentProp && !/sale\s*&\s*rent/i.test(prop.name || '') && !/month|\/mo|rent:/i.test(formatPrice(prop.price, prop)) ? ' / month' : ''))}</span></span>
             ${priceStatusTag}
         </div>
         <h3 class="card-title">${safeNameAttr}</h3>

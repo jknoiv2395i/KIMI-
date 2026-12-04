@@ -1005,6 +1005,7 @@ window.handleValuationSubmit = function(event) {
             method: 'valuation_form',
             transport_type: 'beacon'
         });
+        fireGoogleAdsLeadConversion('Valuation Form - ' + (leadData.location || 'Nagpur'), 'valuation_form');
     }
 
     if (form) form.style.display = 'none';
@@ -1107,6 +1108,7 @@ window.handleContactSubmit = function(event) {
             method: 'whatsapp',
             transport_type: 'beacon'
         });
+        fireGoogleAdsLeadConversion('Contact Form Inquiry', 'contact_form');
     }
 
     let statusBox = document.getElementById('contact-wa-feedback');
@@ -1124,7 +1126,35 @@ window.handleContactSubmit = function(event) {
     dispatchToWhatsApp(waUrl);
 };
 
-// Auto-track WhatsApp & Phone Call conversions in Google Analytics
+function fireGoogleAdsLeadConversion(label, method) {
+    if (typeof gtag !== 'function') return;
+    gtag('event', 'ads_conversion_Contact_Us_1', {
+        event_category: 'Google Ads Lead',
+        event_label: label,
+        method: method,
+        transport_type: 'beacon'
+    });
+}
+
+// Delayed-navigation helper matching Google Ads Click conversion snippet
+window.gtagSendEvent = function(url) {
+    var callback = function () {
+        if (typeof url === 'string') {
+            window.location = url;
+        }
+    };
+    if (typeof gtag === 'function') {
+        gtag('event', 'ads_conversion_Contact_Us_1', {
+            event_callback: callback,
+            event_timeout: 2000
+        });
+    } else {
+        callback();
+    }
+    return false;
+};
+
+// Auto-track WhatsApp & Phone Call conversions in GA4 + Google Ads
 document.addEventListener('click', function(e) {
     const target = e.target.closest('a');
     if (!target) return;
@@ -1145,7 +1175,8 @@ document.addEventListener('click', function(e) {
                 currency: 'INR',
                 transport_type: 'beacon'
             });
-        } else if (href.includes('wa.me') || href.includes('whatsapp.com')) {
+            fireGoogleAdsLeadConversion('Phone Call Click', 'phone');
+        } else if ((href.includes('wa.me') || href.includes('whatsapp.com')) && !target.classList.contains('guide-share-wa') && !href.includes('wa.me/?text=')) {
             gtag('event', 'generate_lead', {
                 event_category: 'Lead Engagement',
                 event_label: 'WhatsApp Chat Click',
@@ -1160,6 +1191,7 @@ document.addEventListener('click', function(e) {
                 method: 'whatsapp',
                 transport_type: 'beacon'
             });
+            fireGoogleAdsLeadConversion('WhatsApp Lead Click', 'whatsapp');
         }
     }
 }, { passive: true });

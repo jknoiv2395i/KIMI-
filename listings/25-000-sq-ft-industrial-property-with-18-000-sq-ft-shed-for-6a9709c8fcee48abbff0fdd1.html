@@ -261,6 +261,7 @@
         function gtag(){dataLayer.push(arguments);}
         gtag('js', new Date());
         gtag('config', 'G-EQCD673C8D');
+        gtag('config', 'AW-18410334361');
     </script>
 </head>
 <body>
@@ -397,7 +398,7 @@ Clear Documentation</p>
                     <div class="pd-booking-card">
                         <div class="pd-book-price-header">
                             <span class="pd-book-price" id="pd-book-price">Rent: ₹1,50,000 per month,,Sale Price: ₹2.50 Crore</span>
-                            <span class="pd-book-unit" id="pd-book-unit">/ month</span>
+                            <span class="pd-book-unit" id="pd-book-unit"></span>
                         </div>
 
                         <!-- Schedule Visit Selector Box -->
@@ -470,7 +471,7 @@ Clear Documentation</p>
     <div class="pd-mobile-fixed-bar">
         <div style="display: flex; flex-direction: column;">
             <span class="pd-mobile-price" id="pd-mobile-price">Rent: ₹1,50,000 per month,,Sale Price: ₹2.50 Crore</span>
-            <span class="pd-mobile-unit" id="pd-mobile-unit">/ month</span>
+            <span class="pd-mobile-unit" id="pd-mobile-unit"></span>
         </div>
         <div class="pd-mobile-action-btns">
             <a href="tel:+919696976950" id="pd-mobile-btn-call" class="pd-mobile-btn-call">
@@ -649,8 +650,9 @@ Clear Documentation</p>
             document.head.appendChild(schemaTag);
         } catch(e) {}
 
-        // Price formatting
+        // Price formatting (delegates to shared KimiHelpers when loaded)
         const formatPrice = (price) => {
+            if (typeof KH.formatPrice === 'function') return KH.formatPrice(price, prop) || 'Contact for Price';
             if (!price || String(price).toLowerCase().includes('contact')) return price || 'Contact for Price';
             const num = String(price).replace(/,/g, '');
             if (!isNaN(num) && num.trim() !== '') {
@@ -660,7 +662,8 @@ Clear Documentation</p>
         };
 
         const priceVal = formatPrice(prop.price);
-        const priceUnitVal = prop.priceUnit || (prop.category && prop.category.toLowerCase().includes('rental') ? '/ month' : '');
+        const isDualDetail = /sale\s*&\s*rent/i.test(prop.name || '') || /Rent:.*Sale Price:/i.test(prop.price || '');
+        const priceUnitVal = prop.priceUnit || (isRentPropDetail && !isDualDetail && !/month|\/mo|rent:/i.test(priceVal) ? ' / month' : '');
         
         document.getElementById('pd-book-price').textContent = priceVal;
         document.getElementById('pd-book-unit').textContent = priceUnitVal;
@@ -986,7 +989,7 @@ Clear Documentation</p>
         };
     });
     </script>
-    <script defer src="/property-helpers.js?v=1.1"></script>
-    <script defer src="/script.js?v=3.7"></script>
+    <script defer src="/property-helpers.js?v=1.2"></script>
+    <script defer src="/script.js?v=3.8"></script>
 </body>
 </html>

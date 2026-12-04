@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>10,700 Sq.Ft. Industrial in Butibori MIDC, Nagpur | ₹1 Cr</title>
+    <title>10,700 Sq.Ft. Industrial Unit for Sale in Butibori MIDC | ₹1 Cr</title>
     <meta name="description" content="10,700 Sq.Ft. Industrial Property for Sale in Butibori MIDC, Nagpur at ₹1 Cr. Verified paperwork &amp; direct site visits via KIMI Properties (+91 96969 76950).">
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
     <meta name="author" content="KIMI Properties">
@@ -13,7 +13,7 @@
 
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website">
-    <meta property="og:title" content="10,700 Sq.Ft. Industrial in Butibori MIDC, Nagpur | ₹1 Cr">
+    <meta property="og:title" content="10,700 Sq.Ft. Industrial Unit for Sale in Butibori MIDC | ₹1 Cr">
     <meta property="og:description" content="10,700 Sq.Ft. Industrial Property for Sale in Butibori MIDC, Nagpur at ₹1 Cr. Verified paperwork &amp; direct site visits via KIMI Properties (+91 96969 76950).">
     <meta property="og:image" content="https://ohqsrhswsjqiuagprwii.supabase.co/storage/v1/object/public/kimi-properties/1796376339805-gykufx8sf0a.jpeg">
     <meta property="og:locale" content="en_IN">
@@ -21,7 +21,7 @@
 
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="10,700 Sq.Ft. Industrial in Butibori MIDC, Nagpur | ₹1 Cr">
+    <meta name="twitter:title" content="10,700 Sq.Ft. Industrial Unit for Sale in Butibori MIDC | ₹1 Cr">
     <meta name="twitter:description" content="10,700 Sq.Ft. Industrial Property for Sale in Butibori MIDC, Nagpur at ₹1 Cr. Verified paperwork &amp; direct site visits via KIMI Properties (+91 96969 76950).">
     <meta name="twitter:image" content="https://ohqsrhswsjqiuagprwii.supabase.co/storage/v1/object/public/kimi-properties/1796376339805-gykufx8sf0a.jpeg">
 
@@ -261,6 +261,7 @@
         function gtag(){dataLayer.push(arguments);}
         gtag('js', new Date());
         gtag('config', 'G-EQCD673C8D');
+        gtag('config', 'AW-18410334361');
     </script>
 </head>
 <body>
@@ -406,7 +407,7 @@ Industrial &amp; Commercial Real Estate Consultant
                 <div class="pd-right-col">
                     <div class="pd-booking-card">
                         <div class="pd-book-price-header">
-                            <span class="pd-book-price" id="pd-book-price">₹1 crore</span>
+                            <span class="pd-book-price" id="pd-book-price">₹1 Crore</span>
                             <span class="pd-book-unit" id="pd-book-unit"></span>
                         </div>
 
@@ -425,7 +426,7 @@ Industrial &amp; Commercial Real Estate Consultant
                         <div class="pd-book-breakdown">
                             <div class="pd-breakdown-row">
                                 <span>Base Price</span>
-                                <span id="pd-bd-rent" style="font-weight: 600; color: #0F172A;">₹1 crore</span>
+                                <span id="pd-bd-rent" style="font-weight: 600; color: #0F172A;">₹1 Crore</span>
                             </div>
                             <div class="pd-breakdown-row" id="pd-bd-deposit-row">
                                 <span>Security Deposit</span>
@@ -444,7 +445,7 @@ Industrial &amp; Commercial Real Estate Consultant
 
                             <div class="pd-breakdown-row" style="font-weight: 700; font-size: 16px; border-top: 1px solid #E2E8F0; padding-top: 12px; margin-top: 10px; color: #0F172A;">
                                 <span>Estimated Total</span>
-                                <span id="pd-bd-total" style="color: #335C67;">₹1 crore</span>
+                                <span id="pd-bd-total" style="color: #335C67;">₹1 Crore</span>
                             </div>
                         </div>
 
@@ -479,7 +480,7 @@ Industrial &amp; Commercial Real Estate Consultant
     <!-- Mobile Fixed Floating Contact Bar -->
     <div class="pd-mobile-fixed-bar">
         <div style="display: flex; flex-direction: column;">
-            <span class="pd-mobile-price" id="pd-mobile-price">₹1 crore</span>
+            <span class="pd-mobile-price" id="pd-mobile-price">₹1 Crore</span>
             <span class="pd-mobile-unit" id="pd-mobile-unit"></span>
         </div>
         <div class="pd-mobile-action-btns">
@@ -659,8 +660,9 @@ Industrial &amp; Commercial Real Estate Consultant
             document.head.appendChild(schemaTag);
         } catch(e) {}
 
-        // Price formatting
+        // Price formatting (delegates to shared KimiHelpers when loaded)
         const formatPrice = (price) => {
+            if (typeof KH.formatPrice === 'function') return KH.formatPrice(price, prop) || 'Contact for Price';
             if (!price || String(price).toLowerCase().includes('contact')) return price || 'Contact for Price';
             const num = String(price).replace(/,/g, '');
             if (!isNaN(num) && num.trim() !== '') {
@@ -670,7 +672,8 @@ Industrial &amp; Commercial Real Estate Consultant
         };
 
         const priceVal = formatPrice(prop.price);
-        const priceUnitVal = prop.priceUnit || (prop.category && prop.category.toLowerCase().includes('rental') ? '/ month' : '');
+        const isDualDetail = /sale\s*&\s*rent/i.test(prop.name || '') || /Rent:.*Sale Price:/i.test(prop.price || '');
+        const priceUnitVal = prop.priceUnit || (isRentPropDetail && !isDualDetail && !/month|\/mo|rent:/i.test(priceVal) ? ' / month' : '');
         
         document.getElementById('pd-book-price').textContent = priceVal;
         document.getElementById('pd-book-unit').textContent = priceUnitVal;
@@ -996,7 +999,7 @@ Industrial &amp; Commercial Real Estate Consultant
         };
     });
     </script>
-    <script defer src="/property-helpers.js?v=1.1"></script>
-    <script defer src="/script.js?v=3.7"></script>
+    <script defer src="/property-helpers.js?v=1.2"></script>
+    <script defer src="/script.js?v=3.8"></script>
 </body>
 </html>

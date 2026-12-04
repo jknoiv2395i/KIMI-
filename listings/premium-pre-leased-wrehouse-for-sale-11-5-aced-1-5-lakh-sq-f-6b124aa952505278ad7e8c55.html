@@ -261,6 +261,7 @@
         function gtag(){dataLayer.push(arguments);}
         gtag('js', new Date());
         gtag('config', 'G-EQCD673C8D');
+        gtag('config', 'AW-18410334361');
     </script>
 </head>
 <body>
@@ -324,7 +325,7 @@
 
             <!-- 5-Image Collage Gallery (Image 1 Style) -->
             <div class="pd-gallery-collage" id="pd-gallery">
-<div class="pd-gallery-hero" onclick="openLightbox(0)"><img src="https://ohqsrhswsjqiuagprwii.supabase.co/storage/v1/object/public/kimi-properties/1796359900648-1dfb1snnulx.jpeg" alt="Pre-Leased 11.5 Acre Warehouse (1.5 Lakh+ Sq.Ft.) on Samruddhi Expressway, Dhamangaon in Dhamangaon, Samruddhi Expressway" width="900" height="560" fetchpriority="high" decoding="async"><div class="pd-mobile-gallery-badge"><span>View 1 Photos &gt;</span></div></div>
+<div class="pd-gallery-hero" onclick="openLightbox(0)"><img src="https://ohqsrhswsjqiuagprwii.supabase.co/storage/v1/object/public/kimi-properties/1796359900648-1dfb1snnulx.jpeg" alt="Pre-Leased 11.5 Acre Warehouse (1.5 Lakh+ Sq.Ft.) on Samruddhi Expressway, Dhamangaon in Dhamangaon, Samruddhi Expressway" width="900" height="560" fetchpriority="high" decoding="async"><div class="pd-mobile-gallery-badge"><span>View 8 Photos &gt;</span></div></div><div class="pd-gallery-grid"><div class="pd-gallery-thumb" onclick="openLightbox(1)"><img src="https://ohqsrhswsjqiuagprwii.supabase.co/storage/v1/object/public/kimi-properties/1796359907573-fuy7doddwvm.jpeg" alt="Pre-Leased 11.5 Acre Warehouse (1.5 Lakh+ Sq.Ft.) on Samruddhi Expressway, Dhamangaon photo 2" width="400" height="250" loading="lazy" decoding="async"></div><div class="pd-gallery-thumb" onclick="openLightbox(2)"><img src="https://ohqsrhswsjqiuagprwii.supabase.co/storage/v1/object/public/kimi-properties/1796359924992-3357cjcscu8.jpeg" alt="Pre-Leased 11.5 Acre Warehouse (1.5 Lakh+ Sq.Ft.) on Samruddhi Expressway, Dhamangaon photo 3" width="400" height="250" loading="lazy" decoding="async"></div><div class="pd-gallery-thumb" onclick="openLightbox(3)"><img src="https://ohqsrhswsjqiuagprwii.supabase.co/storage/v1/object/public/kimi-properties/1796359941226-kjrqjbco75e.jpeg" alt="Pre-Leased 11.5 Acre Warehouse (1.5 Lakh+ Sq.Ft.) on Samruddhi Expressway, Dhamangaon photo 4" width="400" height="250" loading="lazy" decoding="async"></div><div class="pd-gallery-thumb" onclick="openLightbox(4)"><img src="https://ohqsrhswsjqiuagprwii.supabase.co/storage/v1/object/public/kimi-properties/1796359959892-2yhf5y8o14l.jpeg" alt="Pre-Leased 11.5 Acre Warehouse (1.5 Lakh+ Sq.Ft.) on Samruddhi Expressway, Dhamangaon photo 5" width="400" height="250" loading="lazy" decoding="async"></div></div>
 </div>
 <!-- Main 2-Column Layout -->
             <div class="pd-main-grid">
@@ -681,8 +682,9 @@ www.kimiproperties.in</p>
             document.head.appendChild(schemaTag);
         } catch(e) {}
 
-        // Price formatting
+        // Price formatting (delegates to shared KimiHelpers when loaded)
         const formatPrice = (price) => {
+            if (typeof KH.formatPrice === 'function') return KH.formatPrice(price, prop) || 'Contact for Price';
             if (!price || String(price).toLowerCase().includes('contact')) return price || 'Contact for Price';
             const num = String(price).replace(/,/g, '');
             if (!isNaN(num) && num.trim() !== '') {
@@ -692,7 +694,8 @@ www.kimiproperties.in</p>
         };
 
         const priceVal = formatPrice(prop.price);
-        const priceUnitVal = prop.priceUnit || (prop.category && prop.category.toLowerCase().includes('rental') ? '/ month' : '');
+        const isDualDetail = /sale\s*&\s*rent/i.test(prop.name || '') || /Rent:.*Sale Price:/i.test(prop.price || '');
+        const priceUnitVal = prop.priceUnit || (isRentPropDetail && !isDualDetail && !/month|\/mo|rent:/i.test(priceVal) ? ' / month' : '');
         
         document.getElementById('pd-book-price').textContent = priceVal;
         document.getElementById('pd-book-unit').textContent = priceUnitVal;
@@ -1018,7 +1021,7 @@ www.kimiproperties.in</p>
         };
     });
     </script>
-    <script defer src="/property-helpers.js?v=1.1"></script>
-    <script defer src="/script.js?v=3.7"></script>
+    <script defer src="/property-helpers.js?v=1.2"></script>
+    <script defer src="/script.js?v=3.8"></script>
 </body>
 </html>

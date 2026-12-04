@@ -456,6 +456,7 @@ ${schemaScripts}
         function gtag(){dataLayer.push(arguments);}
         gtag('js', new Date());
         gtag('config', 'G-EQCD673C8D');
+        gtag('config', 'AW-18410334361');
     </script>
 </head>`;
 }
@@ -590,7 +591,7 @@ function renderSharedFooterAndScripts() {
             <span>WhatsApp Agent</span>
         </a>
     </div>
-    <script defer src="/script.js?v=3.7"></script>
+    <script defer src="/script.js?v=3.8"></script>
 </body>
 </html>`;
 }

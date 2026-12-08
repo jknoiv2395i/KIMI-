@@ -14,6 +14,153 @@ const API_BASE = process.env.SSR_API_BASE || 'http://localhost:3001';
 
 const GUIDES_DATA = [
     {
+        slug: 'butibori-vs-hingna-vs-wadi-industrial-land-2026',
+        topic: 'industrial',
+        topicLabel: 'Industrial & MIDC',
+        readTime: '5 min read',
+        tag: 'Industrial Comparison 2026',
+        title: 'Butibori MIDC vs Hingna MIDC vs Khadgaon Wadi: Where Factory Buyers Win in 2026',
+        metaDesc: 'Honest 2026 breakdown for factory & warehouse buyers in Nagpur: Butibori MIDC vs Hingna MIDC vs Khadgaon Wadi road width, truck access, power load, and ₹82L–₹9.25Cr deals.',
+        whatItCovers: 'Side-by-side site selection rules comparing Butibori, Hingna, and Wadi for manufacturing & logistics—with verified live factories and plots inside.',
+        lead: 'Picking the wrong industrial pocket in Nagpur locks your trucks in traffic or stalls heavy power expansion. Here is how Hingna MIDC, Khadgaon Wadi, and Butibori MIDC actually split across truck access, power capacity, and rupee-per-square-foot cost.',
+        sections: [
+            {
+                h2: '1. Hingna MIDC & Khadgaon Wadi: Speed Inside City Limits',
+                p: 'For engineering workshops, spare-part distributors, city FMCG fleets, and light manufacturing under 25,000 sq.ft., Hingna MIDC and adjoining Khadgaon–Wadi cut daily transport time to Amravati Road and central Nagpur hubs.',
+                bullets: [
+                    'Skilled technicians and factory staff commute faster without paying Butibori shuttle costs.',
+                    'Smaller built units (1,900 to 10,700 sq.ft.) lease out quickly at healthy monthly yields when ready power is active.',
+                    'Freehold or industrial-zoned parcels around Khadgaon–Wadi appeal to logistics operators avoiding strict MIDC sub-lease turnaround delays.'
+                ]
+            },
+            {
+                h2: '2. Butibori MIDC: Heavy Power, 60 Ft Container Roads & Scale',
+                p: 'When operations need 10,000 sq.ft. to multi-acre campuses, 32-ft trailer turning radius, or 40 HP to 100+ HP HT lines, Butibori Block B & C along NH-44 and Samruddhi links beat every inner-city belt.',
+                bullets: [
+                    'Plot sizes from 6,000 sq.ft. up to 2.5+ acres allow cold storage, agro-processing, chemicals, and automated warehousing under compliant MIDC zoning.',
+                    'Ready resale factories save 12 to 18 months of civil construction, boundary walling, and transformer installation delays.',
+                    'Always compare built-up shed ratio against open loading yard before comparing raw asking price per sq.ft.'
+                ]
+            }
+        ],
+        matchFn: (p) => {
+            const cat = (p.category || '').toLowerCase();
+            if (cat.includes('agri')) return false;
+            const hay = `${p.name || ''} ${p.location || ''} ${cat}`.toLowerCase();
+            return cat.includes('indust') || hay.includes('butibori midc') || hay.includes('wadi') || hay.includes('hingna midc');
+        },
+        ctaHref: '/properties?category=Industrial',
+        ctaLabel: 'Compare Verified Industrial Listings',
+        faqs: [
+            {
+                q: 'Should an industrial buyer choose Wadi / Hingna or Butibori MIDC?',
+                a: 'Pick Hingna MIDC or Khadgaon Wadi for daily city dispatch, smaller units, and quicker staff commute. Pick Butibori MIDC for large trailers, multi-acre land, heavy power load, and NH-44 / Samruddhi cargo volume.'
+            },
+            {
+                q: 'What ticket sizes are active in Nagpur industrial corridors right now?',
+                a: 'Verified industrial properties currently range from ~₹82 Lakh smaller Hingna units and ₹1 Cr–₹4.5 Cr Butibori godowns/plots up to ₹7.5 Cr–₹9.25 Cr multi-acre campuses and ₹35 Cr pre-leased Samruddhi warehouses.'
+            }
+        ]
+    },
+    {
+        slug: 'new-nagpur-ibfc-hingna-property-boom-2026',
+        topic: 'residential',
+        topicLabel: 'Residential & ROI',
+        readTime: '5 min read',
+        tag: 'New Nagpur IBFC Alert',
+        title: '₹11,300 Cr New Nagpur IBFC in Hingna: Which Belts Benefit vs Which Are Overhyped (2026)',
+        metaDesc: 'Ground reality on NMRDA’s 1,710-acre New Nagpur International Business & Finance Centre in Hingna: Godhani–Ladgaon land consent, Metro Phase 2, Wanadongri & Hingna buys.',
+        whatItCovers: 'Where NMRDA’s ₹11,300 Cr New Nagpur project actually sits in Hingna, which surrounding localities benefit first, and live Hingna/Wanadongri listings.',
+        lead: 'Everyone in Nagpur is talking about the ₹11,300 crore New Nagpur International Business and Finance Centre (IBFC) in Hingna. Before paying inflated "future hub" rates on random outer layouts, check where the corridor actually sits.',
+        sections: [
+            {
+                h2: '1. What Is Actually Confirmed on Ground in Hingna',
+                p: 'NMRDA has mapped roughly 1,710 acres across Godhani (Rithi) and Ladgaon (Rithi) in Hingna taluka for New Nagpur IBFC—targeting IT, data centers, corporate offices, and financial services (with NMRDA showcasing the project at REIIS 2026 and securing strong initial farmer land consent).',
+                bullets: [
+                    'Government-backed trunk infrastructure plans focus on plug-and-play utilities and Ring Road access across west-south Hingna.',
+                    'While NMRDA projects 500,000+ long-term jobs, multi-phase office occupancy rolls out gradually over years—never overpay for unapproved raw layouts betting on instant 2027 rent.',
+                    'Focus on existing road-touch Hingna, Wanadongri, and Amravati Road belts that already hold schools, hospitals, industrial jobs, and Metro reach.'
+                ]
+            },
+            {
+                h2: '2. Safer Ways to Play the Hingna–Wanadongri Wave Today',
+                p: 'Instead of speculative corner posters miles off the tar road, stick to assets with current rental demand or verified commercial frontage:',
+                bullets: [
+                    'Wanadongri commercial plots & ready budget 2BHK flats (~₹30 Lakh bracket) already have steady student and hospital/industrial tenant demand.',
+                    'Hingna MIDC & Khadgaon–Wadi industrial units earn real B2B cashflow today while sitting right in the Hingna appreciation belt.',
+                    'Verify NMRDA / RL layout approvals and avoid "proposed feeder road" promises without current 7/12 road access.'
+                ]
+            }
+        ],
+        matchFn: (p) => {
+            const cat = (p.category || '').toLowerCase();
+            if (cat.includes('agri')) return false;
+            const hay = `${p.name || ''} ${p.location || ''} ${cat}`.toLowerCase();
+            return hay.includes('hingna') || hay.includes('wanadongri') || hay.includes('wadi') || hay.includes('amravati');
+        },
+        ctaHref: '/properties',
+        ctaLabel: 'Browse Hingna, Wanadongri & Wadi Listings',
+        faqs: [
+            {
+                q: 'Where is the New Nagpur IBFC project located?',
+                a: 'NMRDA has earmarked roughly 1,710 acres across Godhani (Rithi) and Ladgaon (Rithi) villages in Hingna taluka on Nagpur’s west-south corridor.'
+            },
+            {
+                q: 'Should buyers pay boom prices for non-sanctioned land near Hingna?',
+                a: 'No. Stick strictly to properties with verified RL / NMRDA / MIDC or clear 7/12 title and physical tar-road frontage rather than unverified launch hype.'
+            }
+        ]
+    },
+    {
+        slug: 'midc-transfer-fee-bcc-power-dues-nagpur',
+        topic: 'legal',
+        topicLabel: 'Legal & Finance',
+        readTime: '5 min read',
+        tag: 'MIDC Transfer Audit',
+        title: 'Hidden Costs When Buying a Butibori or Hingna MIDC Factory: Transfer Fees, BCC & Power Dues',
+        metaDesc: 'Don’t get stuck with ₹15–₹40 Lakh in surprise MIDC transfer premiums, missing BCC, or MSEB arrears in Butibori & Hingna MIDC Nagpur. Complete buyer audit.',
+        whatItCovers: 'The 5 MIDC paperwork and hidden-cost traps every Butibori & Hingna factory buyer must verify before signing a token—plus clear-title MIDC listings.',
+        lead: 'Buying an MIDC plot or factory shed in Butibori or Hingna isn’t like buying a private residential plot. Because MIDC land runs on a 95-year government lease, skipping four file checks can delay handover for months or cost lakhs extra.',
+        sections: [
+            {
+                h2: '1. Four Silent MIDC Transfer Traps to Catch Early',
+                p: 'Before fixing a token amount with any factory seller in Butibori or Hingna MIDC, confirm these documents on paper:',
+                bullets: [
+                    'Building Completion Certificate (BCC) & Extension Penalties: Unbuilt or non-BCC plots face steep MIDC extension levies if utilization deadlines expired.',
+                    'Standard vs Differential Transfer Premium: Confirm cleanly in writing whether seller or buyer pays MIDC transfer charges and whether past partnership changes left unrecorded fee gaps.',
+                    'MSEDCL / MSEB Power Arrears & Load Sanction: Inspect the latest live electricity bill and sanctioned HP/KVA meter status—old disconnected meters carry restoration fees.',
+                    'MIDC Water Bill, Fire NOC & Sub-Lease Consent: Verify zero pending service/water arrears and check whether existing bank mortgages hold an active NOC.'
+                ]
+            },
+            {
+                h2: '2. Why Clean-File Resale Sheds Move Faster Than Raw Plots',
+                p: 'Properties already holding valid Allotment Letter, Lease Agreement, BCC, and clear tax receipts generally clear formal MIDC transfer consent in 4 to 8 weeks—saving MSMEs up to a year versus greenfield approvals.',
+                bullets: [
+                    'Keep GST, Udyam Registration, and project report ready in advance to speed MIDC administrative scrutiny.',
+                    'Use an escrow-linked payment schedule tied to formal MIDC Transfer Order milestones.'
+                ]
+            }
+        ],
+        matchFn: (p) => {
+            const cat = (p.category || '').toLowerCase();
+            if (cat.includes('agri')) return false;
+            const hay = `${p.name || ''} ${p.location || ''} ${cat}`.toLowerCase();
+            return hay.includes('butibori midc') || hay.includes('hingna midc');
+        },
+        ctaHref: '/properties?category=Industrial',
+        ctaLabel: 'View Verified MIDC Factories & Plots',
+        faqs: [
+            {
+                q: 'Can an MIDC plot without Building Completion Certificate (BCC) be transferred in Nagpur?',
+                a: 'Transfers without BCC often attract penalties, mandatory time-extension fees, or hold-ups unless cleared with MIDC rules first. Always inspect BCC status before paying earnest money.'
+            },
+            {
+                q: 'Does KIMI Properties assist with MIDC paper inspection before token payment?',
+                a: 'Yes. We arrange direct on-site inspection alongside original Allotment, Lease Deed, and utility clearance checks before closing.'
+            }
+        ]
+    },
+    {
         slug: 'butibori-midc-warehouse-rent-vs-buy',
         topic: 'industrial',
         topicLabel: 'Industrial & MIDC',

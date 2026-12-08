@@ -91,6 +91,7 @@
         }
 
         raw = raw
+            .replace(/\b(\d+(?:\.\d+)?)\.\s*aced\b/gi, '$1 Acre')
             .replace(/\bsq\.?\s*ft\.?/gi, 'Sq.Ft.')
             .replace(/\bacre\b/gi, 'Acre')
             .replace(/\s{2,}/g, ' ')
@@ -140,6 +141,7 @@
             if (text.includes('mihan')) return 'MIHAN, Nagpur';
             if (text.includes('wardha road')) return 'Wardha Road, Nagpur';
             if (text.includes('besa')) return 'Besa, Nagpur';
+            if (text.includes('khadgaon')) return 'Khadgaon, Wadi, Nagpur';
             if (text.includes('wadi')) return 'Wadi, Nagpur';
             if (text.includes('sitabuldi')) return 'Sitabuldi, Nagpur';
             if (text.includes('ramdaspeth')) return 'Ramdaspeth, Nagpur';
@@ -257,12 +259,15 @@
         let cleaned = raw
             .replace(/\bwrehouse\b/gi, 'Warehouse')
             .replace(/\bwarehous\b/gi, 'Warehouse')
+            .replace(/\bcomoany\b/gi, 'Company')
             .replace(/\bindepndent\b/gi, 'Independent')
             .replace(/\baced\b/gi, 'Acre')
             .replace(/\bsamruddi\b/gi, 'Samruddhi')
             .replace(/\bsq\s*,\s*metar\b/gi, 'Sq. Meter')
             .replace(/\bmetar\b/gi, 'Meter')
             .replace(/\bgodoun\b/gi, 'Godown')
+            .replace(/\bLocation:\s*/gi, '')
+            .replace(/\s*-\s*$/g, '')
             .replace(/\bfor\s+sell\b/gi, 'for Sale')
             .replace(/\bsell\b/gi, 'Sale')
             .replace(/\bmidc\b/gi, 'MIDC')
@@ -281,6 +286,10 @@
 
         if (/^Premium pre leased Warehouse.*dhamangaon/i.test(cleaned)) {
             cleaned = 'Pre-Leased 11.5 Acre Warehouse (1.5 Lakh+ Sq.Ft.) on Samruddhi Expressway, Dhamangaon';
+        } else if (/^prime industrial Company.*butibori/i.test(cleaned)) {
+            cleaned = 'Prime Industrial Property for Sale in Butibori MIDC, Nagpur';
+        } else if (/^2\.50 ACRE PREMIUM INDUSTRIAL LAND.*khadgaon/i.test(cleaned)) {
+            cleaned = '2.50 Acre Industrial Land for Sale in Khadgaon, Wadi, Nagpur';
         } else if (/^Premium Independent House.*manish nagar/i.test(cleaned)) {
             cleaned = 'Independent House for Sale in Manish Nagar, Nagpur (₹3.10 Crore)';
         } else if (/^10,700 Sq\.Ft\. industrial company.*rent.*hingna/i.test(cleaned)) {
@@ -312,6 +321,7 @@
             .replace(/^\s*price\s*[,:\s]+/i, '')
             .replace(/(\d)\s+\.(\d)/g, '$1.$2')
             .replace(/\bcrore\b/gi, 'Crore')
+            .replace(/\s*\(?\bnegosebel\b\)?/gi, '')
             .replace(/\baced\b/gi, 'Acre')
             .replace(/\bsqft\b/gi, 'Sq.Ft.')
             .replace(/\s{2,}/g, ' ')
@@ -396,6 +406,12 @@
         let subject = '';
         if (/Pre-Leased.*11\.5 Acre/i.test(titleClean)) {
             subject = 'Pre-Leased 11.5 Acre Warehouse';
+        } else if (/2\.50 Acre Industrial Land.*Khadgaon/i.test(titleClean)) {
+            subject = '2.50 Acre Industrial Land';
+        } else if (/2\.5 Acre Premium Industrial Factory/i.test(titleClean)) {
+            subject = '2.5 Acre Industrial Factory';
+        } else if (/Prime Industrial Property.*Butibori/i.test(titleClean)) {
+            subject = 'Prime Industrial Property';
         } else if (/4,500\s*Sq\.\s*Meter Industrial Plot/i.test(titleClean)) {
             subject = '4,500 Sq. Meter Industrial Plot';
         } else if (/10,700\s*Sq\.Ft\. Industrial Property/i.test(titleClean)) {

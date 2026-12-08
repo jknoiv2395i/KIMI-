@@ -3,7 +3,7 @@
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
     <url>
         <loc>https://www.kimiproperties.in/</loc>
-        <lastmod>2026-12-04</lastmod>
+        <lastmod>2026-12-08</lastmod>
         <changefreq>daily</changefreq>
         <priority>1.0</priority>
         <image:image>
@@ -13,7 +13,7 @@
     </url>
     <url>
         <loc>https://www.kimiproperties.in/properties</loc>
-        <lastmod>2026-12-04</lastmod>
+        <lastmod>2026-12-08</lastmod>
         <changefreq>daily</changefreq>
         <priority>0.9</priority>
         <image:image>
@@ -23,69 +23,117 @@
     </url>
     <url>
         <loc>https://www.kimiproperties.in/guides</loc>
-        <lastmod>2026-12-04</lastmod>
+        <lastmod>2026-12-08</lastmod>
+        <changefreq>weekly</changefreq>
+        <priority>0.8</priority>
+    </url>
+    <url>
+        <loc>https://www.kimiproperties.in/guides/butibori-vs-hingna-vs-wadi-industrial-land-2026</loc>
+        <lastmod>2026-12-08</lastmod>
+        <changefreq>weekly</changefreq>
+        <priority>0.8</priority>
+    </url>
+    <url>
+        <loc>https://www.kimiproperties.in/guides/new-nagpur-ibfc-hingna-property-boom-2026</loc>
+        <lastmod>2026-12-08</lastmod>
+        <changefreq>weekly</changefreq>
+        <priority>0.8</priority>
+    </url>
+    <url>
+        <loc>https://www.kimiproperties.in/guides/midc-transfer-fee-bcc-power-dues-nagpur</loc>
+        <lastmod>2026-12-08</lastmod>
         <changefreq>weekly</changefreq>
         <priority>0.8</priority>
     </url>
     <url>
         <loc>https://www.kimiproperties.in/guides/butibori-midc-warehouse-rent-vs-buy</loc>
-        <lastmod>2026-12-04</lastmod>
+        <lastmod>2026-12-08</lastmod>
         <changefreq>weekly</changefreq>
         <priority>0.8</priority>
     </url>
     <url>
         <loc>https://www.kimiproperties.in/guides/nagpur-7-12-satbara-scam-red-flags</loc>
-        <lastmod>2026-12-04</lastmod>
+        <lastmod>2026-12-08</lastmod>
         <changefreq>weekly</changefreq>
         <priority>0.8</priority>
     </url>
     <url>
         <loc>https://www.kimiproperties.in/guides/mihan-wardha-road-vs-hingna-roi</loc>
-        <lastmod>2026-12-04</lastmod>
+        <lastmod>2026-12-08</lastmod>
         <changefreq>weekly</changefreq>
         <priority>0.8</priority>
     </url>
     <url>
         <loc>https://www.kimiproperties.in/guides/nagpur-investment-guide</loc>
-        <lastmod>2026-12-04</lastmod>
+        <lastmod>2026-12-08</lastmod>
         <changefreq>weekly</changefreq>
         <priority>0.8</priority>
     </url>
     <url>
         <loc>https://www.kimiproperties.in/guides/best-residential-areas-nagpur</loc>
-        <lastmod>2026-12-04</lastmod>
+        <lastmod>2026-12-08</lastmod>
         <changefreq>weekly</changefreq>
         <priority>0.8</priority>
     </url>
     <url>
         <loc>https://www.kimiproperties.in/guides/property-buying-checklist</loc>
-        <lastmod>2026-12-04</lastmod>
+        <lastmod>2026-12-08</lastmod>
         <changefreq>weekly</changefreq>
         <priority>0.8</priority>
     </url>
     <url>
         <loc>https://www.kimiproperties.in/guides/home-loan-guide-nagpur</loc>
-        <lastmod>2026-12-04</lastmod>
+        <lastmod>2026-12-08</lastmod>
         <changefreq>weekly</changefreq>
         <priority>0.8</priority>
     </url>
     <url>
         <loc>https://www.kimiproperties.in/guides/maharera-rules-guide</loc>
-        <lastmod>2026-12-04</lastmod>
+        <lastmod>2026-12-08</lastmod>
         <changefreq>weekly</changefreq>
         <priority>0.8</priority>
     </url>
     <url>
         <loc>https://www.kimiproperties.in/about</loc>
-        <lastmod>2026-12-04</lastmod>
+        <lastmod>2026-12-08</lastmod>
         <changefreq>monthly</changefreq>
         <priority>0.7</priority>
     </url>
     <url>
         <loc>https://www.kimiproperties.in/contact</loc>
-        <lastmod>2026-12-04</lastmod>
+        <lastmod>2026-12-08</lastmod>
         <changefreq>monthly</changefreq>
         <priority>0.7</priority>
+    </url>
+    <url>
+        <loc>https://www.kimiproperties.in/listings/prime-industrial-comoany-for-sale-in-butibori-midc-nagpur-6b17d427a7742c3e5fcba4a4</loc>
+        <lastmod>2026-12-08</lastmod>
+        <changefreq>weekly</changefreq>
+        <priority>0.85</priority>
+        <image:image>
+            <image:loc>https://ohqsrhswsjqiuagprwii.supabase.co/storage/v1/object/public/kimi-properties/1796723616475-m93wmw2gzfm.jpeg</image:loc>
+            <image:title>Prime Industrial Property for Sale in Butibori MIDC, Nagpur</image:title>
+        </image:image>
+    </url>
+    <url>
+        <loc>https://www.kimiproperties.in/listings/2-5-acre-premium-industrial-factory-for-sale-in-butibori-mid-6b14007d1cf72a889a4f09a7</loc>
+        <lastmod>2026-12-05</lastmod>
+        <changefreq>weekly</changefreq>
+        <priority>0.85</priority>
+        <image:image>
+            <image:loc>https://ohqsrhswsjqiuagprwii.supabase.co/storage/v1/object/public/kimi-properties/1796472890042-zmn4cuhgqn.jpeg</image:loc>
+            <image:title>2.5 Acre Premium Industrial Factory for Sale in Butibori MIDC, Nagpur</image:title>
+        </image:image>
+    </url>
+    <url>
+        <loc>https://www.kimiproperties.in/listings/2-50-acre-premium-industrial-land-for-sale-location-khadgaon-6b13f8711cf72a889a4f09a4</loc>
+        <lastmod>2026-12-05</lastmod>
+        <changefreq>weekly</changefreq>
+        <priority>0.85</priority>
+        <image:image>
+            <image:loc>https://ohqsrhswsjqiuagprwii.supabase.co/storage/v1/object/public/kimi-properties/1796470495736-bcpqdeikuk.jpeg</image:loc>
+            <image:title>2.50 Acre Industrial Land for Sale in Khadgaon, Wadi, Nagpur</image:title>
+        </image:image>
     </url>
     <url>
         <loc>https://www.kimiproperties.in/listings/premium-indepndent-house-for-sale-in-manish-nagar-nagpur-pri-6b12a6ce01edc08b66770d28</loc>
@@ -93,7 +141,7 @@
         <changefreq>weekly</changefreq>
         <priority>0.85</priority>
         <image:image>
-            <image:loc>https://ohqsrhswsjqiuagprwii.supabase.co/storage/v1/object/public/kimi-properties/1796384421549-a8sxdczn14g.jpeg</image:loc>
+            <image:loc>https://ohqsrhswsjqiuagprwii.supabase.co/storage/v1/object/public/kimi-properties/1796384435776-kobbn79efae.jpeg</image:loc>
             <image:title>Independent House for Sale in Manish Nagar, Nagpur (₹3.10 Crore)</image:title>
         </image:image>
     </url>
@@ -143,18 +191,8 @@
         <changefreq>weekly</changefreq>
         <priority>0.85</priority>
         <image:image>
-            <image:loc>https://ohqsrhswsjqiuagprwii.supabase.co/storage/v1/object/public/kimi-properties/1791298665401-gyp8lt6kqs.jpeg</image:loc>
+            <image:loc>https://ohqsrhswsjqiuagprwii.supabase.co/storage/v1/object/public/kimi-properties/1791298652857-jfg9slozx2d.jpeg</image:loc>
             <image:title>16,000 Sq.Ft. Plot &amp; 13,000 Sq.Ft. Factory Shed (20 HP) for Sale &amp; Rent in Butibori MIDC</image:title>
-        </image:image>
-    </url>
-    <url>
-        <loc>https://www.kimiproperties.in/listings/8-acre-agriculture-land-for-sell-in-dunda-khairi-parshivni-n-6aaecb938a2bb018dcf03ea3</loc>
-        <lastmod>2026-09-19</lastmod>
-        <changefreq>weekly</changefreq>
-        <priority>0.85</priority>
-        <image:image>
-            <image:loc>https://ohqsrhswsjqiuagprwii.supabase.co/storage/v1/object/public/kimi-properties/1789839653730-qqrublmrkko.jpeg</image:loc>
-            <image:title>8 Acre Agriculture Land for Sale in Dunda Khairi, Parshivni, Nagpur</image:title>
         </image:image>
     </url>
     <url>
@@ -163,7 +201,7 @@
         <changefreq>weekly</changefreq>
         <priority>0.85</priority>
         <image:image>
-            <image:loc>https://ohqsrhswsjqiuagprwii.supabase.co/storage/v1/object/public/kimi-properties/1789560863002-iq6lu8jiw9q.jpeg</image:loc>
+            <image:loc>https://ohqsrhswsjqiuagprwii.supabase.co/storage/v1/object/public/kimi-properties/1789560880923-mzisudu0oq.jpeg</image:loc>
             <image:title>2.5 Acre Agricultural Land near Jambhla Pani, Umred Road (1.5 km inside)</image:title>
         </image:image>
     </url>
@@ -198,36 +236,6 @@
         </image:image>
     </url>
     <url>
-        <loc>https://www.kimiproperties.in/listings/1-acre-industrial-plot-for-sale-in-butibori-midc-nagpur-6000-6a9a6822cb23e0ea62d16240</loc>
-        <lastmod>2026-09-04</lastmod>
-        <changefreq>weekly</changefreq>
-        <priority>0.85</priority>
-        <image:image>
-            <image:loc>https://ohqsrhswsjqiuagprwii.supabase.co/storage/v1/object/public/kimi-properties/1788503844977-3l6wjey1ymq.jpeg</image:loc>
-            <image:title>1 Acre Industrial Plot for Sale in Butibori MIDC Nagpur - 6,000 Sq.Ft. Shed Built - Clear Title</image:title>
-        </image:image>
-    </url>
-    <url>
-        <loc>https://www.kimiproperties.in/listings/25-000-sq-ft-industrial-property-with-18-000-sq-ft-shed-for-6a9709c8fcee48abbff0fdd1</loc>
-        <lastmod>2026-09-01</lastmod>
-        <changefreq>weekly</changefreq>
-        <priority>0.85</priority>
-        <image:image>
-            <image:loc>https://ohqsrhswsjqiuagprwii.supabase.co/storage/v1/object/public/kimi-properties/1788282876607-2dvq93trigm.jpeg</image:loc>
-            <image:title>25,000 Sq.Ft. Industrial Property with 18,000 Sq.Ft. Shed for Sale &amp; Rent in Butibori MIDC, Nagpur</image:title>
-        </image:image>
-    </url>
-    <url>
-        <loc>https://www.kimiproperties.in/listings/industrial-land-for-sale-3-acre-hingna-sangam-road-nagpur-6a92f42585c38f5a046338bf</loc>
-        <lastmod>2026-08-29</lastmod>
-        <changefreq>weekly</changefreq>
-        <priority>0.85</priority>
-        <image:image>
-            <image:loc>https://ohqsrhswsjqiuagprwii.supabase.co/storage/v1/object/public/kimi-properties/1788015402059-2dqupb7zyux.jpeg</image:loc>
-            <image:title>Industrial Land for Sale – 3 Acre | Hingna Sangam Road, Nagpur</image:title>
-        </image:image>
-    </url>
-    <url>
         <loc>https://www.kimiproperties.in/listings/amaravati-nagpur-highway-touch-3-41-acres-land-for-sale-6a919f8e5ff6b53ddbca6dd9</loc>
         <lastmod>2026-08-28</lastmod>
         <changefreq>weekly</changefreq>
@@ -243,7 +251,7 @@
         <changefreq>weekly</changefreq>
         <priority>0.85</priority>
         <image:image>
-            <image:loc>https://ohqsrhswsjqiuagprwii.supabase.co/storage/v1/object/public/kimi-properties/1787752892231-d06xyzgb6s.jpeg</image:loc>
+            <image:loc>https://ohqsrhswsjqiuagprwii.supabase.co/storage/v1/object/public/kimi-properties/1787752881793-72quhfrgyl4.jpeg</image:loc>
             <image:title>Premium Commercial Plots for Sale | Wanadongri, Nagpur</image:title>
         </image:image>
     </url>

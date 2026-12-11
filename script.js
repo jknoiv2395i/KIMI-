@@ -357,10 +357,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Populate Grids (Segmented Homepage vs Filterable Catalog)
         const segmentedConfigs = [
-            { id: 'properties-grid-residential', segment: 'residential', countId: 'count-residential', addCommercialCta: false },
-            { id: 'properties-grid-commercial', segment: 'commercial', countId: 'count-commercial', addCommercialCta: true },
-            { id: 'properties-grid-industrial', segment: 'industrial', countId: 'count-industrial', addCommercialCta: false },
-            { id: 'properties-grid-agricultural', segment: 'agricultural', countId: 'count-agricultural', addCommercialCta: false }
+            { id: 'properties-grid-industrial', sectionId: 'section-industrial', segment: 'industrial', countId: 'count-industrial', addCommercialCta: false },
+            { id: 'properties-grid-agricultural', sectionId: 'section-agricultural', segment: 'agricultural', countId: 'count-agricultural', addCommercialCta: false },
+            { id: 'properties-grid-residential', sectionId: 'section-residential', segment: 'residential', countId: 'count-residential', addCommercialCta: false },
+            { id: 'properties-grid-commercial', sectionId: 'section-commercial', segment: 'commercial', countId: 'count-commercial', addCommercialCta: true }
         ];
         const hasSegmentedHome = segmentedConfigs.some(cfg => document.getElementById(cfg.id));
 
@@ -375,19 +375,32 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (hasSegmentedHome && content.properties) {
             const orderedProps = [...content.properties.filter(p => p.isFeatured), ...content.properties.filter(p => !p.isFeatured)];
-            segmentedConfigs.forEach(cfg => {
-                const grid = document.getElementById(cfg.id);
-                if (!grid) return;
+            const preparedSegments = segmentedConfigs.map(cfg => {
                 const matching = typeof KH.matchesPropertySegment === 'function'
                     ? orderedProps.filter(p => KH.matchesPropertySegment(p, cfg.segment))
                     : orderedProps;
-                let html = matching.map(renderFallbackCard).join('');
-                if (cfg.addCommercialCta && matching.length < 3 && typeof KH.renderCommercialCtaCardHTML === 'function') {
+                return { ...cfg, matching, count: matching.length };
+            });
+            const sortedSegments = typeof KH.sortSegmentedEntries === 'function'
+                ? KH.sortSegmentedEntries(preparedSegments)
+                : preparedSegments;
+            const segmentRoot = document.getElementById('segmented-catalog-root');
+
+            sortedSegments.forEach((cfg, idx) => {
+                const grid = document.getElementById(cfg.id);
+                const sectionEl = document.getElementById(cfg.sectionId);
+                if (sectionEl) {
+                    sectionEl.classList.toggle('featured-section--tint', idx % 2 === 1);
+                    if (segmentRoot) segmentRoot.appendChild(sectionEl);
+                }
+                if (!grid) return;
+                let html = cfg.matching.map(renderFallbackCard).join('');
+                if (cfg.addCommercialCta && cfg.matching.length < 3 && typeof KH.renderCommercialCtaCardHTML === 'function') {
                     html += KH.renderCommercialCtaCardHTML();
                 }
                 grid.innerHTML = html;
                 const countEl = document.getElementById(cfg.countId);
-                if (countEl) countEl.textContent = `${matching.length} Verified`;
+                if (countEl) countEl.textContent = `${cfg.matching.length} Verified`;
             });
             refreshAllSliderNavs();
             initScrollObserver();

@@ -672,6 +672,19 @@
         return false;
     }
 
+    function sortSegmentedEntries(entries) {
+        if (!Array.isArray(entries)) return [];
+        return [...entries].sort((a, b) => {
+            const aSeg = String(a && a.segment || '').toLowerCase();
+            const bSeg = String(b && b.segment || '').toLowerCase();
+            if (aSeg === 'industrial' && bSeg !== 'industrial') return -1;
+            if (bSeg === 'industrial' && aSeg !== 'industrial') return 1;
+            const aCount = typeof a.count === 'number' ? a.count : (Array.isArray(a.items) ? a.items.length : 0);
+            const bCount = typeof b.count === 'number' ? b.count : (Array.isArray(b.items) ? b.items.length : 0);
+            return bCount - aCount;
+        });
+    }
+
     function renderCommercialCtaCardHTML() {
         return `
 <div class="commercial-cta-card">
@@ -694,6 +707,7 @@
         normalizeIndianPhone,
         isResidentialProperty,
         matchesPropertySegment,
+        sortSegmentedEntries,
         renderCommercialCtaCardHTML,
         formatCardArea,
         resolveNagpurLocality,

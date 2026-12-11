@@ -6439,6 +6439,7 @@ h1, h2, h3, h4, h5, h6, .brand-text, .hero-title, .cta-title, .section-header h2
 }
 
 .service-feature-card {
+    position: relative;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
@@ -6448,13 +6449,20 @@ h1, h2, h3, h4, h5, h6, .brand-text, .hero-title, .cta-title, .section-header h2
     padding: 24px 22px;
     text-decoration: none;
     color: inherit;
-    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
 }
 
 .service-feature-card:hover {
     transform: translateY(-3px);
-    border-color: #93C5FD;
-    box-shadow: 0 14px 28px rgba(15, 23, 42, 0.06);
+    border-color: #60A5FA;
+    background-color: #FAFCFF;
+    box-shadow: 0 14px 28px rgba(15, 23, 42, 0.08);
+}
+
+.service-feature-card:focus-within {
+    outline: 2px solid #2563EB;
+    outline-offset: 2px;
 }
 
 .service-icon-circle {
@@ -6503,15 +6511,46 @@ h1, h2, h3, h4, h5, h6, .brand-text, .hero-title, .cta-title, .section-header h2
     font-weight: 600;
     color: #0F172A;
     text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.service-card-link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: inherit;
+}
+
+.service-card-link span {
+    display: inline-block;
+    transition: transform 0.2s ease;
+}
+
+.service-feature-card:hover .service-card-link {
+    color: #1D4ED8;
+}
+
+.service-feature-card:hover .service-card-link span {
+    transform: translate(2px, -2px);
 }
 
 .service-jump-chip {
+    position: relative;
+    z-index: 2;
     font-size: 12px;
     font-weight: 600;
     color: #1D4ED8;
     background: #EFF6FF;
     padding: 4px 10px;
     border-radius: 999px;
+    text-decoration: none;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.service-jump-chip:hover {
+    background: #DBEAFE;
+    color: #1E40AF;
 }
 
 .featured-section--tint {

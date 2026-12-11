@@ -591,7 +591,7 @@ function renderSharedHead({ title, metaDesc, canonicalUrl, ogImage = 'https://ww
     <meta name="twitter:title" content="${escapeHtml(title)}">
     <meta name="twitter:description" content="${escapeHtml(metaDesc)}">
 ${schemaScripts}
-    <link rel="stylesheet" href="/style.css?v=3.7">
+    <link rel="stylesheet" href="/style.css?v=3.8">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -739,7 +739,7 @@ function renderSharedFooterAndScripts() {
             <span>WhatsApp Agent</span>
         </a>
     </div>
-    <script defer src="/script.js?v=3.9"></script>
+    <script defer src="/script.js?v=4.0"></script>
 </body>
 </html>`;
 }
@@ -1099,7 +1099,7 @@ async function main() {
     indexHtml = ssrHome.html;
     fs.writeFileSync(path.join(ROOT, 'index.html'), indexHtml, 'utf8');
     console.log(
-        `Injected segmented SSR cards into index.html (Res: ${ssrHome.counts.residential}, Comm: ${ssrHome.counts.commercial}, Ind: ${ssrHome.counts.industrial}, Agri: ${ssrHome.counts.agricultural}).`
+        `Injected segmented SSR cards into index.html (${(ssrHome.order || []).join(', ')}).`
     );
 
     // 4. Inject SSR cards & result count into properties.html

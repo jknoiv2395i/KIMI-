@@ -688,14 +688,22 @@
     function renderCommercialCtaCardHTML() {
         return `
 <div class="commercial-cta-card">
-    <div>
+    <div class="commercial-cta-top">
         <span class="segment-badge segment-badge--commercial">Off-Market Commercial</span>
-        <h3>Looking for Retail Showrooms, Offices or Highway Commercial Land?</h3>
-        <p>Tell us your location, carpet area and budget in Nagpur. Our advisory team shortlists verified off-market commercial spaces within 24 hours.</p>
+        <h3>Need Showrooms, Offices or Commercial Plots?</h3>
+        <p>Tell us your location, carpet area and budget in Nagpur for curated off-market options within 24 hours.</p>
     </div>
-    <a href="https://wa.me/919696976950?text=${encodeURIComponent('Hello KIMI Properties! I am looking for Commercial property / showroom / office space in Nagpur. Please share verified options.')}" target="_blank" rel="noopener noreferrer" class="commercial-cta-btn">
-        Request Commercial Shortlist on WhatsApp →
-    </a>
+    <ul class="commercial-cta-list">
+        <li><strong>High-Street &amp; Corridor Showrooms</strong><span>Wardha Road, Hingna &amp; Central Nagpur</span></li>
+        <li><strong>Verified Commercial Plots</strong><span>Clear-title NIT / NMRDA road-touch parcels</span></li>
+        <li><strong>Pre-Leased Yield Assets</strong><span>Institutional warehouse &amp; corporate lease deals</span></li>
+    </ul>
+    <div class="commercial-cta-actions">
+        <a href="https://wa.me/919696976950?text=${encodeURIComponent('Hello KIMI Properties! I am looking for Commercial property / showroom / office space in Nagpur. Please share verified options.')}" target="_blank" rel="noopener noreferrer" class="commercial-cta-btn">
+            Request Commercial Shortlist →
+        </a>
+        <a href="/properties?category=Commercial" class="commercial-cta-sublink">Browse All Commercial Listings →</a>
+    </div>
 </div>`;
     }
 

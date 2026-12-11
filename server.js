@@ -16,6 +16,7 @@ const { createClient } = require('@supabase/supabase-js');
 const {
     slugifyProperty,
     renderPropertyCardHTML,
+    injectSegmentedHomepageSSR,
     renderPropertyDetailHTML,
     renderSitemapXML
 } = require('./lib/cardRenderer');
@@ -653,10 +654,7 @@ app.get('/', async (req, res) => {
         let html = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
 
         if (properties.length > 0) {
-            const featured = properties.filter(p => p.isFeatured);
-            const ordered = [...featured, ...properties.filter(p => !p.isFeatured)].slice(0, 12);
-            const cardsHTML = ordered.map(renderPropertyCardHTML).join('\n');
-            html = replaceSSRMarkers(html, cardsHTML);
+            html = injectSegmentedHomepageSSR(html, properties).html;
         }
 
         res.send(html);

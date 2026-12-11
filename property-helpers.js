@@ -92,6 +92,8 @@
 
         raw = raw
             .replace(/\b(\d+(?:\.\d+)?)\.\s*aced\b/gi, '$1 Acre')
+            .replace(/\b1,96,0,20\b/g, '1,96,020')
+            .replace(/\s+total$/i, '')
             .replace(/\bsq\.?\s*ft\.?/gi, 'Sq.Ft.')
             .replace(/\bacre\b/gi, 'Acre')
             .replace(/\s{2,}/g, ' ')
@@ -137,6 +139,7 @@
             if (text.includes('manish nagar')) return 'Manish Nagar, Nagpur';
             if (text.includes('parshivni') || text.includes('parshivini') || text.includes('dunda khairi')) return 'Parshivni, Nagpur';
             if (text.includes('amravati') || text.includes('amaravati') || text.includes('bajargaon')) return 'Amravati Road, Nagpur';
+            if (text.includes('pendhari') || text.includes('pandhari')) return 'Pendhari, Umred Road, Nagpur';
             if (text.includes('umred') || text.includes('jambhla') || text.includes('jamlapano')) return 'Umred Road, Nagpur';
             if (text.includes('mihan')) return 'MIHAN, Nagpur';
             if (text.includes('wardha road')) return 'Wardha Road, Nagpur';
@@ -321,6 +324,9 @@
             .replace(/^\s*price\s*[,:\s]+/i, '')
             .replace(/(\d)\s+\.(\d)/g, '$1.$2')
             .replace(/\bcrore\b/gi, 'Crore')
+            .replace(/\blakh\b/gi, 'Lakh')
+            .replace(/\bper\b/gi, 'per')
+            .replace(/\baker\b/gi, 'Acre')
             .replace(/\s*\(?\bnegosebel\b\)?/gi, '')
             .replace(/\baced\b/gi, 'Acre')
             .replace(/\bsqft\b/gi, 'Sq.Ft.')
@@ -438,6 +444,8 @@
             subject = `3 Acre Industrial Land`;
         } else if (/3\.41 Acre/i.test(titleClean)) {
             subject = `3.41 Acre Highway Land`;
+        } else if (/4\.50 Acre/i.test(titleClean)) {
+            subject = `4.50 Acre Agricultural Land`;
         } else if (/8 Acre/i.test(titleClean)) {
             subject = `8 Acre Agricultural Land`;
         } else if (/2\.5 Acre/i.test(titleClean)) {
@@ -644,6 +652,40 @@
 </div>`;
     }
 
+    function matchesPropertySegment(prop, segment) {
+        if (!prop || !segment) return false;
+        const seg = String(segment).toLowerCase();
+        const cat = String(prop.category || '').toLowerCase();
+        const title = String(prop.name || '').toLowerCase();
+        const loc = String(prop.location || prop.address || '').toLowerCase();
+        const isAgri = cat.includes('agri') || cat.includes('farm') ||
+            ((title.includes('agri') || title.includes('acre')) && !cat.includes('indust') && !title.includes('indust') && !title.includes('warehouse') && !title.includes('wrehouse') && !title.includes('pre-leased') && !title.includes('pre -leased'));
+        const isPreLeased = cat.includes('pre-leased') || cat.includes('pre -leased') || title.includes('pre-leased') || title.includes('pre leased');
+        const isInd = cat.includes('indust') || (!isAgri && (cat.includes('shed') || cat.includes('godown') || cat.includes('midc') || title.includes('industrial') || title.includes('midc') || title.includes('godown') || title.includes('factory') || title.includes('warehouse') || title.includes('wrehouse')));
+        const isComm = cat.includes('commercial') || cat.includes('shop') || cat.includes('office') || title.includes('commercial') || isPreLeased;
+        const isRes = isResidentialProperty(prop) && !title.includes('commercial');
+
+        if (seg === 'residential') return isRes;
+        if (seg === 'commercial') return isComm;
+        if (seg === 'industrial') return isInd;
+        if (seg === 'agricultural' || seg === 'agriculture') return isAgri;
+        return false;
+    }
+
+    function renderCommercialCtaCardHTML() {
+        return `
+<div class="commercial-cta-card">
+    <div>
+        <span class="segment-badge segment-badge--commercial">Off-Market Commercial</span>
+        <h3>Looking for Retail Showrooms, Offices or Highway Commercial Land?</h3>
+        <p>Tell us your location, carpet area and budget in Nagpur. Our advisory team shortlists verified off-market commercial spaces within 24 hours.</p>
+    </div>
+    <a href="https://wa.me/919696976950?text=${encodeURIComponent('Hello KIMI Properties! I am looking for Commercial property / showroom / office space in Nagpur. Please share verified options.')}" target="_blank" rel="noopener noreferrer" class="commercial-cta-btn">
+        Request Commercial Shortlist on WhatsApp →
+    </a>
+</div>`;
+    }
+
     return {
         escapeHtml,
         slugifyProperty,
@@ -651,6 +693,8 @@
         normalizeIndianWhatsapp,
         normalizeIndianPhone,
         isResidentialProperty,
+        matchesPropertySegment,
+        renderCommercialCtaCardHTML,
         formatCardArea,
         resolveNagpurLocality,
         formatCleanAddress,

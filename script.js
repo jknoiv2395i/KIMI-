@@ -54,6 +54,14 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    const sliderSyncCallbacks = [];
+    function refreshAllSliderNavs() {
+        requestAnimationFrame(() => {
+            sliderSyncCallbacks.forEach(fn => { try { fn(); } catch (e) {} });
+        });
+    }
+    window.addEventListener('resize', refreshAllSliderNavs, { passive: true });
+
     // Modular Property Slider Initialization Function
     function initSlider(containerId, nextBtnId, prevBtnId, autoPlay = true) {
         const container = document.getElementById(containerId);
@@ -62,8 +70,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (!container || !nextBtn || !prevBtn) return;
 
+        const navWrap = nextBtn.closest('.slider-nav');
+        const syncNavVisibility = () => {
+            if (!navWrap) return;
+            const hasOverflow = container.scrollWidth > container.clientWidth + 14;
+            navWrap.classList.toggle('is-hidden', !hasOverflow);
+        };
+        sliderSyncCallbacks.push(syncNavVisibility);
+        syncNavVisibility();
+
         const slideTo = (direction) => {
-            const card = container.querySelector('.property-card');
+            if (container.scrollWidth <= container.clientWidth + 14) return;
+            const card = container.querySelector('.property-card, .commercial-cta-card');
             const track = container.querySelector('.slider-grid');
             const gapPx = track ? (parseFloat(getComputedStyle(track).gap) || 24) : 24;
             const scrollAmount = card ? card.offsetWidth + gapPx : 460;
@@ -126,6 +144,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Initialize all sliders
     initHeroSlider();
+    initSlider('residential-slider-container', 'residential-next', 'residential-prev');
+    initSlider('commercial-slider-container', 'commercial-next', 'commercial-prev');
+    initSlider('industrial-slider-container', 'industrial-next', 'industrial-prev');
+    initSlider('agricultural-slider-container', 'agricultural-next', 'agricultural-prev');
     initSlider('featured-slider-container', 'featured-next', 'featured-prev');
     initSlider('more-slider-container', 'more-next', 'more-prev');
 
@@ -161,18 +183,20 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             });
 
-            gsap.to(".category-card", {
-                scale: 1,
-                opacity: 1,
-                duration: 1,
-                stagger: 0.1,
-                ease: "back.out(1.5)",
-                scrollTrigger: {
-                    trigger: ".categories-section",
-                    start: "top 80%",
-                    toggleActions: "play none none none"
-                }
-            });
+            if (document.querySelector('.category-card') && document.querySelector('.categories-section')) {
+                gsap.to(".category-card", {
+                    scale: 1,
+                    opacity: 1,
+                    duration: 1,
+                    stagger: 0.1,
+                    ease: "back.out(1.5)",
+                    scrollTrigger: {
+                        trigger: ".categories-section",
+                        start: "top 80%",
+                        toggleActions: "play none none none"
+                    }
+                });
+            }
 
             gsap.to(".city-card", {
                 y: 0,
@@ -302,7 +326,13 @@ document.addEventListener('DOMContentLoaded', () => {
             if (propLocation) {
                 propLocation.innerHTML = locOptions;
                 const pLoc = activeUrlParams.get('location');
-                if (pLoc) propLocation.value = pLoc;
+                if (pLoc) {
+                    const pLow = pLoc.toLowerCase();
+                    const matchLocOpt = Array.from(propLocation.options).find(opt =>
+                        opt.value !== 'all' && (opt.value.toLowerCase() === pLow || opt.value.toLowerCase().includes(pLow) || pLow.includes(opt.value.toLowerCase()))
+                    );
+                    if (matchLocOpt) propLocation.value = matchLocOpt.value;
+                }
             }
         }
 
@@ -325,56 +355,86 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }
 
-        // Populate Grids
-        const grids = document.querySelectorAll('.dynamic-properties-grid, #properties-grid');
-        if (grids.length > 0 && content.properties) {
-            const path = window.location.pathname;
-            const isHomePage = path.endsWith('index.html') || path.endsWith('/') || path === '' || path.split('/').pop() === '';
-            let allProps = isHomePage 
-                ? [...content.properties.filter(p => p.isFeatured), ...content.properties.filter(p => !p.isFeatured)]
-                : content.properties;
-            let itemsPerPage = isHomePage ? 12 : 48;
-            let currentPage = 1;
+        // Populate Grids (Segmented Homepage vs Filterable Catalog)
+        const segmentedConfigs = [
+            { id: 'properties-grid-residential', segment: 'residential', countId: 'count-residential', addCommercialCta: false },
+            { id: 'properties-grid-commercial', segment: 'commercial', countId: 'count-commercial', addCommercialCta: true },
+            { id: 'properties-grid-industrial', segment: 'industrial', countId: 'count-industrial', addCommercialCta: false },
+            { id: 'properties-grid-agricultural', segment: 'agricultural', countId: 'count-agricultural', addCommercialCta: false }
+        ];
+        const hasSegmentedHome = segmentedConfigs.some(cfg => document.getElementById(cfg.id));
 
-            const renderGrid = (page) => {
-                const end = page * itemsPerPage;
-                const propsToShow = allProps.slice(0, end);
-                const gridHTML = propsToShow.map(prop => {
-                    if (typeof KH.renderPropertyCardHTML === 'function') {
-                        return KH.renderPropertyCardHTML(prop);
-                    }
-                    const propId = prop._id || prop.id || '';
-                    const detailHref = `/listings/${buildListingSlug(prop)}`;
-                    const imgSrc = (prop.images && prop.images[0]) || prop.image || '/assets/property-1.webp';
-                    return `<div class="property-card" onclick="window.location.href='${detailHref}'" data-location="${prop.location || 'all'}" data-type="${prop.category || ''}" data-purpose="${prop.purpose || 'Buy'}" data-transaction="${prop.transactionType || 'New'}" data-status="${prop.status || ''}"><div class="card-image-box"><img src="${imgSrc}" alt="${(prop.name || 'Nagpur Property').replace(/"/g, '&quot;')}" width="400" height="250" loading="lazy" decoding="async"></div><div class="card-body"><h3 class="card-title">${prop.name || ''}</h3></div></div>`;
-                }).join('');
+        const renderFallbackCard = (prop) => {
+            if (typeof KH.renderPropertyCardHTML === 'function') {
+                return KH.renderPropertyCardHTML(prop);
+            }
+            const detailHref = `/listings/${buildListingSlug(prop)}`;
+            const imgSrc = (prop.images && prop.images[0]) || prop.image || '/assets/property-1.webp';
+            return `<div class="property-card" onclick="window.location.href='${detailHref}'" data-location="${prop.location || 'all'}" data-type="${prop.category || ''}" data-purpose="${prop.purpose || 'Buy'}" data-transaction="${prop.transactionType || 'New'}" data-status="${prop.status || ''}"><div class="card-image-box"><img src="${imgSrc}" alt="${(prop.name || 'Nagpur Property').replace(/"/g, '&quot;')}" width="400" height="250" loading="lazy" decoding="async"></div><div class="card-body"><h3 class="card-title">${prop.name || ''}</h3></div></div>`;
+        };
 
-                grids.forEach(grid => {
-                    grid.innerHTML = gridHTML;
-                    
-                    // Handle duplicate for marquee if it exists
-                    if (grid.id === 'properties-grid') {
-                        const duplicate = document.getElementById('properties-grid-duplicate');
-                        if (duplicate) duplicate.innerHTML = gridHTML;
-                    }
+        if (hasSegmentedHome && content.properties) {
+            const orderedProps = [...content.properties.filter(p => p.isFeatured), ...content.properties.filter(p => !p.isFeatured)];
+            segmentedConfigs.forEach(cfg => {
+                const grid = document.getElementById(cfg.id);
+                if (!grid) return;
+                const matching = typeof KH.matchesPropertySegment === 'function'
+                    ? orderedProps.filter(p => KH.matchesPropertySegment(p, cfg.segment))
+                    : orderedProps;
+                let html = matching.map(renderFallbackCard).join('');
+                if (cfg.addCommercialCta && matching.length < 3 && typeof KH.renderCommercialCtaCardHTML === 'function') {
+                    html += KH.renderCommercialCtaCardHTML();
+                }
+                grid.innerHTML = html;
+                const countEl = document.getElementById(cfg.countId);
+                if (countEl) countEl.textContent = `${matching.length} Verified`;
+            });
+            refreshAllSliderNavs();
+            initScrollObserver();
+        } else {
+            const grids = document.querySelectorAll('.dynamic-properties-grid, #properties-grid');
+            if (grids.length > 0 && content.properties) {
+                const path = window.location.pathname;
+                const isHomePage = path.endsWith('index.html') || path.endsWith('/') || path === '' || path.split('/').pop() === '';
+                let allProps = isHomePage 
+                    ? [...content.properties.filter(p => p.isFeatured), ...content.properties.filter(p => !p.isFeatured)]
+                    : content.properties;
+                let itemsPerPage = isHomePage ? 12 : 48;
+                let currentPage = 1;
 
-                    if (grid.id === 'properties-grid' && !document.querySelector('.detailed-marquee') && allProps.length > end) {
-                        const loadMoreBtn = document.createElement('button');
-                        loadMoreBtn.innerText = 'Load More Properties';
-                        loadMoreBtn.className = 'btn-browse-action';
-                        loadMoreBtn.style.gridColumn = '1 / -1';
-                        loadMoreBtn.style.margin = '40px auto';
-                        loadMoreBtn.onclick = () => { currentPage++; renderGrid(currentPage); };
-                        grid.appendChild(loadMoreBtn);
-                    }
-                });
-                const rcEl = document.getElementById('result-count');
-                if (rcEl) rcEl.textContent = propsToShow.length;
-                if (typeof updateCategoryCounts === 'function') updateCategoryCounts();
-                if (typeof filterProperties === 'function') filterProperties();
-                initScrollObserver();
-            };
-            renderGrid(currentPage);
+                const renderGrid = (page) => {
+                    const end = page * itemsPerPage;
+                    const propsToShow = allProps.slice(0, end);
+                    const gridHTML = propsToShow.map(renderFallbackCard).join('');
+
+                    grids.forEach(grid => {
+                        grid.innerHTML = gridHTML;
+                        
+                        // Handle duplicate for marquee if it exists
+                        if (grid.id === 'properties-grid') {
+                            const duplicate = document.getElementById('properties-grid-duplicate');
+                            if (duplicate) duplicate.innerHTML = gridHTML;
+                        }
+
+                        if (grid.id === 'properties-grid' && !document.querySelector('.detailed-marquee') && allProps.length > end) {
+                            const loadMoreBtn = document.createElement('button');
+                            loadMoreBtn.innerText = 'Load More Properties';
+                            loadMoreBtn.className = 'btn-browse-action';
+                            loadMoreBtn.style.gridColumn = '1 / -1';
+                            loadMoreBtn.style.margin = '40px auto';
+                            loadMoreBtn.onclick = () => { currentPage++; renderGrid(currentPage); };
+                            grid.appendChild(loadMoreBtn);
+                        }
+                    });
+                    const rcEl = document.getElementById('result-count');
+                    if (rcEl) rcEl.textContent = propsToShow.length;
+                    if (typeof updateCategoryCounts === 'function') updateCategoryCounts();
+                    if (typeof filterProperties === 'function') filterProperties();
+                    refreshAllSliderNavs();
+                    initScrollObserver();
+                };
+                renderGrid(currentPage);
+            }
         }
 
         // Populate Individual Details
@@ -478,19 +538,38 @@ document.addEventListener('DOMContentLoaded', () => {
         return num;
     }
 
+    function buildCardSegmentModel(card) {
+        return {
+            name: card.querySelector('.card-title')?.textContent || '',
+            category: card.getAttribute('data-type') || '',
+            location: card.getAttribute('data-location') || ''
+        };
+    }
+
+    function cardMatchesSegment(card, segment) {
+        if (typeof KH.matchesPropertySegment === 'function') {
+            return KH.matchesPropertySegment(buildCardSegmentModel(card), segment);
+        }
+        const t = (card.getAttribute('data-type') || '').toLowerCase();
+        const titleTxt = (card.querySelector('.card-title')?.textContent || '').toLowerCase();
+        const locTxt = (card.getAttribute('data-location') || '').toLowerCase();
+        const s = String(segment || '').toLowerCase();
+        if (s === 'residential') return (t.includes('residential') || t.includes('flat') || t.includes('bhk')) && !titleTxt.includes('commercial');
+        if (s === 'commercial') return t.includes('commercial') || t.includes('shop') || t.includes('office') || titleTxt.includes('commercial') || titleTxt.includes('pre-leased') || t.includes('pre-leased') || t.includes('pre -leased');
+        if (s === 'industrial') return t.includes('industrial') || t.includes('shed') || t.includes('godown') || titleTxt.includes('industrial') || locTxt.includes('midc');
+        if (s === 'agriculture' || s === 'agricultural') return t.includes('agri') || t.includes('farm');
+        return false;
+    }
+
     function updateCategoryCounts() {
         if (!propertiesGrid) return;
         const cards = Array.from(propertiesGrid.querySelectorAll('.property-card'));
         const counts = { all: cards.length, Residential: 0, Commercial: 0, Industrial: 0, Agriculture: 0 };
         cards.forEach(c => {
-            const t = (c.getAttribute('data-type') || '').toLowerCase();
-            const titleTxt = (c.querySelector('.card-title')?.textContent || '').toLowerCase();
-            const locTxt = (c.getAttribute('data-location') || '').toLowerCase();
-            const isAgri = t.includes('agri') || t.includes('farm');
-            if (t.includes('residential') || t.includes('flat') || t.includes('bhk')) counts.Residential++;
-            if (t.includes('commercial') || t.includes('shop') || t.includes('office')) counts.Commercial++;
-            if (t.includes('industrial') || (!isAgri && (t.includes('shed') || t.includes('godown') || t.includes('midc') || titleTxt.includes('industrial') || locTxt.includes('midc')))) counts.Industrial++;
-            if (isAgri || (t.includes('land') && !titleTxt.includes('industrial') && !locTxt.includes('midc'))) counts.Agriculture++;
+            if (cardMatchesSegment(c, 'residential')) counts.Residential++;
+            if (cardMatchesSegment(c, 'commercial')) counts.Commercial++;
+            if (cardMatchesSegment(c, 'industrial')) counts.Industrial++;
+            if (cardMatchesSegment(c, 'agriculture')) counts.Agriculture++;
         });
         document.querySelectorAll('[data-cat-count]').forEach(badge => {
             const key = badge.getAttribute('data-cat-count');
@@ -528,20 +607,12 @@ document.addEventListener('DOMContentLoaded', () => {
             const cardStatus = card.getAttribute('data-status') || '';
 
             const matchPurpose = (!activePurpose || activePurpose === 'all' || cardPurpose.toLowerCase() === activePurpose.toLowerCase());
-            const matchLocation = (!locationValue || locationValue === 'all' || cardLocation === 'all' || locationValue === cardLocation || cardLocation.toLowerCase().includes(locationValue.toLowerCase()));
+            const matchLocation = (!locationValue || locationValue === 'all' || cardLocation === 'all' || locationValue === cardLocation || cardLocation.toLowerCase().includes(locationValue.toLowerCase()) || locationValue.toLowerCase().includes(cardLocation.toLowerCase()));
             const matchDropdownType = (!typeValue || typeValue === 'all' || cardType === 'all' || typeValue === cardType || cardType.toLowerCase().includes(typeValue.toLowerCase()) || typeValue.toLowerCase().includes(cardType.toLowerCase()));
 
             let matchCategoryTab = true;
             if (activeCategory && activeCategory !== 'all') {
-                const searchCat = activeCategory.toLowerCase();
-                const itemCat = cardType.toLowerCase();
-                const titleTxt = (card.querySelector('.card-title')?.textContent || '').toLowerCase();
-                const isAgriCard = itemCat.includes('agri') || itemCat.includes('farm');
-                if (searchCat === 'industrial') {
-                    matchCategoryTab = itemCat.includes('industrial') || (!isAgriCard && (itemCat.includes('shed') || itemCat.includes('godown') || itemCat.includes('midc') || titleTxt.includes('industrial') || cardLocation.toLowerCase().includes('midc')));
-                } else {
-                    matchCategoryTab = itemCat.includes(searchCat) || (searchCat === 'agriculture' && isAgriCard);
-                }
+                matchCategoryTab = cardMatchesSegment(card, activeCategory);
             }
 
             let matchConditionTab = true;
@@ -711,7 +782,13 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         if (paramLocation) {
             const locEl = document.getElementById('location-filter');
-            if (locEl) locEl.value = paramLocation;
+            if (locEl) {
+                const pLow = paramLocation.toLowerCase();
+                const matchOpt = Array.from(locEl.options).find(opt =>
+                    opt.value !== 'all' && (opt.value.toLowerCase() === pLow || opt.value.toLowerCase().includes(pLow) || pLow.includes(opt.value.toLowerCase()))
+                );
+                if (matchOpt) locEl.value = matchOpt.value;
+            }
         }
         if (paramType) {
             const typeEl = document.getElementById('type-filter');

@@ -6,7 +6,8 @@ const {
     renderPropertyCardHTML,
     renderPropertyDetailHTML,
     renderSitemapXML,
-    normalizeImageFallback
+    normalizeImageFallback,
+    injectSegmentedHomepageSSR
 } = require('../lib/cardRenderer');
 
 const ROOT = path.join(__dirname, '..');
@@ -590,7 +591,7 @@ function renderSharedHead({ title, metaDesc, canonicalUrl, ogImage = 'https://ww
     <meta name="twitter:title" content="${escapeHtml(title)}">
     <meta name="twitter:description" content="${escapeHtml(metaDesc)}">
 ${schemaScripts}
-    <link rel="stylesheet" href="/style.css?v=3.6">
+    <link rel="stylesheet" href="/style.css?v=3.7">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -738,7 +739,7 @@ function renderSharedFooterAndScripts() {
             <span>WhatsApp Agent</span>
         </a>
     </div>
-    <script defer src="/script.js?v=3.8"></script>
+    <script defer src="/script.js?v=3.9"></script>
 </body>
 </html>`;
 }
@@ -1092,24 +1093,14 @@ async function main() {
     }
     console.log(`Pre-rendered ${properties.length} property detail pages in listings/.`);
 
-    // 3. Inject SSR cards into index.html
+    // 3. Inject SSR cards into segmented homepage sections of index.html
     let indexHtml = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
-    const featured = properties.filter(p => p.isFeatured);
-    const homeProps = [...featured, ...properties.filter(p => !p.isFeatured)].slice(0, 12);
-    const homeCardsHtml = homeProps.map(renderPropertyCardHTML).join('\n');
-
-    indexHtml = injectSSRBlock(
-        indexHtml,
-        /(<div\s+id="properties-grid"[^>]*>)([\s\S]*?)(<\/div>\s*<\/div>\s*<\/div>\s*<\/section>)/,
-        homeCardsHtml
-    );
-    indexHtml = injectSSRBlock(
-        indexHtml,
-        /(<div\s+id="properties-grid-3"[^>]*>)([\s\S]*?)(<\/div>\s*<\/div>\s*<\/div>\s*<\/section>)/,
-        homeCardsHtml
-    );
+    const ssrHome = injectSegmentedHomepageSSR(indexHtml, properties);
+    indexHtml = ssrHome.html;
     fs.writeFileSync(path.join(ROOT, 'index.html'), indexHtml, 'utf8');
-    console.log(`Injected ${homeProps.length} SSR cards into index.html.`);
+    console.log(
+        `Injected segmented SSR cards into index.html (Res: ${ssrHome.counts.residential}, Comm: ${ssrHome.counts.commercial}, Ind: ${ssrHome.counts.industrial}, Agri: ${ssrHome.counts.agricultural}).`
+    );
 
     // 4. Inject SSR cards & result count into properties.html
     let propsHtml = fs.readFileSync(path.join(ROOT, 'properties.html'), 'utf8');

@@ -6763,11 +6763,24 @@ h1, h2, h3, h4, h5, h6, .brand-text, .hero-title, .cta-title, .section-header h2
 }
 
 #our-services,
+#section-butibori,
 #section-residential,
 #section-commercial,
 #section-industrial,
 #section-agricultural {
     scroll-margin-top: 84px;
+}
+
+.featured-section--spotlight {
+    background-color: #F8FAFC;
+    border-top: 1px solid #E2E8F0;
+    border-bottom: 1px solid #E2E8F0;
+}
+
+.segment-badge--butibori {
+    background: #FEF3C7;
+    color: #92400E;
+    border: 1px solid #FDE68A;
 }
 
 .slider-nav.is-hidden {

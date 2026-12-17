@@ -672,6 +672,26 @@
         return false;
     }
 
+    function matchesButiboriProperty(prop) {
+        if (!prop) return false;
+        const loc = resolveNagpurLocality(prop).toLowerCase();
+        const title = String(prop.name || '').toLowerCase();
+        return loc.includes('butibori') || title.includes('butibori');
+    }
+
+    function orderButiboriProperties(properties) {
+        if (!Array.isArray(properties)) return [];
+        const matched = properties.filter(matchesButiboriProperty);
+        return matched.sort((a, b) => {
+            const aInd = matchesPropertySegment(a, 'industrial') ? 1 : 0;
+            const bInd = matchesPropertySegment(b, 'industrial') ? 1 : 0;
+            if (aInd !== bInd) return bInd - aInd;
+            const aFeat = a.isFeatured ? 1 : 0;
+            const bFeat = b.isFeatured ? 1 : 0;
+            return bFeat - aFeat;
+        });
+    }
+
     function sortSegmentedEntries(entries) {
         if (!Array.isArray(entries)) return [];
         return [...entries].sort((a, b) => {
@@ -715,6 +735,8 @@
         normalizeIndianPhone,
         isResidentialProperty,
         matchesPropertySegment,
+        matchesButiboriProperty,
+        orderButiboriProperties,
         sortSegmentedEntries,
         renderCommercialCtaCardHTML,
         formatCardArea,

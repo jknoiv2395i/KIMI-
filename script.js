@@ -144,6 +144,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Initialize all sliders
     initHeroSlider();
+    initSlider('butibori-slider-container', 'butibori-next', 'butibori-prev');
     initSlider('residential-slider-container', 'residential-next', 'residential-prev');
     initSlider('commercial-slider-container', 'commercial-next', 'commercial-prev');
     initSlider('industrial-slider-container', 'industrial-next', 'industrial-prev');
@@ -375,6 +376,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (hasSegmentedHome && content.properties) {
             const orderedProps = [...content.properties.filter(p => p.isFeatured), ...content.properties.filter(p => !p.isFeatured)];
+            const butiboriGrid = document.getElementById('properties-grid-butibori');
+            if (butiboriGrid) {
+                const butiboriList = typeof KH.orderButiboriProperties === 'function'
+                    ? KH.orderButiboriProperties(content.properties)
+                    : orderedProps.filter(p => (p.name + ' ' + p.location).toLowerCase().includes('butibori'));
+                butiboriGrid.innerHTML = butiboriList.map(renderFallbackCard).join('');
+                const butiCountEl = document.getElementById('count-butibori');
+                if (butiCountEl) butiCountEl.textContent = `${butiboriList.length} Verified`;
+            }
             const preparedSegments = segmentedConfigs.map(cfg => {
                 const matching = typeof KH.matchesPropertySegment === 'function'
                     ? orderedProps.filter(p => KH.matchesPropertySegment(p, cfg.segment))
@@ -777,8 +787,12 @@ document.addEventListener('DOMContentLoaded', () => {
     const paramCategory = urlParams.get('category');
     const paramPurpose = urlParams.get('purpose');
     const paramCondition = urlParams.get('condition');
+    const paramQ = urlParams.get('q');
 
-    if (paramLocation || paramType || paramCategory || paramPurpose || paramCondition) {
+    if (paramLocation || paramType || paramCategory || paramPurpose || paramCondition || paramQ) {
+        if (paramQ && keywordInputEl) {
+            keywordInputEl.value = paramQ;
+        }
         if (paramPurpose) {
             activePurpose = paramPurpose;
             purposePillBtns.forEach(btn => {

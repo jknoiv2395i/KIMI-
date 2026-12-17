@@ -824,7 +824,7 @@ document.addEventListener('DOMContentLoaded', () => {
         setTimeout(filterProperties, 150);
     }
 
-    // Capture Google Ads / UTM attribution params once per session
+    // Capture Google Ads / UTM attribution params once per session & tag Clarity
     (function captureAdAttribution() {
         try {
             const p = new URLSearchParams(window.location.search);
@@ -835,6 +835,16 @@ document.addEventListener('DOMContentLoaded', () => {
                 found.landingUrl = window.location.href;
                 found.capturedAt = new Date().toISOString();
                 sessionStorage.setItem('kimi_ad_attribution', JSON.stringify(found));
+            }
+            const activeAttr = Object.keys(found).length > 0
+                ? found
+                : JSON.parse(sessionStorage.getItem('kimi_ad_attribution') || 'null');
+            if (typeof window.clarity === 'function') {
+                const isPaid = Boolean(activeAttr && (activeAttr.gclid || /cpc|paid|ppc|adwords|google_ads/i.test(activeAttr.utm_medium || '')));
+                window.clarity('set', 'traffic_channel', isPaid ? 'google_ads' : (activeAttr?.utm_source || 'organic_or_direct'));
+                window.clarity('set', 'has_gclid', activeAttr && activeAttr.gclid ? 'yes' : 'no');
+                if (activeAttr && activeAttr.utm_campaign) window.clarity('set', 'utm_campaign', activeAttr.utm_campaign);
+                if (activeAttr && activeAttr.utm_term) window.clarity('set', 'utm_term', activeAttr.utm_term);
             }
         } catch (err) {}
     })();
@@ -1217,6 +1227,12 @@ window.handleContactSubmit = function(event) {
 };
 
 function fireGoogleAdsLeadConversion(label, method) {
+    if (typeof window.clarity === 'function') {
+        try {
+            window.clarity('set', 'lead_method', String(method || 'unknown'));
+            window.clarity('event', 'lead_' + String(method || 'action'));
+        } catch (e) {}
+    }
     if (typeof gtag !== 'function') return;
     gtag('event', 'ads_conversion_Contact_Us_1', {
         event_category: 'Google Ads Lead',

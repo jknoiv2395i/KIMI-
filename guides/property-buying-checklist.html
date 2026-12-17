@@ -97,7 +97,7 @@
   ]
 }
     </script>
-    <link rel="stylesheet" href="/style.css?v=4.0">
+    <link rel="stylesheet" href="/style.css?v=4.1">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -397,13 +397,21 @@
                 <p style="margin: 12px 0 0; font-size: 15px; line-height: 1.65; color: #475569;">Besides the primary holder name column, always check the Other Rights (Itar Adhikar) section for active bank mortgages, court stays, or co-heir claims.</p>
             </details>
             </section>
-            <div style="margin: 26px 0; padding: 22px 24px; background: #0F172A; color: #FFFFFF; border-radius: 16px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px;">
-                <div>
-                    <h3 style="margin: 0 0 6px; font-size: 20px; color: #FFFFFF;">Need Site Verification or Custom Shortlists?</h3>
-                    <p style="margin: 0; font-size: 14px; color: #CBD5E1;">Share this guide with your partner or message +91 96969 76950 for today’s verified property availability.</p>
-                </div>
-                <a href="/properties" style="background: #25D366; color: #FFFFFF; padding: 12px 20px; border-radius: 10px; font-weight: 700; font-size: 14px; text-decoration: none;">Browse Verified Title Properties →</a>
-            </div>
+            
+<div class="quick-callback-strip">
+    <div class="quick-callback-head">
+        <div>
+            <h3>Need Verified Listings, 7/12 Papers or Site Visit?</h3>
+            <p>Enter your name &amp; mobile number for a direct callback from our Nagpur desk (or <a href="/properties" style="color:#93C5FD;font-weight:600;text-decoration:underline;">Browse Verified Title Properties</a>).</p>
+        </div>
+    </div>
+    <form class="qcb-form-row" data-cb-context="Property Buying Checklist in Nagpur: 7/12, 8A, MIDC &amp; Title Search" onsubmit="return handleQuickCallbackSubmit(event)">
+        <input type="text" class="qcb-input" name="name" placeholder="Your Full Name" required autocomplete="name">
+        <input type="tel" class="qcb-input" name="phone" placeholder="10-Digit Mobile Number" required inputmode="numeric" autocomplete="tel">
+        <button type="submit" class="qcb-submit">Request Callback →</button>
+    </form>
+    <div class="qcb-feedback" role="status" aria-live="polite"></div>
+</div>
             
         <aside class="author-bio-card" aria-label="About the Author">
             <img src="/assets/founder.webp" alt="Founder and Principal Property Advisor at KIMI Properties Nagpur" class="author-bio-avatar" width="720" height="1280" loading="lazy" decoding="async">
@@ -501,6 +509,6 @@
             <span>WhatsApp Agent</span>
         </a>
     </div>
-    <script defer src="/script.js?v=4.2"></script></script>
+    <script defer src="/script.js?v=4.3"></script>
 </body>
 </html>

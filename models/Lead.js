@@ -11,6 +11,7 @@ const leadSchema = new mongoose.Schema({
     location: { type: String, default: '' },
     status: { type: String, default: 'new' },
     source: { type: String, default: 'website' },
+    attribution: { type: mongoose.Schema.Types.Mixed, default: null },
     createdAt: { type: Date, default: Date.now }
 });
 

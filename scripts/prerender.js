@@ -591,7 +591,7 @@ function renderSharedHead({ title, metaDesc, canonicalUrl, ogImage = 'https://ww
     <meta name="twitter:title" content="${escapeHtml(title)}">
     <meta name="twitter:description" content="${escapeHtml(metaDesc)}">
 ${schemaScripts}
-    <link rel="stylesheet" href="/style.css?v=4.0">
+    <link rel="stylesheet" href="/style.css?v=4.1">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -747,7 +747,7 @@ function renderSharedFooterAndScripts() {
             <span>WhatsApp Agent</span>
         </a>
     </div>
-    <script defer src="/script.js?v=4.2"></script></script>
+    <script defer src="/script.js?v=4.3"></script>
 </body>
 </html>`;
 }
@@ -762,6 +762,24 @@ function resolveGuideCover(matchedProps) {
     if (!first) return '/assets/property-1.webp';
     const raw = (Array.isArray(first.images) && first.images[0]) || first.image || '/assets/property-1.webp';
     return normalizeImageFallback(raw);
+}
+
+function renderQuickCallbackStripHTML(contextLabel, ctaHref, ctaLabel) {
+    return `
+<div class="quick-callback-strip">
+    <div class="quick-callback-head">
+        <div>
+            <h3>Need Verified Listings, 7/12 Papers or Site Visit?</h3>
+            <p>Enter your name &amp; mobile number for a direct callback from our Nagpur desk (or <a href="${escapeHtml(ctaHref || '/properties')}" style="color:#93C5FD;font-weight:600;text-decoration:underline;">${escapeHtml(ctaLabel || 'browse matching listings')}</a>).</p>
+        </div>
+    </div>
+    <form class="qcb-form-row" data-cb-context="${escapeHtml(contextLabel || 'Nagpur Guide Inquiry')}" onsubmit="return handleQuickCallbackSubmit(event)">
+        <input type="text" class="qcb-input" name="name" placeholder="Your Full Name" required autocomplete="name">
+        <input type="tel" class="qcb-input" name="phone" placeholder="10-Digit Mobile Number" required inputmode="numeric" autocomplete="tel">
+        <button type="submit" class="qcb-submit">Request Callback →</button>
+    </form>
+    <div class="qcb-feedback" role="status" aria-live="polite"></div>
+</div>`;
 }
 
 function buildGuidesPages(properties = []) {
@@ -856,6 +874,8 @@ ${renderSharedHeader('guides')}
                     ${featuredPreviewCards}
                 </div>
             </section>
+
+            ${renderQuickCallbackStripHTML('Nagpur Property Guides Hub', '/properties', 'Explore All ' + properties.length + ' Listings')}
 
             ${renderAuthorBioBox()}
         </div>
@@ -1007,13 +1027,7 @@ ${renderSharedHeader('guides')}
                 <h2 style="font-size: 24px; font-weight: 700; color: #0F172A; margin-bottom: 14px;">Common Questions</h2>
                 ${faqsHtml}
             </section>
-            <div style="margin: 26px 0; padding: 22px 24px; background: #0F172A; color: #FFFFFF; border-radius: 16px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px;">
-                <div>
-                    <h3 style="margin: 0 0 6px; font-size: 20px; color: #FFFFFF;">Need Site Verification or Custom Shortlists?</h3>
-                    <p style="margin: 0; font-size: 14px; color: #CBD5E1;">Share this guide with your partner or message +91 96969 76950 for today’s verified property availability.</p>
-                </div>
-                <a href="${g.ctaHref}" style="background: #25D366; color: #FFFFFF; padding: 12px 20px; border-radius: 10px; font-weight: 700; font-size: 14px; text-decoration: none;">${escapeHtml(g.ctaLabel)} →</a>
-            </div>
+            ${renderQuickCallbackStripHTML(g.title, g.ctaHref, g.ctaLabel)}
             ${renderAuthorBioBox()}
         </article>
     </main>

@@ -928,7 +928,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const tag = el.tagName.toLowerCase();
         if (['a', 'button', 'input', 'select', 'textarea'].includes(tag)) return true;
         if (el.onclick || el.getAttribute('onclick') || el.getAttribute('role') === 'button') return true;
-        if (el.closest('a, button, [onclick], .pd-spec, .pd-amenity-card, .pd-doc-card, .property-card, .btn-primary, .btn-outline')) return true;
+        if (el.closest('a, button, [onclick], .service-feature-card, .pd-date-selector, .pd-spec, .pd-card-spec, .pd-amenity-card, .pd-doc-card, .pe-select-wrap, .property-card, .btn-primary, .btn-outline, .pd-cb-input, .qcb-input')) return true;
         return false;
     }
 
@@ -957,8 +957,14 @@ document.addEventListener('DOMContentLoaded', () => {
         setTimeout(() => ripple.remove(), 450);
     }
 
+    let lastTouchEventMs = 0;
     function trackInteraction(e) {
         const isTouch = e.type === 'touchstart';
+        if (isTouch) {
+            lastTouchEventMs = Date.now();
+        } else if (e.type === 'mousedown' && (Date.now() - lastTouchEventMs < 750)) {
+            return; // Ignore compatibility mousedown emitted after touchstart on mobile
+        }
         const point = isTouch ? (e.touches[0] || e.changedTouches[0]) : e;
         if (!point) return;
 
@@ -1015,22 +1021,60 @@ document.addEventListener('DOMContentLoaded', () => {
         flushBuffer();
     }
 
-    async function flushBuffer() {
+    async function flushBuffer(useBeacon = false) {
         if (eventBuffer.length === 0) return;
         const payload = [...eventBuffer];
         eventBuffer = [];
+        const bodyStr = JSON.stringify({ events: payload });
+        if (useBeacon && typeof navigator !== 'undefined' && typeof navigator.sendBeacon === 'function') {
+            try {
+                const blob = new Blob([bodyStr], { type: 'application/json' });
+                if (navigator.sendBeacon('/api/analytics/events', blob)) return;
+            } catch (e) {}
+        }
         try {
             await fetch('/api/analytics/events', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ events: payload })
+                keepalive: true,
+                body: bodyStr
             });
         } catch(e) {}
     }
 
+    // Log 1 lightweight pageview on load so 0-click Google Ads bounces are visible
+    try {
+        const sp = new URLSearchParams(window.location.search);
+        const gclid = sp.get('gclid');
+        const utmSrc = sp.get('utm_source');
+        const stored = JSON.parse(sessionStorage.getItem('kimi_ad_attribution') || 'null');
+        const isPaid = Boolean(gclid || (stored && stored.gclid) || /google|ads|ppc|cpc/i.test(utmSrc || (stored && stored.utm_medium) || ''));
+        const touchCapable = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+        eventBuffer.push({
+            pageUrl: window.location.pathname || '/',
+            elementTag: 'pageview',
+            elementId: 'initial_view',
+            elementSelector: 'pageview',
+            elementText: isPaid ? ('google_ads|' + (gclid || (stored && stored.gclid) || utmSrc || 'paid')) : 'organic_or_direct',
+            clickXPercent: 50,
+            clickYPage: 0,
+            screenWidth: window.innerWidth,
+            screenHeight: window.innerHeight,
+            deviceType: touchCapable && window.innerWidth <= 900 ? 'Mobile Touch' : 'Desktop Mouse',
+            isTouchDevice: touchCapable && window.innerWidth <= 900,
+            isDeadClick: false,
+            timestamp: new Date().toISOString()
+        });
+    } catch (e) {}
+
     window.addEventListener('touchstart', trackInteraction, { passive: true });
     window.addEventListener('mousedown', trackInteraction, { passive: true });
-    setInterval(flushBuffer, 3000);
+    window.addEventListener('pagehide', () => flushBuffer(true));
+    document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') flushBuffer(true);
+    });
+    setInterval(() => flushBuffer(false), 3000);
+    setTimeout(() => flushBuffer(false), 600);
 })();
 
 // Shared WhatsApp dispatcher (never fails silently on popup-blocked browsers)
@@ -1049,6 +1093,195 @@ function dispatchToWhatsApp(waUrl) {
     return opened;
 }
 
+function getStoredAttribution() {
+    try {
+        return JSON.parse(sessionStorage.getItem('kimi_ad_attribution') || 'null');
+    } catch (e) {
+        return null;
+    }
+}
+
+function normalizeLeadPhoneDigits(rawPhone) {
+    let digits = String(rawPhone || '').replace(/[^0-9]/g, '');
+    if (digits.startsWith('91') && digits.length === 12) digits = digits.slice(2);
+    if (digits.startsWith('0') && digits.length === 11) digits = digits.slice(1);
+    return digits;
+}
+
+async function submitLeadRecord({ name, phone, email = '', requirement = '', propertyTitle = '', location = 'Nagpur', type = 'Callback Lead', label = 'Lead Form', method = 'callback_form', waLines = [] }) {
+    const cleanName = String(name || '').trim();
+    const rawPhone = String(phone || '').trim();
+    const digits = normalizeLeadPhoneDigits(rawPhone);
+    if (!cleanName || digits.length < 10) {
+        return { ok: false, error: 'Please enter your name and a valid 10-digit mobile number.' };
+    }
+
+    const attribution = getStoredAttribution();
+    const waMessage = waLines.length > 0
+        ? waLines.join('\n')
+        : `*New Lead Inquiry — KIMI Properties*\n\n*Name:* ${cleanName}\n*Phone:* ${rawPhone}\n*Requirement:* ${requirement || propertyTitle || 'Nagpur Property'}\n*Page:* ${window.location.href}`;
+    const waUrl = `https://wa.me/919696976950?text=${encodeURIComponent(waMessage)}`;
+
+    try {
+        const leads = JSON.parse(localStorage.getItem('kimi_contact_leads') || '[]');
+        leads.unshift({ name: cleanName, phone: rawPhone, email, requirement: requirement || propertyTitle, propertyTitle, location, type, source: window.location.pathname || '/', attribution, timestamp: new Date().toISOString() });
+        if (leads.length > 100) leads.pop();
+        localStorage.setItem('kimi_contact_leads', JSON.stringify(leads));
+    } catch (e) {}
+
+    let savedRemote = false;
+    try {
+        const res = await fetch(getApiUrl('/api/contact/submit'), {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            keepalive: true,
+            body: JSON.stringify({
+                name: cleanName,
+                phone: rawPhone,
+                email,
+                requirement: requirement || propertyTitle,
+                propertyTitle,
+                location,
+                type,
+                source: window.location.pathname || '/',
+                attribution
+            })
+        });
+        savedRemote = res.ok;
+    } catch (e) {}
+
+    if (typeof gtag === 'function') {
+        gtag('event', 'generate_lead', {
+            event_category: 'Lead Engagement',
+            event_label: label,
+            method,
+            value: 1,
+            currency: 'INR',
+            transport_type: 'beacon'
+        });
+        gtag('event', 'contact', {
+            event_category: 'Lead Engagement',
+            event_label: label,
+            method,
+            transport_type: 'beacon'
+        });
+    }
+    fireGoogleAdsLeadConversion(label, method);
+
+    return { ok: true, savedRemote, waUrl, name: cleanName, phone: rawPhone };
+}
+
+// Inline Property-Detail Callback Handler (/listings/...)
+window.handlePropertyCallbackSubmit = function(event) {
+    event.preventDefault();
+    const nameEl = document.getElementById('pd-cb-name');
+    const phoneEl = document.getElementById('pd-cb-phone');
+    const submitBtn = document.getElementById('pd-cb-submit');
+    const feedbackEl = document.getElementById('pd-cb-feedback');
+    const titleEl = document.getElementById('pd-name');
+    const locEl = document.getElementById('pd-crumb-title');
+    if (!nameEl || !phoneEl) return false;
+
+    const propTitle = (titleEl && titleEl.textContent || (locEl && locEl.textContent) || document.title || '').trim();
+    if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Submitting...';
+    }
+
+    submitLeadRecord({
+        name: nameEl.value,
+        phone: phoneEl.value,
+        propertyTitle: propTitle,
+        requirement: `Callback & papers requested for: ${propTitle}`,
+        location: 'Nagpur',
+        type: 'Listing Callback Request',
+        label: 'Listing Callback - ' + propTitle.slice(0, 50),
+        method: 'property_callback',
+        waLines: [
+            '*Property Callback Request — KIMI Properties*',
+            '',
+            `*Name:* ${nameEl.value.trim()}`,
+            `*Phone:* ${phoneEl.value.trim()}`,
+            `*Property:* ${propTitle}`,
+            `*Link:* ${window.location.href}`
+        ]
+    }).then(result => {
+        if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Get Callback & Papers →';
+        }
+        if (!feedbackEl) return;
+        if (!result.ok) {
+            feedbackEl.className = 'pd-cb-feedback is-error';
+            feedbackEl.textContent = result.error;
+            return;
+        }
+        feedbackEl.className = 'pd-cb-feedback is-success';
+        feedbackEl.innerHTML = `<strong>✓ Callback Scheduled!</strong> Our Nagpur advisor will call <strong>${result.phone}</strong> shortly.<a href="${result.waUrl}" target="_blank" rel="noopener noreferrer" class="pd-cb-wa-followup">Open WhatsApp Chat Too →</a>`;
+        const formEl = document.getElementById('pd-callback-form');
+        if (formEl) formEl.reset();
+    });
+    return false;
+};
+
+// Reusable Inline Quick-Callback Bar Handler (/, /properties, /guides/...)
+window.handleQuickCallbackSubmit = function(event) {
+    event.preventDefault();
+    const form = event.target;
+    const nameEl = form.querySelector('input[name="name"]');
+    const phoneEl = form.querySelector('input[name="phone"]');
+    const submitBtn = form.querySelector('button[type="submit"]');
+    const wrap = form.closest('.quick-callback-strip');
+    const feedbackEl = wrap ? wrap.querySelector('.qcb-feedback') : null;
+    if (!nameEl || !phoneEl) return false;
+
+    const ctxBase = form.getAttribute('data-cb-context') || document.title || 'Nagpur Property';
+    const activeCat = document.querySelector('#category-subsections-bar .cat-tab-btn.active')?.getAttribute('data-category');
+    const activeLoc = document.getElementById('location-filter')?.value;
+    const filterNotes = [];
+    if (activeCat && activeCat !== 'all') filterNotes.push(`Category: ${activeCat}`);
+    if (activeLoc && activeLoc !== 'all') filterNotes.push(`Location: ${activeLoc}`);
+    const requirementText = filterNotes.length > 0 ? `${ctxBase} (${filterNotes.join(', ')})` : ctxBase;
+
+    if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Sending...';
+    }
+
+    submitLeadRecord({
+        name: nameEl.value,
+        phone: phoneEl.value,
+        requirement: requirementText,
+        location: (activeLoc && activeLoc !== 'all') ? activeLoc : 'Nagpur',
+        type: 'Quick Callback Strip',
+        label: 'Quick Callback - ' + ctxBase.slice(0, 45),
+        method: 'quick_callback',
+        waLines: [
+            '*Quick Callback Request — KIMI Properties*',
+            '',
+            `*Name:* ${nameEl.value.trim()}`,
+            `*Phone:* ${phoneEl.value.trim()}`,
+            `*Interest:* ${requirementText}`,
+            `*Page:* ${window.location.href}`
+        ]
+    }).then(result => {
+        if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Request Callback →';
+        }
+        if (!feedbackEl) return;
+        if (!result.ok) {
+            feedbackEl.className = 'qcb-feedback is-error';
+            feedbackEl.textContent = result.error;
+            return;
+        }
+        feedbackEl.className = 'qcb-feedback is-success';
+        feedbackEl.innerHTML = `<span><strong>✓ Request received!</strong> Our Nagpur advisor will call <strong>${result.phone}</strong> shortly.</span><a href="${result.waUrl}" target="_blank" rel="noopener noreferrer" class="qcb-wa-btn">Chat on WhatsApp →</a>`;
+        form.reset();
+    });
+    return false;
+};
+
 // Free Property Valuation Lead Handler
 window.handleValuationSubmit = function(event) {
     event.preventDefault();
@@ -1057,88 +1290,47 @@ window.handleValuationSubmit = function(event) {
     const locEl = document.getElementById('val-location');
     const form = document.getElementById('valuation-form');
     const successMsg = document.getElementById('valuation-success-msg');
-
     if (!nameEl || !phoneEl || !locEl) return;
 
-    const leadData = {
-        id: 'val-' + Date.now(),
-        type: 'Free Property Valuation Request',
-        name: nameEl.value.trim(),
-        phone: phoneEl.value.trim(),
-        location: locEl.value.trim(),
-        timestamp: new Date().toISOString()
-    };
-
-    const waMessage = `*New Property Valuation Lead — KIMI Properties*\n\n` +
-                      `*Name:* ${leadData.name}\n` +
-                      `*Phone:* ${leadData.phone}\n` +
-                      `*Location:* ${leadData.location}\n` +
-                      `*Source:* ${window.location.href}`;
-    const waUrl = `https://wa.me/919696976950?text=${encodeURIComponent(waMessage)}`;
-
-    try {
-        const leads = JSON.parse(localStorage.getItem('kimi_valuation_leads') || '[]');
-        leads.unshift(leadData);
-        localStorage.setItem('kimi_valuation_leads', JSON.stringify(leads));
-    } catch (err) {}
-
-    try {
-        fetch(getApiUrl('/api/contact/submit'), {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            keepalive: true,
-            body: JSON.stringify({
-                name: leadData.name,
-                phone: leadData.phone,
-                requirement: 'Free Property Valuation in ' + leadData.location,
-                location: leadData.location,
-                type: 'Valuation Lead',
-                attribution: (() => { try { return JSON.parse(sessionStorage.getItem('kimi_ad_attribution') || 'null'); } catch (e) { return null; } })()
-            })
-        }).catch(() => {});
-
-        fetch(getApiUrl('/api/analytics/events'), {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            keepalive: true,
-            body: JSON.stringify({ type: 'valuation_lead', leadData })
-        }).catch(() => {});
-    } catch (err) {}
-
-    if (typeof gtag === 'function') {
-        gtag('event', 'generate_lead', {
-            event_category: 'Leads',
-            event_label: 'Free Property Valuation - ' + (leadData.location || 'Nagpur'),
-            value: 1,
-            currency: 'INR',
-            transport_type: 'beacon'
-        });
-        gtag('event', 'contact', {
-            event_category: 'Leads',
-            event_label: 'Free Property Valuation Form',
-            method: 'valuation_form',
-            transport_type: 'beacon'
-        });
-        fireGoogleAdsLeadConversion('Valuation Form - ' + (leadData.location || 'Nagpur'), 'valuation_form');
-    }
-
-    if (form) form.style.display = 'none';
-    if (successMsg) {
-        successMsg.style.display = 'block';
-        let waFallbackBtn = successMsg.querySelector('.val-wa-continue');
-        if (!waFallbackBtn) {
-            waFallbackBtn = document.createElement('a');
-            waFallbackBtn.className = 'val-wa-continue';
-            waFallbackBtn.style.cssText = 'display:inline-flex;align-items:center;gap:8px;margin-top:14px;padding:10px 18px;border-radius:10px;background:#25D366;color:#fff;font-weight:700;font-size:14px;text-decoration:none;';
-            waFallbackBtn.target = '_blank';
-            waFallbackBtn.rel = 'noopener noreferrer';
-            waFallbackBtn.textContent = 'Send Lead on WhatsApp →';
-            successMsg.appendChild(waFallbackBtn);
+    const locVal = locEl.value.trim() || 'Nagpur';
+    submitLeadRecord({
+        name: nameEl.value,
+        phone: phoneEl.value,
+        requirement: 'Free Property Valuation in ' + locVal,
+        location: locVal,
+        type: 'Valuation Lead',
+        label: 'Valuation Form - ' + locVal,
+        method: 'valuation_form',
+        waLines: [
+            '*New Property Valuation Lead — KIMI Properties*',
+            '',
+            `*Name:* ${nameEl.value.trim()}`,
+            `*Phone:* ${phoneEl.value.trim()}`,
+            `*Location:* ${locVal}`,
+            `*Source:* ${window.location.href}`
+        ]
+    }).then(result => {
+        if (!result.ok) {
+            alert(result.error);
+            return;
         }
-        waFallbackBtn.href = waUrl;
-    }
-
-    dispatchToWhatsApp(waUrl);
+        if (form) form.style.display = 'none';
+        if (successMsg) {
+            successMsg.style.display = 'block';
+            let waFallbackBtn = successMsg.querySelector('.val-wa-continue');
+            if (!waFallbackBtn) {
+                waFallbackBtn = document.createElement('a');
+                waFallbackBtn.className = 'val-wa-continue';
+                waFallbackBtn.style.cssText = 'display:inline-flex;align-items:center;gap:8px;margin-top:14px;padding:10px 18px;border-radius:10px;background:#25D366;color:#fff;font-weight:700;font-size:14px;text-decoration:none;';
+                waFallbackBtn.target = '_blank';
+                waFallbackBtn.rel = 'noopener noreferrer';
+                waFallbackBtn.textContent = 'Send Lead on WhatsApp →';
+                successMsg.appendChild(waFallbackBtn);
+            }
+            waFallbackBtn.href = result.waUrl;
+        }
+        dispatchToWhatsApp(result.waUrl);
+    });
 };
 
 // Track Property Card Click in GA4
@@ -1164,80 +1356,48 @@ window.handleContactSubmit = function(event) {
     const phoneEl = document.getElementById('contact-phone');
     const emailEl = document.getElementById('contact-email');
     const msgEl = document.getElementById('contact-message');
-
     if (!fnameEl || !phoneEl || !msgEl) return;
 
-    const fname = fnameEl.value.trim();
-    const lname = lnameEl ? lnameEl.value.trim() : '';
-    const phone = phoneEl.value.trim();
+    const fullName = `${fnameEl.value.trim()} ${lnameEl ? lnameEl.value.trim() : ''}`.trim();
     const email = emailEl ? emailEl.value.trim() : '';
     const message = msgEl.value.trim();
+    if (!fullName || !phoneEl.value.trim()) return;
 
-    if (!fname || !phone) return;
-
-    const fullName = `${fname} ${lname}`.trim();
-    const waMessage = `*New Lead Inquiry — KIMI Properties*\n\n` +
-                      `*Name:* ${fullName}\n` +
-                      `*Phone:* ${phone}\n` +
-                      `*Email:* ${email || 'Not provided'}\n` +
-                      `*Requirement:* ${message}\n` +
-                      `*Page:* ${window.location.href}`;
-
-    const waUrl = `https://wa.me/919696976950?text=${encodeURIComponent(waMessage)}`;
-
-    try {
-        const leads = JSON.parse(localStorage.getItem('kimi_contact_leads') || '[]');
-        leads.unshift({ name: fullName, phone, email, requirement: message, timestamp: new Date().toISOString() });
-        localStorage.setItem('kimi_contact_leads', JSON.stringify(leads));
-    } catch (err) {}
-
-    try {
-        fetch(getApiUrl('/api/contact/submit'), {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            keepalive: true,
-            body: JSON.stringify({
-                name: fullName,
-                phone: phone,
-                email: email,
-                requirement: message,
-                type: 'Contact Form Inquiry',
-                source: window.location.pathname || '/contact',
-                attribution: (() => { try { return JSON.parse(sessionStorage.getItem('kimi_ad_attribution') || 'null'); } catch (e) { return null; } })()
-            })
-        }).catch(() => {});
-    } catch (err) {}
-
-    if (typeof gtag === 'function') {
-        gtag('event', 'generate_lead', {
-            event_category: 'Contact Form',
-            event_label: 'WhatsApp Contact Inquiry',
-            value: 1,
-            currency: 'INR',
-            transport_type: 'beacon'
-        });
-        gtag('event', 'contact', {
-            event_category: 'Contact Form',
-            event_label: 'WhatsApp Contact Form Submit',
-            method: 'whatsapp',
-            transport_type: 'beacon'
-        });
-        fireGoogleAdsLeadConversion('Contact Form Inquiry', 'contact_form');
-    }
-
-    let statusBox = document.getElementById('contact-wa-feedback');
-    if (!statusBox && form && form.parentElement) {
-        statusBox = document.createElement('div');
-        statusBox.id = 'contact-wa-feedback';
-        statusBox.style.cssText = 'margin-top:14px;padding:14px 16px;border-radius:12px;background:#ECFDF5;border:1px solid #A7F3D0;color:#065F46;font-size:14px;display:flex;flex-direction:column;gap:8px;';
-        form.parentElement.appendChild(statusBox);
-    }
-    if (statusBox) {
-        statusBox.innerHTML = `<strong>Inquiry saved & sending to WhatsApp...</strong><a href="${waUrl}" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;justify-content:center;padding:9px 14px;border-radius:8px;background:#25D366;color:#FFFFFF;font-weight:700;text-decoration:none;width:fit-content;">Open WhatsApp Chat →</a>`;
-    }
-
-    form.reset();
-    dispatchToWhatsApp(waUrl);
+    submitLeadRecord({
+        name: fullName,
+        phone: phoneEl.value,
+        email,
+        requirement: message,
+        type: 'Contact Form Inquiry',
+        label: 'Contact Form Inquiry',
+        method: 'contact_form',
+        waLines: [
+            '*New Lead Inquiry — KIMI Properties*',
+            '',
+            `*Name:* ${fullName}`,
+            `*Phone:* ${phoneEl.value.trim()}`,
+            `*Email:* ${email || 'Not provided'}`,
+            `*Requirement:* ${message}`,
+            `*Page:* ${window.location.href}`
+        ]
+    }).then(result => {
+        if (!result.ok) {
+            alert(result.error);
+            return;
+        }
+        let statusBox = document.getElementById('contact-wa-feedback');
+        if (!statusBox && form && form.parentElement) {
+            statusBox = document.createElement('div');
+            statusBox.id = 'contact-wa-feedback';
+            statusBox.style.cssText = 'margin-top:14px;padding:14px 16px;border-radius:12px;background:#ECFDF5;border:1px solid #A7F3D0;color:#065F46;font-size:14px;display:flex;flex-direction:column;gap:8px;';
+            form.parentElement.appendChild(statusBox);
+        }
+        if (statusBox) {
+            statusBox.innerHTML = `<strong>✓ Inquiry saved! Our advisor will call you shortly.</strong><a href="${result.waUrl}" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;justify-content:center;padding:9px 14px;border-radius:8px;background:#25D366;color:#FFFFFF;font-weight:700;text-decoration:none;width:fit-content;">Open WhatsApp Chat →</a>`;
+        }
+        form.reset();
+        dispatchToWhatsApp(result.waUrl);
+    });
 };
 
 function fireGoogleAdsLeadConversion(label, method) {

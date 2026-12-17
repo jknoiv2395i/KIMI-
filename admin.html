@@ -152,6 +152,10 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3h18v18H3z"></path><path d="M3 9h18"></path><path d="M9 21V9"></path></svg>
             Properties
         </a>
+        <a class="nav-item" onclick="switchView('leads-view')" id="nav-leads">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            Leads Inbox <span id="leads-badge" style="margin-left:auto;background:#DBEAFE;color:#1D4ED8;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;">0</span>
+        </a>
         <a class="nav-item" onclick="switchView('analytics-view')" id="nav-analytics">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
             Touch & Heatmaps
@@ -599,6 +603,20 @@
                 </div>
             </div>
 
+            <!-- Leads Inbox View -->
+            <div id="leads-view" class="view-section">
+                <div class="form-header" style="justify-content: space-between; width: 100%;">
+                    <div>
+                        <h2>Client Leads &amp; Callback Inbox</h2>
+                        <p style="color: #6B7280; margin-top: 4px; font-size: 14px;">All leads submitted via listing callback forms, contact forms &amp; guides with Google Ads attribution.</p>
+                    </div>
+                    <button class="btn-outline" onclick="loadLeads()">Refresh Leads</button>
+                </div>
+                <div id="leads-list" class="property-list">
+                    <div class="content-card"><p style="color:#6B7280;margin:0;">Loading leads...</p></div>
+                </div>
+            </div>
+
             <!-- Touch & Heatmap Analytics View -->
             <div id="analytics-view" class="view-section">
                 <div class="form-header">
@@ -846,6 +864,7 @@
             renderFilterTabs();
             renderProperties();
             updateCounts();
+            loadLeads();
         }
 
         function renderLocationOptions() {
@@ -953,10 +972,66 @@
             document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
             if(viewId === 'content-view') document.getElementById('nav-content').classList.add('active');
             if(viewId === 'properties-view') document.getElementById('nav-properties').classList.add('active');
+            if(viewId === 'leads-view') {
+                const navLeads = document.getElementById('nav-leads');
+                if (navLeads) navLeads.classList.add('active');
+                loadLeads();
+            }
             if(viewId === 'analytics-view') {
                 const navAnalytics = document.getElementById('nav-analytics');
                 if (navAnalytics) navAnalytics.classList.add('active');
                 loadHeatmapData();
+            }
+        }
+
+        async function loadLeads() {
+            const container = document.getElementById('leads-list');
+            const badge = document.getElementById('leads-badge');
+            if (!container) return;
+            try {
+                const token = localStorage.getItem('kimi_token') || '';
+                let leads = [];
+                const res = await fetch(getApiUrl('/api/leads'), {
+                    headers: { 'Authorization': 'Bearer ' + token }
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    leads = Array.isArray(data.leads) ? data.leads : [];
+                }
+                if (badge) badge.textContent = String(leads.length);
+                if (leads.length === 0) {
+                    container.innerHTML = '<div class="content-card"><p style="color:#6B7280;margin:0;">No saved leads yet. Any callback request or contact submission appears here immediately.</p></div>';
+                    return;
+                }
+                const esc = (v) => String(v || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+                container.innerHTML = leads.map(lead => {
+                    const attr = lead.attribution || {};
+                    const isPaid = Boolean(attr.gclid || /cpc|paid|ppc|google_ads/i.test(attr.utm_medium || ''));
+                    const sourceBadge = isPaid
+                        ? '<span style="background:#FEF3C7;color:#92400E;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;">Google Ads</span>'
+                        : '<span style="background:#EFF6FF;color:#1D4ED8;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;">' + esc(attr.utm_source || 'Organic / Direct') + '</span>';
+                    const rawDigits = String(lead.phone || '').replace(/[^0-9]/g, '');
+                    const waDigits = rawDigits.length === 10 ? '91' + rawDigits : rawDigits;
+                    const dt = lead.createdAt ? new Date(lead.createdAt).toLocaleString('en-IN') : '';
+                    return `<div class="property-row" style="align-items:flex-start;gap:16px;flex-wrap:wrap;">
+                        <div style="flex:1;min-width:240px;">
+                            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+                                <strong style="font-size:16px;color:#111827;">${esc(lead.name)}</strong>
+                                <span style="background:#ECFDF5;color:#065F46;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;">${esc(lead.type || 'Lead')}</span>
+                                ${sourceBadge}
+                            </div>
+                            <div style="font-size:14px;color:#1E293B;font-weight:600;margin-bottom:4px;">📞 ${esc(lead.phone)}${lead.email ? ' • ' + esc(lead.email) : ''}</div>
+                            <div style="font-size:13.5px;color:#475569;margin-bottom:4px;">${esc(lead.propertyTitle || lead.requirement || 'General Inquiry')}</div>
+                            <div style="font-size:12px;color:#94A3B8;">Page: ${esc(lead.source || '/')} • ${esc(dt)}</div>
+                        </div>
+                        <div class="property-actions">
+                            <a href="tel:+${waDigits}" class="btn-outline" style="text-decoration:none;">Call Now</a>
+                            <a href="https://wa.me/${waDigits}" target="_blank" rel="noopener noreferrer" class="btn-success" style="text-decoration:none;padding:9px 14px;font-size:13px;">WhatsApp</a>
+                        </div>
+                    </div>`;
+                }).join('');
+            } catch (e) {
+                container.innerHTML = '<div class="content-card"><p style="color:#EF4444;margin:0;">Unable to fetch leads right now.</p></div>';
             }
         }
 

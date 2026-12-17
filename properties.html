@@ -62,7 +62,7 @@
     }
     </script>
     
-    <link rel="stylesheet" href="/style.css?v=4.0">
+    <link rel="stylesheet" href="/style.css?v=4.1">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -1193,6 +1193,20 @@
 
     <section class="cta-section">
         <div class="container">
+            <div class="quick-callback-strip" id="catalog-callback-strip" style="margin-top:0;margin-bottom:28px;">
+                <div class="quick-callback-head">
+                    <div>
+                        <h3>Didn’t Spot Your Exact Plot Size or Shed Spec?</h3>
+                        <p>Drop your name &amp; mobile number — we’ll share matching direct-owner Nagpur listings (including off-market MIDC stock).</p>
+                    </div>
+                </div>
+                <form class="qcb-form-row" data-cb-context="Properties Catalog Shortlist" onsubmit="return handleQuickCallbackSubmit(event)">
+                    <input type="text" class="qcb-input" name="name" placeholder="Your Full Name" required autocomplete="name">
+                    <input type="tel" class="qcb-input" name="phone" placeholder="10-Digit Mobile Number" required inputmode="numeric" autocomplete="tel">
+                    <button type="submit" class="qcb-submit">Request Callback →</button>
+                </form>
+                <div class="qcb-feedback" role="status" aria-live="polite"></div>
+            </div>
             <div class="cta-box">
                 <div class="cta-content">
                     <h2 class="cta-title">Need Consultation With Our Experienced Agent?</h2>
@@ -1304,7 +1318,7 @@
             <span>WhatsApp Agent</span>
         </a>
     </div>
-    <script defer src="/property-helpers.js?v=1.7"></script>
-    <script defer src="/script.js?v=4.2"></script>
+    <script defer src="/property-helpers.js?v=1.8"></script>
+    <script defer src="/script.js?v=4.3"></script>
 </body>
 </html>

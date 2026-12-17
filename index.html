@@ -221,7 +221,7 @@
     </script>
 
     <link rel="preload" as="image" href="/assets/hero-dream.webp" fetchpriority="high">
-    <link rel="stylesheet" href="/style.css?v=4.0">
+    <link rel="stylesheet" href="/style.css?v=4.1">
     <link rel="preconnect" href="https://ohqsrhswsjqiuagprwii.supabase.co" crossorigin>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -230,19 +230,14 @@
     <script defer src="https://unpkg.com/@studio-freight/lenis@1.0.33/dist/lenis.min.js"></script>
     <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
     <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-    <!-- Google tag (gtag.js) loaded after initial load -->
+    <!-- Google tag (gtag.js) immediate async load so fast ad bounces still record -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-EQCD673C8D"></script>
     <script>
         window.dataLayer = window.dataLayer || [];
         function gtag(){dataLayer.push(arguments);}
         gtag('js', new Date());
         gtag('config', 'G-EQCD673C8D');
         gtag('config', 'AW-18410334361');
-        window.addEventListener('load', function() {
-            var s = document.createElement('script');
-            s.async = true;
-            s.src = 'https://www.googletagmanager.com/gtag/js?id=G-EQCD673C8D';
-            document.head.appendChild(s);
-        });
     </script>
     <!-- Microsoft Clarity -->
     <script type="text/javascript">
@@ -2443,9 +2438,23 @@
         </div>
     </section>
 
-    <!-- Consultation CTA Section -->
+    <!-- Quick Callback & Consultation CTA Section -->
     <section class="cta-section">
         <div class="container">
+            <div class="quick-callback-strip" style="margin-top: 0; margin-bottom: 28px;">
+                <div class="quick-callback-head">
+                    <div>
+                        <h3>Get Butibori, Hingna or Nagpur Listings Sent Directly on Call</h3>
+                        <p>Leave your name &amp; number — direct owner pricing and verified 7/12 / MIDC details in 10 minutes.</p>
+                    </div>
+                </div>
+                <form class="qcb-form-row" data-cb-context="Homepage Instant Callback" onsubmit="return handleQuickCallbackSubmit(event)">
+                    <input type="text" class="qcb-input" name="name" placeholder="Your Full Name" required autocomplete="name">
+                    <input type="tel" class="qcb-input" name="phone" placeholder="10-Digit Mobile Number" required inputmode="numeric" autocomplete="tel">
+                    <button type="submit" class="qcb-submit">Request Callback →</button>
+                </form>
+                <div class="qcb-feedback" role="status" aria-live="polite"></div>
+            </div>
             <p class="cta-sub">Connect With Us</p>
             <div class="cta-box">
                 <div class="cta-content">
@@ -2557,7 +2566,7 @@
             <span>WhatsApp Agent</span>
         </a>
     </div>
-    <script defer src="/property-helpers.js?v=1.7"></script>
-    <script defer src="/script.js?v=4.2"></script>
+    <script defer src="/property-helpers.js?v=1.8"></script>
+    <script defer src="/script.js?v=4.3"></script>
 </body>
 </html>

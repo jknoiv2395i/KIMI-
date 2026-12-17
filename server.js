@@ -56,18 +56,27 @@ const upload = multer({
 
 // Database Connection with Fallback
 const dbUri = process.env.MONGODB_URI || process.env.mongo;
-if (dbUri) {
-    mongoose.connect(dbUri)
+const dbConnectPromise = dbUri
+    ? mongoose.connect(dbUri)
         .then(() => {
             console.log('Connected to MongoDB Atlas');
             useMongoDB = true;
+            return true;
         })
         .catch(err => {
             console.error('MongoDB connection error:', err);
             console.warn('FALLING BACK TO LOCAL JSON');
-        });
-} else {
-    console.warn('NO MONGODB_URI or mongo environment variable found. RUNNING IN LOCAL JSON MODE.');
+            return false;
+        })
+    : Promise.resolve(false).then(() => {
+        console.warn('NO MONGODB_URI or mongo environment variable found. RUNNING IN LOCAL JSON MODE.');
+        return false;
+    });
+
+async function ensureDbReady() {
+    if (useMongoDB) return true;
+    await dbConnectPromise;
+    return useMongoDB;
 }
 
 // Security Diagnostic: Ensure keys are loaded
@@ -513,22 +522,24 @@ app.delete('/api/properties/:id', authenticateToken, async (req, res) => {
 // Lead Submission Proxy (Shielding Secrets & CRM Integration)
 app.post('/api/contact/submit', async (req, res) => {
     try {
-        const { name, phone, email, requirement, propertyTitle, location, type, source } = req.body;
-        if (!phone || (!name && !requirement)) {
+        await ensureDbReady();
+        const { name, phone, email, requirement, propertyTitle, location, type, source, attribution } = req.body;
+        if (!phone || (!name && !requirement && !propertyTitle)) {
             return res.status(400).json({ success: false, error: 'Phone number and name or requirement are required.' });
         }
 
         const leadRecord = {
             id: 'lead-' + Date.now(),
             type: type || 'General Contact Inquiry',
-            name: name || 'Prospective Client',
-            phone: phone.trim(),
-            email: email ? email.trim() : '',
-            requirement: requirement ? requirement.trim() : '',
-            propertyTitle: propertyTitle || '',
-            location: location || 'Nagpur',
+            name: (name || 'Prospective Client').trim(),
+            phone: String(phone).trim(),
+            email: email ? String(email).trim() : '',
+            requirement: requirement ? String(requirement).trim() : '',
+            propertyTitle: propertyTitle ? String(propertyTitle).trim() : '',
+            location: location ? String(location).trim() : 'Nagpur',
             status: 'new',
             source: source || 'kimiproperties.in',
+            attribution: attribution && typeof attribution === 'object' ? attribution : null,
             createdAt: new Date().toISOString()
         };
 
@@ -575,8 +586,9 @@ app.post('/api/contact/submit', async (req, res) => {
 // Admin: View Leads
 app.get('/api/leads', authenticateToken, async (req, res) => {
     try {
+        await ensureDbReady();
         if (useMongoDB) {
-            const leads = await Lead.find().sort({ createdAt: -1 });
+            const leads = await Lead.find().sort({ createdAt: -1 }).limit(200);
             return res.json({ success: true, leads });
         } else {
             const data = JSON.parse(fs.readFileSync(DATA_PATH, 'utf8'));

@@ -431,6 +431,10 @@ document.addEventListener('DOMContentLoaded', () => {
                     const gridHTML = propsToShow.map(renderFallbackCard).join('');
 
                     grids.forEach(grid => {
+                        const activeStrip = document.getElementById('catalog-callback-strip');
+                        if (activeStrip && activeStrip.parentElement === grid && activeStrip.parentElement.parentElement) {
+                            activeStrip.parentElement.parentElement.appendChild(activeStrip);
+                        }
                         grid.innerHTML = gridHTML;
                         
                         // Handle duplicate for marquee if it exists
@@ -661,6 +665,19 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
 
+        const catalogCbStrip = document.getElementById('catalog-callback-strip');
+        if (catalogCbStrip) {
+            const visibleCards = cards.filter(c => c.style.display !== 'none');
+            if (visibleCards.length === 0) {
+                catalogCbStrip.style.display = 'none';
+            } else {
+                catalogCbStrip.style.display = '';
+                const anchorCard = visibleCards[Math.min(3, visibleCards.length - 1)];
+                if (anchorCard && anchorCard.parentElement === propertiesGrid) {
+                    anchorCard.after(catalogCbStrip);
+                }
+            }
+        }
         if (resultCountSpan) {
             resultCountSpan.textContent = visibleCount;
         }
@@ -698,6 +715,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     updateCategoryCounts();
+    filterProperties();
 
     // Instant Search, Select, Purpose, Category, Condition & Sort Handlers
     if (keywordInputEl) keywordInputEl.addEventListener('input', filterProperties);
@@ -958,14 +976,15 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     let lastTouchEventMs = 0;
+    let touchStartMeta = null;
     function trackInteraction(e) {
-        const isTouch = e.type === 'touchstart';
+        const isTouch = e.type === 'touchend' || e.type === 'touchstart';
         if (isTouch) {
             lastTouchEventMs = Date.now();
         } else if (e.type === 'mousedown' && (Date.now() - lastTouchEventMs < 750)) {
-            return; // Ignore compatibility mousedown emitted after touchstart on mobile
+            return; // Ignore compatibility mousedown emitted after touch on mobile
         }
-        const point = isTouch ? (e.touches[0] || e.changedTouches[0]) : e;
+        const point = isTouch ? (e.changedTouches && e.changedTouches[0] || e.touches && e.touches[0]) : e;
         if (!point) return;
 
         const x = point.clientX;
@@ -1067,7 +1086,23 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     } catch (e) {}
 
-    window.addEventListener('touchstart', trackInteraction, { passive: true });
+    window.addEventListener('touchstart', (e) => {
+        const pt = e.touches && e.touches[0];
+        if (!pt) return;
+        touchStartMeta = { x: pt.clientX, y: pt.clientY, t: Date.now() };
+    }, { passive: true });
+    window.addEventListener('touchend', (e) => {
+        if (!touchStartMeta) return;
+        const pt = e.changedTouches && e.changedTouches[0];
+        if (!pt) { touchStartMeta = null; return; }
+        const dx = Math.abs(pt.clientX - touchStartMeta.x);
+        const dy = Math.abs(pt.clientY - touchStartMeta.y);
+        const dt = Date.now() - touchStartMeta.t;
+        touchStartMeta = null;
+        if (dx < 12 && dy < 12 && dt < 650) {
+            trackInteraction(e);
+        }
+    }, { passive: true });
     window.addEventListener('mousedown', trackInteraction, { passive: true });
     window.addEventListener('pagehide', () => flushBuffer(true));
     document.addEventListener('visibilitychange', () => {
@@ -1170,6 +1205,22 @@ async function submitLeadRecord({ name, phone, email = '', requirement = '', pro
 
     return { ok: true, savedRemote, waUrl, name: cleanName, phone: rawPhone };
 }
+
+window.focusPropertyCallbackForm = function() {
+    const box = document.getElementById('pd-callback-box');
+    const input = document.getElementById('pd-cb-name');
+    if (box) {
+        box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        box.style.transition = 'box-shadow 0.25s ease, border-color 0.25s ease';
+        box.style.borderColor = '#1D4ED8';
+        box.style.boxShadow = '0 0 0 4px rgba(37, 99, 235, 0.18)';
+        setTimeout(() => {
+            box.style.borderColor = '';
+            box.style.boxShadow = '';
+        }, 1600);
+    }
+    if (input) setTimeout(() => input.focus(), 250);
+};
 
 // Inline Property-Detail Callback Handler (/listings/...)
 window.handlePropertyCallbackSubmit = function(event) {

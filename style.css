@@ -6912,6 +6912,16 @@ h1, h2, h3, h4, h5, h6, .brand-text, .hero-title, .cta-title, .section-header h2
     box-sizing: border-box;
 }
 
+.quick-callback-strip--grid {
+    grid-column: 1 / -1;
+    margin: 6px 0;
+}
+
+.home-callback-band {
+    padding: 18px 0 6px;
+    background: #FFFFFF;
+}
+
 .quick-callback-head {
     display: flex;
     flex-wrap: wrap;

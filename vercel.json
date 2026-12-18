@@ -40,10 +40,10 @@
       "continue": true
     },
     {
-      "src": "^/(.*)$",
+      "src": "^/(?!admin)(.*)$",
       "headers": {
         "X-Content-Type-Options": "nosniff",
-        "X-Frame-Options": "SAMEORIGIN",
+        "Content-Security-Policy": "frame-ancestors 'self' https://clarity.microsoft.com https://*.clarity.ms",
         "Referrer-Policy": "strict-origin-when-cross-origin"
       },
       "continue": true

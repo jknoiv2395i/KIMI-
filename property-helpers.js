@@ -82,12 +82,15 @@
         let raw = String(prop.area || prop.plotArea || '').trim();
         if (!raw) return 'On Request';
 
-        // Guard against admin entry extra trailing zero / decimal-for-comma typos
+        // Guard against admin entry extra trailing zero / decimal-for-comma / hectare-for-acre typos
         if (/25,000\s*sq\.?\s*ft/i.test(title) && /^250000\b/i.test(raw)) {
             return '25,000 Sq.Ft.';
         }
         if (/^48\.438\b/i.test(raw) && (/4,?500\s*sq/i.test(title) || /48,438\s*Sq/i.test(prop.description || ''))) {
             return '48,438 Sq.Ft.';
+        }
+        if (/108\s*acres?/i.test(title) && /^47[\d.,]+$/i.test(raw)) {
+            return '108 Acres';
         }
 
         raw = raw
@@ -95,6 +98,7 @@
             .replace(/\b1,96,0,20\b/g, '1,96,020')
             .replace(/\s+total$/i, '')
             .replace(/\bsq\.?\s*ft\.?/gi, 'Sq.Ft.')
+            .replace(/\b(\d[\d,]*)\s*sq$/i, '$1 Sq.Ft.')
             .replace(/\bacre\b/gi, 'Acre')
             .replace(/\s{2,}/g, ' ')
             .trim();
@@ -140,6 +144,7 @@
             if (text.includes('parshivni') || text.includes('parshivini') || text.includes('dunda khairi')) return 'Parshivni, Nagpur';
             if (text.includes('amravati') || text.includes('amaravati') || text.includes('bajargaon')) return 'Amravati Road, Nagpur';
             if (text.includes('pendhari') || text.includes('pandhari')) return 'Pendhari, Umred Road, Nagpur';
+            if (text.includes('ramtek')) return 'Ramtek, Nagpur';
             if (text.includes('umred') || text.includes('jambhla') || text.includes('jamlapano')) return 'Umred Road, Nagpur';
             if (text.includes('mihan')) return 'MIHAN, Nagpur';
             if (text.includes('wardha road')) return 'Wardha Road, Nagpur';
@@ -309,6 +314,8 @@
             cleaned = '5 Acre Agricultural Land for Sale on Butibori-Umred Road Touch';
         } else if (/^6,000 Sq\.Ft\. Godown/i.test(cleaned)) {
             cleaned = '6,000 Sq.Ft. Industrial Godown for Sale in Butibori MIDC, Nagpur';
+        } else if (/108\s*ACRES?\s*LAND\s*FOR\s*SALE.*ramtek/i.test(cleaned)) {
+            cleaned = '108 Acres Agricultural Land for Sale in Ramtek, Nagpur';
         } else if (cleaned === cleaned.toUpperCase()) {
             cleaned = smartTitleCase(cleaned.replace(/\s*\|\s*/g, ' | '));
         } else {
@@ -323,7 +330,7 @@
         let str = String(price)
             .replace(/^\s*price\s*[,:\s]+/i, '')
             .replace(/(\d)\s+\.(\d)/g, '$1.$2')
-            .replace(/\bcrore\b/gi, 'Crore')
+            .replace(/\b(?:carore|crore|cror)\b/gi, 'Crore')
             .replace(/\blakh\b/gi, 'Lakh')
             .replace(/\bper\b/gi, 'per')
             .replace(/\baker\b/gi, 'Acre')
@@ -452,6 +459,8 @@
             subject = `2.5 Acre Agricultural Land`;
         } else if (/5 Acre/i.test(titleClean)) {
             subject = `5 Acre Agricultural Land`;
+        } else if (/108\s*Acres?/i.test(titleClean)) {
+            subject = `108 Acre Agricultural Land`;
         } else {
             const fallbackType = catLower.includes('agri') ? 'Agricultural Land'
                 : (catLower.includes('indust') ? 'Industrial Property'

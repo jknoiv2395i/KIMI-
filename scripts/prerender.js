@@ -591,7 +591,7 @@ function renderSharedHead({ title, metaDesc, canonicalUrl, ogImage = 'https://ww
     <meta name="twitter:title" content="${escapeHtml(title)}">
     <meta name="twitter:description" content="${escapeHtml(metaDesc)}">
 ${schemaScripts}
-    <link rel="stylesheet" href="/style.css?v=4.1">
+    <link rel="stylesheet" href="/style.css?v=4.2">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -747,7 +747,7 @@ function renderSharedFooterAndScripts() {
             <span>WhatsApp Agent</span>
         </a>
     </div>
-    <script defer src="/script.js?v=4.3"></script>
+    <script defer src="/script.js?v=4.4"></script>
 </body>
 </html>`;
 }
@@ -1052,35 +1052,40 @@ async function loadLiveCatalog() {
         fs.writeFileSync(contentJsonPath, JSON.stringify(content, null, 4), 'utf8');
     }
 
-    try {
-        const res = await fetch(`${API_BASE}/api/content`);
-        if (res.ok) {
-            const live = await res.json();
-            if (Array.isArray(live.properties) && live.properties.length > 0) {
-                console.log(`Fetched ${live.properties.length} live properties from ${API_BASE}/api/content`);
-                // Fetch gallery photos per property for static SSR detail pages
-                for (const prop of live.properties) {
-                    const id = prop._id || prop.id;
-                    try {
-                        const mRes = await fetch(`${API_BASE}/api/properties/${id}/media`);
-                        if (mRes.ok) {
-                            const mData = await mRes.json();
-                            if (Array.isArray(mData.images) && mData.images.length > 0) {
-                                prop.images = mData.images;
+    for (let attempt = 1; attempt <= 3; attempt++) {
+        try {
+            const res = await fetch(`${API_BASE}/api/content`);
+            if (res.ok) {
+                const live = await res.json();
+                const props = Array.isArray(live.properties) ? live.properties : [];
+                const looksLikeFallback = props.length < 5 || props.some(p => /^prop-\d+$/.test(String(p._id || p.id || '')));
+                if (!looksLikeFallback) {
+                    console.log(`Fetched ${props.length} live properties from ${API_BASE}/api/content (attempt ${attempt})`);
+                    for (const prop of props) {
+                        const id = prop._id || prop.id;
+                        try {
+                            const mRes = await fetch(`${API_BASE}/api/properties/${id}/media`);
+                            if (mRes.ok) {
+                                const mData = await mRes.json();
+                                if (Array.isArray(mData.images) && mData.images.length > 0) {
+                                    prop.images = mData.images;
+                                }
+                                if (Array.isArray(mData.videos) && mData.videos.length > 0) {
+                                    prop.videos = mData.videos;
+                                }
                             }
-                            if (Array.isArray(mData.videos) && mData.videos.length > 0) {
-                                prop.videos = mData.videos;
-                            }
-                        }
-                    } catch (e) {}
+                        } catch (e) {}
+                    }
+                    return props;
                 }
-                return live.properties;
+                console.warn(`Attempt ${attempt}: API returned ${props.length} fallback items; retrying...`);
             }
+        } catch (e) {
+            console.warn(`Attempt ${attempt} API error:`, e.message);
         }
-    } catch (e) {
-        console.warn('Live API unavailable, falling back to data/content.json:', e.message);
+        await new Promise(r => setTimeout(r, 1500));
     }
-    return content.properties || [];
+    throw new Error('Aborting prerender: Live API returned fallback sample data instead of full MongoDB catalog.');
 }
 
 function injectSSRBlock(html, containerRegex, cardsHtml) {
@@ -1124,14 +1129,19 @@ async function main() {
         `Injected segmented SSR cards into index.html (${(ssrHome.order || []).join(', ')}).`
     );
 
-    // 4. Inject SSR cards & result count into properties.html
+    // 4. Inject SSR cards & result count into properties.html without clobbering siblings inside .container
     let propsHtml = fs.readFileSync(path.join(ROOT, 'properties.html'), 'utf8');
     const allCardsHtml = properties.map(renderPropertyCardHTML).join('\n');
-    propsHtml = injectSSRBlock(
-        propsHtml,
-        /(<div\s+class="listings-grid"\s+id="properties-grid">)([\s\S]*?)(<\/div>\s*<\/div>\s*<\/section>)/,
-        allCardsHtml
-    );
+    const propsMarkerRe = /(<div\s+class="listings-grid"\s+id="properties-grid"[^>]*>[\r\n\s]*)<!-- SSR:START -->[\s\S]*?<!-- SSR:END -->/;
+    if (propsMarkerRe.test(propsHtml)) {
+        propsHtml = propsHtml.replace(propsMarkerRe, `$1<!-- SSR:START -->\n${allCardsHtml}\n<!-- SSR:END -->`);
+    } else {
+        propsHtml = injectSSRBlock(
+            propsHtml,
+            /(<div\s+class="listings-grid"\s+id="properties-grid">)([\s\S]*?)(<\/div>\s*(?:<div\s+class="quick-callback-strip|<\/div>\s*<\/section>))/,
+            allCardsHtml
+        );
+    }
     propsHtml = propsHtml.replace(
         /<span id="result-count">\d*<\/span>/,
         `<span id="result-count">${properties.length}</span>`

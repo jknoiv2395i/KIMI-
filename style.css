@@ -7182,97 +7182,8 @@ h1, h2, h3, h4, h5, h6, .brand-text, .hero-title, .cta-title, .section-header h2
     transform: translateY(-1px);
 }
 
-.kimi-30s-divider {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin: 16px 0 12px;
-    font-size: 12px;
-    font-weight: 600;
-    color: #64748B;
-}
-
-.kimi-30s-divider::before,
-.kimi-30s-divider::after {
-    content: "";
-    flex: 1;
-    height: 1px;
-    background: #E2E8F0;
-}
-
-.kimi-30s-form-row {
-    display: grid;
-    grid-template-columns: 1fr 1fr auto;
-    gap: 8px;
-}
-
-.kimi-30s-input {
-    width: 100%;
-    min-width: 0;
-    min-height: 42px;
-    padding: 9px 12px;
-    border-radius: 10px;
-    border: 1px solid #CBD5E1;
-    background: #F8FAFC;
-    color: #0F172A;
-    font-family: var(--font-main);
-    font-size: 13.5px;
-    outline: none;
-}
-
-.kimi-30s-input:focus {
-    border-color: #1D4ED8;
-    background: #FFFFFF;
-    box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
-}
-
-.kimi-30s-submit {
-    min-height: 42px;
-    padding: 0 16px;
-    border: none;
-    border-radius: 10px;
-    background: #0F172A;
-    color: #FFFFFF;
-    font-family: var(--font-main);
-    font-size: 13.5px;
-    font-weight: 700;
-    cursor: pointer;
-    white-space: nowrap;
-}
-
-.kimi-30s-submit:hover {
-    background: #1E293B;
-}
-
-.kimi-30s-feedback {
-    display: none;
-    margin-top: 10px;
-    padding: 9px 12px;
-    border-radius: 10px;
-    font-size: 13px;
-}
-
-.kimi-30s-feedback.is-success {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    background: #ECFDF5;
-    border: 1px solid #A7F3D0;
-    color: #065F46;
-}
-
-.kimi-30s-feedback.is-error {
-    display: block;
-    background: #FEF2F2;
-    border: 1px solid #FECACA;
-    color: #991B1B;
-}
-
 .kimi-30s-call-btn:focus-visible,
 .kimi-30s-wa-btn:focus-visible,
-.kimi-30s-submit:focus-visible,
 .kimi-30s-close:focus-visible {
     outline: 2px solid #1D4ED8;
     outline-offset: 2px;
@@ -7286,8 +7197,7 @@ h1, h2, h3, h4, h5, h6, .brand-text, .hero-title, .cta-title, .section-header h2
     .kimi-30s-title {
         font-size: 20px;
     }
-    .kimi-30s-cta-row,
-    .kimi-30s-form-row {
+    .kimi-30s-cta-row {
         grid-template-columns: 1fr;
     }
 }

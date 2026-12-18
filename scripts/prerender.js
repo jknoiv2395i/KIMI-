@@ -747,7 +747,7 @@ function renderSharedFooterAndScripts() {
             <span>WhatsApp Agent</span>
         </a>
     </div>
-    <script defer src="/script.js?v=4.7"></script>
+    <script defer src="/script.js?v=4.8"></script>
 </body>
 </html>`;
 }

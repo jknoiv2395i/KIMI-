@@ -1427,7 +1427,7 @@ function init30sEngagementPrompt() {
     const isVisitorBusy = () => {
         const active = document.activeElement;
         if (active && /^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName)) return true;
-        const lightbox = document.getElementById('pd-lightbox');
+        const lightbox = document.getElementById('kimi-lightbox');
         if (lightbox && lightbox.style.display === 'flex') return true;
         const navDrawer = document.getElementById('nav-links') || document.querySelector('.nav-links');
         if (navDrawer && navDrawer.classList.contains('active')) return true;

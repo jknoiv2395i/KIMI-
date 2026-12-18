@@ -7042,5 +7042,256 @@ h1, h2, h3, h4, h5, h6, .brand-text, .hero-title, .cta-title, .section-header h2
     }
 }
 
+/* 30-Second Engagement Call CTA Modal */
+.kimi-30s-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 200000000;
+    background: rgba(15, 23, 42, 0.62);
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.24s ease, visibility 0.24s ease;
+}
+
+.kimi-30s-overlay.is-open {
+    opacity: 1;
+    visibility: visible;
+}
+
+.kimi-30s-modal {
+    position: relative;
+    width: 100%;
+    max-width: 470px;
+    background: #FFFFFF;
+    color: #0F172A;
+    border-radius: 20px;
+    border: 1px solid #E2E8F0;
+    box-shadow: 0 24px 64px -16px rgba(15, 23, 42, 0.42);
+    padding: 28px 26px 24px;
+    transform: translateY(14px) scale(0.98);
+    transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+    font-family: var(--font-main);
+}
+
+.kimi-30s-overlay.is-open .kimi-30s-modal {
+    transform: translateY(0) scale(1);
+}
+
+.kimi-30s-close {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1px solid #E2E8F0;
+    background: #F8FAFC;
+    color: #475569;
+    font-size: 20px;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.16s ease, color 0.16s ease;
+}
+
+.kimi-30s-close:hover {
+    background: #E2E8F0;
+    color: #0F172A;
+}
+
+.kimi-30s-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: #EFF6FF;
+    border: 1px solid #BFDBFE;
+    color: #1D4ED8;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+}
+
+.kimi-30s-title {
+    margin: 0 28px 8px 0;
+    font-size: 23px;
+    line-height: 1.24;
+    font-weight: 800;
+    color: #0F172A;
+    letter-spacing: -0.02em;
+}
+
+.kimi-30s-sub {
+    margin: 0 0 18px;
+    font-size: 14px;
+    line-height: 1.5;
+    color: #475569;
+}
+
+.kimi-30s-cta-row {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: 10px;
+}
+
+.kimi-30s-call-btn,
+.kimi-30s-wa-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 48px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    font-size: 14.5px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: background 0.16s ease, transform 0.14s ease;
+    cursor: pointer;
+    text-align: center;
+}
+
+.kimi-30s-call-btn {
+    background: #1D4ED8;
+    color: #FFFFFF;
+}
+
+.kimi-30s-call-btn:hover {
+    background: #1E40AF;
+    transform: translateY(-1px);
+}
+
+.kimi-30s-wa-btn {
+    background: #16A34A;
+    color: #FFFFFF;
+}
+
+.kimi-30s-wa-btn:hover {
+    background: #15803D;
+    transform: translateY(-1px);
+}
+
+.kimi-30s-divider {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 16px 0 12px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #64748B;
+}
+
+.kimi-30s-divider::before,
+.kimi-30s-divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: #E2E8F0;
+}
+
+.kimi-30s-form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+    gap: 8px;
+}
+
+.kimi-30s-input {
+    width: 100%;
+    min-width: 0;
+    min-height: 42px;
+    padding: 9px 12px;
+    border-radius: 10px;
+    border: 1px solid #CBD5E1;
+    background: #F8FAFC;
+    color: #0F172A;
+    font-family: var(--font-main);
+    font-size: 13.5px;
+    outline: none;
+}
+
+.kimi-30s-input:focus {
+    border-color: #1D4ED8;
+    background: #FFFFFF;
+    box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+}
+
+.kimi-30s-submit {
+    min-height: 42px;
+    padding: 0 16px;
+    border: none;
+    border-radius: 10px;
+    background: #0F172A;
+    color: #FFFFFF;
+    font-family: var(--font-main);
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.kimi-30s-submit:hover {
+    background: #1E293B;
+}
+
+.kimi-30s-feedback {
+    display: none;
+    margin-top: 10px;
+    padding: 9px 12px;
+    border-radius: 10px;
+    font-size: 13px;
+}
+
+.kimi-30s-feedback.is-success {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: #ECFDF5;
+    border: 1px solid #A7F3D0;
+    color: #065F46;
+}
+
+.kimi-30s-feedback.is-error {
+    display: block;
+    background: #FEF2F2;
+    border: 1px solid #FECACA;
+    color: #991B1B;
+}
+
+.kimi-30s-call-btn:focus-visible,
+.kimi-30s-wa-btn:focus-visible,
+.kimi-30s-submit:focus-visible,
+.kimi-30s-close:focus-visible {
+    outline: 2px solid #1D4ED8;
+    outline-offset: 2px;
+}
+
+@media (max-width: 540px) {
+    .kimi-30s-modal {
+        padding: 22px 18px 20px;
+        border-radius: 16px;
+    }
+    .kimi-30s-title {
+        font-size: 20px;
+    }
+    .kimi-30s-cta-row,
+    .kimi-30s-form-row {
+        grid-template-columns: 1fr;
+    }
+}
+
+
 
 

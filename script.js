@@ -39,6 +39,7 @@ window.addEventListener('orientationchange', initMobilePresetAutomation, { passi
 
 document.addEventListener('DOMContentLoaded', () => {
     initMobilePresetAutomation();
+    init30sEngagementPrompt();
     // Testimonial Carousel
     const grid = document.querySelector('.testimonials-grid');
     const nextBtn = document.querySelector('.control-btn.next');
@@ -1202,6 +1203,7 @@ async function submitLeadRecord({ name, phone, email = '', requirement = '', pro
         });
     }
     fireGoogleAdsLeadConversion(label, method);
+    try { localStorage.setItem('kimi_30s_lead_done', '1'); } catch (e) {}
 
     return { ok: true, savedRemote, waUrl, name: cleanName, phone: rawPhone };
 }
@@ -1526,5 +1528,232 @@ document.addEventListener('click', function(e) {
         }
     }
 }, { passive: true });
+
+function init30sEngagementPrompt() {
+    if (window.location.pathname.includes('admin')) return;
+    try {
+        if (sessionStorage.getItem('kimi_30s_dismissed') === '1') return;
+        if (localStorage.getItem('kimi_30s_lead_done') === '1') return;
+    } catch (e) {}
+
+    const now = Date.now();
+    let visitStart = now;
+    try {
+        const storedStart = parseInt(sessionStorage.getItem('kimi_visit_start_ts') || '', 10);
+        if (Number.isFinite(storedStart) && storedStart > 0 && now - storedStart < 3600000) {
+            visitStart = storedStart;
+        } else {
+            sessionStorage.setItem('kimi_visit_start_ts', String(now));
+        }
+    } catch (e) {}
+
+    const elapsed = Math.max(0, now - visitStart);
+    const waitMs = Math.max(4000, 30000 - elapsed);
+    let shown = false;
+
+    const isVisitorBusy = () => {
+        const active = document.activeElement;
+        if (active && /^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName)) return true;
+        const lightbox = document.getElementById('pd-lightbox');
+        if (lightbox && lightbox.style.display === 'flex') return true;
+        const navDrawer = document.getElementById('nav-links') || document.querySelector('.nav-links');
+        if (navDrawer && navDrawer.classList.contains('active')) return true;
+        return false;
+    };
+
+    const showPrompt = () => {
+        if (shown) return;
+        try {
+            if (sessionStorage.getItem('kimi_30s_dismissed') === '1') return;
+            if (localStorage.getItem('kimi_30s_lead_done') === '1') return;
+        } catch (e) {}
+
+        if (isVisitorBusy()) {
+            setTimeout(showPrompt, 5000);
+            return;
+        }
+        shown = true;
+
+        const pageTitle = (document.title || 'Nagpur Property').split('|')[0].trim();
+        const waText = encodeURIComponent(`Hello KIMI Properties! I was browsing "${pageTitle}" and would like help finding the best property for my requirement.`);
+
+        const overlay = document.createElement('div');
+        overlay.id = 'kimi-30s-overlay';
+        overlay.className = 'kimi-30s-overlay';
+        overlay.setAttribute('role', 'dialog');
+        overlay.setAttribute('aria-modal', 'true');
+        overlay.setAttribute('aria-labelledby', 'kimi-30s-heading');
+
+        const modal = document.createElement('div');
+        modal.className = 'kimi-30s-modal';
+
+        const closeBtn = document.createElement('button');
+        closeBtn.type = 'button';
+        closeBtn.className = 'kimi-30s-close';
+        closeBtn.setAttribute('aria-label', 'Close call prompt');
+        closeBtn.textContent = '\u00d7';
+
+        const badge = document.createElement('div');
+        badge.className = 'kimi-30s-badge';
+        badge.textContent = 'Nagpur & Butibori MIDC Experts';
+
+        const heading = document.createElement('h2');
+        heading.id = 'kimi-30s-heading';
+        heading.className = 'kimi-30s-title';
+        heading.textContent = 'Call us to get the best property of your need.';
+
+        const sub = document.createElement('p');
+        sub.className = 'kimi-30s-sub';
+        sub.textContent = 'Tell us your plot size, budget, or shed requirement — speak directly with KIMI Properties for verified & off-market deals.';
+
+        const ctaRow = document.createElement('div');
+        ctaRow.className = 'kimi-30s-cta-row';
+
+        const callLink = document.createElement('a');
+        callLink.id = 'kimi-30s-call-btn';
+        callLink.className = 'kimi-30s-call-btn';
+        callLink.href = 'tel:+919696976950';
+        callLink.innerHTML = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg><span>Call Now: +91 96969 76950</span>';
+
+        const waLink = document.createElement('a');
+        waLink.id = 'kimi-30s-wa-btn';
+        waLink.className = 'kimi-30s-wa-btn';
+        waLink.href = `https://wa.me/919696976950?text=${waText}`;
+        waLink.target = '_blank';
+        waLink.rel = 'noopener noreferrer';
+        waLink.textContent = 'WhatsApp Us \u2192';
+
+        ctaRow.appendChild(callLink);
+        ctaRow.appendChild(waLink);
+
+        const divider = document.createElement('div');
+        divider.className = 'kimi-30s-divider';
+        divider.textContent = 'or request a 5-min callback';
+
+        const form = document.createElement('form');
+        form.id = 'kimi-30s-form';
+        form.innerHTML = '<div class="kimi-30s-form-row"><input id="kimi-30s-name" type="text" class="kimi-30s-input" placeholder="Your Name *" required><input id="kimi-30s-phone" type="tel" class="kimi-30s-input" placeholder="Mobile Number *" required><button id="kimi-30s-submit" type="submit" class="kimi-30s-submit">Callback</button></div><div id="kimi-30s-feedback" class="kimi-30s-feedback" role="status" aria-live="polite"></div>';
+
+        modal.appendChild(closeBtn);
+        modal.appendChild(badge);
+        modal.appendChild(heading);
+        modal.appendChild(sub);
+        modal.appendChild(ctaRow);
+        modal.appendChild(divider);
+        modal.appendChild(form);
+        overlay.appendChild(modal);
+        document.body.appendChild(overlay);
+
+        const previousFocus = document.activeElement;
+        requestAnimationFrame(() => {
+            overlay.classList.add('is-open');
+            try { callLink.focus({ preventScroll: true }); } catch (e) {}
+        });
+
+        if (typeof window.clarity === 'function') {
+            try { window.clarity('event', 'prompt_30s_shown'); } catch (e) {}
+        }
+
+        const dismissModal = (reason) => {
+            try { sessionStorage.setItem('kimi_30s_dismissed', '1'); } catch (e) {}
+            if (reason && typeof window.clarity === 'function') {
+                try { window.clarity('event', reason); } catch (e) {}
+            }
+            overlay.classList.remove('is-open');
+            document.removeEventListener('keydown', onKeyDown);
+            setTimeout(() => {
+                if (overlay.parentNode) overlay.parentNode.removeChild(overlay);
+                if (previousFocus && typeof previousFocus.focus === 'function') {
+                    try { previousFocus.focus({ preventScroll: true }); } catch (e) {}
+                }
+            }, 250);
+        };
+
+        const onKeyDown = (e) => {
+            if (e.key === 'Escape') dismissModal('prompt_30s_dismissed');
+        };
+        document.addEventListener('keydown', onKeyDown);
+
+        closeBtn.addEventListener('click', () => dismissModal('prompt_30s_dismissed'));
+        overlay.addEventListener('click', (e) => {
+            if (e.target === overlay) dismissModal('prompt_30s_dismissed');
+        });
+        callLink.addEventListener('click', () => {
+            try { sessionStorage.setItem('kimi_30s_dismissed', '1'); } catch (e) {}
+            if (typeof window.clarity === 'function') {
+                try { window.clarity('event', 'prompt_30s_call_click'); } catch (e) {}
+            }
+        });
+        waLink.addEventListener('click', () => {
+            try { sessionStorage.setItem('kimi_30s_dismissed', '1'); } catch (e) {}
+            if (typeof window.clarity === 'function') {
+                try { window.clarity('event', 'prompt_30s_wa_click'); } catch (e) {}
+            }
+        });
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const nameEl = document.getElementById('kimi-30s-name');
+            const phoneEl = document.getElementById('kimi-30s-phone');
+            const submitEl = document.getElementById('kimi-30s-submit');
+            const feedbackEl = document.getElementById('kimi-30s-feedback');
+            if (!nameEl || !phoneEl) return;
+
+            if (submitEl) {
+                submitEl.disabled = true;
+                submitEl.textContent = 'Saving...';
+            }
+
+            const result = await submitLeadRecord({
+                name: nameEl.value,
+                phone: phoneEl.value,
+                requirement: `30s Call Prompt (${pageTitle})`,
+                propertyTitle: pageTitle,
+                type: '30s Call Prompt Callback',
+                label: '30s Modal Callback',
+                method: 'modal_30s_callback',
+                waLines: [
+                    '*New Callback Request — KIMI Properties (30s Prompt)*',
+                    '',
+                    `*Name:* ${nameEl.value.trim()}`,
+                    `*Mobile:* ${phoneEl.value.trim()}`,
+                    `*Page:* ${window.location.href}`
+                ]
+            });
+
+            if (submitEl) {
+                submitEl.disabled = false;
+                submitEl.textContent = 'Callback';
+            }
+
+            if (!result.ok) {
+                if (feedbackEl) {
+                    feedbackEl.className = 'kimi-30s-feedback is-error';
+                    feedbackEl.textContent = result.error;
+                }
+                return;
+            }
+
+            try { sessionStorage.setItem('kimi_30s_dismissed', '1'); } catch (err) {}
+            form.reset();
+            if (feedbackEl) {
+                feedbackEl.className = 'kimi-30s-feedback is-success';
+                feedbackEl.innerHTML = '';
+                const msg = document.createElement('span');
+                msg.textContent = `Request saved! We will call ${result.phone} shortly.`;
+                const sendWa = document.createElement('a');
+                sendWa.className = 'qcb-wa-btn';
+                sendWa.href = result.waUrl;
+                sendWa.target = '_blank';
+                sendWa.rel = 'noopener noreferrer';
+                sendWa.textContent = 'Open WhatsApp \u2192';
+                feedbackEl.appendChild(msg);
+                feedbackEl.appendChild(sendWa);
+            }
+        });
+    };
+
+    setTimeout(showPrompt, waitMs);
+}
 
 

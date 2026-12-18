@@ -947,7 +947,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const tag = el.tagName.toLowerCase();
         if (['a', 'button', 'input', 'select', 'textarea'].includes(tag)) return true;
         if (el.onclick || el.getAttribute('onclick') || el.getAttribute('role') === 'button') return true;
-        if (el.closest('a, button, [onclick], .service-feature-card, .pd-date-selector, .pd-spec, .pd-card-spec, .pd-amenity-card, .pd-doc-card, .pe-select-wrap, .property-card, .btn-primary, .btn-outline, .pd-cb-input, .qcb-input')) return true;
+        if (el.closest('a, button, [onclick], .service-feature-card, .pd-date-selector, .pd-spec, .pd-card-spec, .pd-amenity-card, .pd-doc-card, .pe-select-wrap, .property-card, .btn-primary, .btn-outline')) return true;
         return false;
     }
 
@@ -1207,133 +1207,6 @@ async function submitLeadRecord({ name, phone, email = '', requirement = '', pro
 
     return { ok: true, savedRemote, waUrl, name: cleanName, phone: rawPhone };
 }
-
-window.focusPropertyCallbackForm = function() {
-    const box = document.getElementById('pd-callback-box');
-    const input = document.getElementById('pd-cb-name');
-    if (box) {
-        box.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        box.style.transition = 'box-shadow 0.25s ease, border-color 0.25s ease';
-        box.style.borderColor = '#1D4ED8';
-        box.style.boxShadow = '0 0 0 4px rgba(37, 99, 235, 0.18)';
-        setTimeout(() => {
-            box.style.borderColor = '';
-            box.style.boxShadow = '';
-        }, 1600);
-    }
-    if (input) setTimeout(() => input.focus(), 250);
-};
-
-// Inline Property-Detail Callback Handler (/listings/...)
-window.handlePropertyCallbackSubmit = function(event) {
-    event.preventDefault();
-    const nameEl = document.getElementById('pd-cb-name');
-    const phoneEl = document.getElementById('pd-cb-phone');
-    const submitBtn = document.getElementById('pd-cb-submit');
-    const feedbackEl = document.getElementById('pd-cb-feedback');
-    const titleEl = document.getElementById('pd-name');
-    const locEl = document.getElementById('pd-crumb-title');
-    if (!nameEl || !phoneEl) return false;
-
-    const propTitle = (titleEl && titleEl.textContent || (locEl && locEl.textContent) || document.title || '').trim();
-    if (submitBtn) {
-        submitBtn.disabled = true;
-        submitBtn.textContent = 'Submitting...';
-    }
-
-    submitLeadRecord({
-        name: nameEl.value,
-        phone: phoneEl.value,
-        propertyTitle: propTitle,
-        requirement: `Callback & papers requested for: ${propTitle}`,
-        location: 'Nagpur',
-        type: 'Listing Callback Request',
-        label: 'Listing Callback - ' + propTitle.slice(0, 50),
-        method: 'property_callback',
-        waLines: [
-            '*Property Callback Request — KIMI Properties*',
-            '',
-            `*Name:* ${nameEl.value.trim()}`,
-            `*Phone:* ${phoneEl.value.trim()}`,
-            `*Property:* ${propTitle}`,
-            `*Link:* ${window.location.href}`
-        ]
-    }).then(result => {
-        if (submitBtn) {
-            submitBtn.disabled = false;
-            submitBtn.textContent = 'Get Callback & Papers →';
-        }
-        if (!feedbackEl) return;
-        if (!result.ok) {
-            feedbackEl.className = 'pd-cb-feedback is-error';
-            feedbackEl.textContent = result.error;
-            return;
-        }
-        feedbackEl.className = 'pd-cb-feedback is-success';
-        feedbackEl.innerHTML = `<strong>✓ Callback Scheduled!</strong> Our Nagpur advisor will call <strong>${result.phone}</strong> shortly.<a href="${result.waUrl}" target="_blank" rel="noopener noreferrer" class="pd-cb-wa-followup">Open WhatsApp Chat Too →</a>`;
-        const formEl = document.getElementById('pd-callback-form');
-        if (formEl) formEl.reset();
-    });
-    return false;
-};
-
-// Reusable Inline Quick-Callback Bar Handler (/, /properties, /guides/...)
-window.handleQuickCallbackSubmit = function(event) {
-    event.preventDefault();
-    const form = event.target;
-    const nameEl = form.querySelector('input[name="name"]');
-    const phoneEl = form.querySelector('input[name="phone"]');
-    const submitBtn = form.querySelector('button[type="submit"]');
-    const wrap = form.closest('.quick-callback-strip');
-    const feedbackEl = wrap ? wrap.querySelector('.qcb-feedback') : null;
-    if (!nameEl || !phoneEl) return false;
-
-    const ctxBase = form.getAttribute('data-cb-context') || document.title || 'Nagpur Property';
-    const activeCat = document.querySelector('#category-subsections-bar .cat-tab-btn.active')?.getAttribute('data-category');
-    const activeLoc = document.getElementById('location-filter')?.value;
-    const filterNotes = [];
-    if (activeCat && activeCat !== 'all') filterNotes.push(`Category: ${activeCat}`);
-    if (activeLoc && activeLoc !== 'all') filterNotes.push(`Location: ${activeLoc}`);
-    const requirementText = filterNotes.length > 0 ? `${ctxBase} (${filterNotes.join(', ')})` : ctxBase;
-
-    if (submitBtn) {
-        submitBtn.disabled = true;
-        submitBtn.textContent = 'Sending...';
-    }
-
-    submitLeadRecord({
-        name: nameEl.value,
-        phone: phoneEl.value,
-        requirement: requirementText,
-        location: (activeLoc && activeLoc !== 'all') ? activeLoc : 'Nagpur',
-        type: 'Quick Callback Strip',
-        label: 'Quick Callback - ' + ctxBase.slice(0, 45),
-        method: 'quick_callback',
-        waLines: [
-            '*Quick Callback Request — KIMI Properties*',
-            '',
-            `*Name:* ${nameEl.value.trim()}`,
-            `*Phone:* ${phoneEl.value.trim()}`,
-            `*Interest:* ${requirementText}`,
-            `*Page:* ${window.location.href}`
-        ]
-    }).then(result => {
-        if (submitBtn) {
-            submitBtn.disabled = false;
-            submitBtn.textContent = 'Request Callback →';
-        }
-        if (!feedbackEl) return;
-        if (!result.ok) {
-            feedbackEl.className = 'qcb-feedback is-error';
-            feedbackEl.textContent = result.error;
-            return;
-        }
-        feedbackEl.className = 'qcb-feedback is-success';
-        feedbackEl.innerHTML = `<span><strong>✓ Request received!</strong> Our Nagpur advisor will call <strong>${result.phone}</strong> shortly.</span><a href="${result.waUrl}" target="_blank" rel="noopener noreferrer" class="qcb-wa-btn">Chat on WhatsApp →</a>`;
-        form.reset();
-    });
-    return false;
-};
 
 // Free Property Valuation Lead Handler
 window.handleValuationSubmit = function(event) {

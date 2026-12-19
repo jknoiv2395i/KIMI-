@@ -2549,25 +2549,33 @@ h1, h2, h3, h4, h5, h6, .brand-text, .hero-title, .cta-title, .section-header h2
     .nav-actions { display: none !important; }
     .navbar { justify-content: space-between !important; padding: 0 !important; position: relative; z-index: 99999999 !important; }
     
-    /* Mobile Nav Menu Drawer - PREMIUM REDESIGN */
+    /* Mobile Nav Menu Drawer - Full-Row Tap Targets & Unclipped Stacking */
     .nav-links {
         display: flex !important;
         flex-direction: column !important;
         position: fixed !important;
+        inset: 0 auto 0 -100% !important;
         top: 0 !important;
         left: -100% !important; 
         width: 100% !important;
         height: 100vh !important;
-        background: #121212 !important; /* Deep dark background */
+        height: 100dvh !important;
+        background: #121212 !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
         padding: 0 !important;
         gap: 0 !important;
-        transition: left 0.4s cubic-bezier(0.4, 0, 0.2, 1) !important;
-        z-index: 999999 !important; /* Extremely high to stay above filters/hero */
+        transition: left 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+        z-index: 99999998 !important;
         overflow-y: auto;
     }
     
     .nav-links.nav-active {
         left: 0 !important;
+    }
+
+    body.nav-drawer-open {
+        overflow: hidden !important;
     }
 
     .mobile-nav-header {
@@ -2580,35 +2588,43 @@ h1, h2, h3, h4, h5, h6, .brand-text, .hero-title, .cta-title, .section-header h2
         justify-content: flex-start !important;
         border-bottom: 1px solid rgba(255,255,255,0.08) !important;
         margin-bottom: 10px !important;
+        flex-shrink: 0 !important;
     }
 
     .nav-links ul {
         width: 100% !important;
-        padding: 40px 0 !important; /* Added vertical padding */
+        padding: 24px 0 !important;
         margin: 0 !important;
         list-style: none !important;
         display: flex !important;
-        flex-direction: column !important; /* Force vertical orientation */
-        align-items: flex-start !important;
+        flex-direction: column !important;
+        align-items: stretch !important;
         gap: 0 !important;
     }
 
     .nav-links li { 
         width: 100% !important;
         margin: 0 !important; 
-        padding: 20px 40px !important; /* Balanced spacing */
-        border-bottom: 1px solid rgba(255,255,255,0.05) !important;
+        padding: 0 !important;
+        border-bottom: 1px solid rgba(255,255,255,0.08) !important;
     }
     
+    .nav-links ul li a,
+    .nav-links ul li a.active,
     .navbar .nav-links ul li a,
     .navbar .nav-links ul li a.active { 
-        color: #FFFFFF !important; /* Forced pure white for both normal and active states */
+        color: #FFFFFF !important;
         opacity: 1 !important; 
-        font-size: 28px !important; 
-        font-weight: 500 !important;
+        font-size: 24px !important; 
+        font-weight: 600 !important;
         display: block !important;
+        width: 100% !important;
+        padding: 20px 36px !important;
+        box-sizing: border-box !important;
         text-align: left !important;
-        letter-spacing: -0.5px !important;
+        letter-spacing: -0.3px !important;
+        border-radius: 0 !important;
+        text-decoration: none !important;
     }
 
     .mobile-nav-footer {
@@ -2642,7 +2658,8 @@ h1, h2, h3, h4, h5, h6, .brand-text, .hero-title, .cta-title, .section-header h2
         width: 30px !important;
         height: 21px !important;
         cursor: pointer !important;
-        z-index: 9999999 !important; /* Above everything including the drawer */
+        position: relative !important;
+        z-index: 99999999 !important;
     }
 
     
@@ -4424,7 +4441,6 @@ h1, h2, h3, h4, h5, h6, .brand-text, .hero-title, .cta-title, .section-header h2
     justify-content: center;
     overflow: hidden;
     background: #1E293B;
-    isolation: isolate;
 }
 
 .hero-dream-bg {
@@ -4455,7 +4471,7 @@ h1, h2, h3, h4, h5, h6, .brand-text, .hero-title, .cta-title, .section-header h2
 
 .hero-dream-frame {
     position: relative;
-    z-index: 2;
+    z-index: auto;
     width: 100%;
     max-width: 1640px;
     min-height: clamp(590px, 80vh, 754px);
@@ -4485,6 +4501,7 @@ h1, h2, h3, h4, h5, h6, .brand-text, .hero-title, .cta-title, .section-header h2
     justify-content: space-between;
     gap: 16px;
     position: relative;
+    z-index: 5;
 }
 
 .hero-dream-brand-card {
@@ -4856,15 +4873,20 @@ h1, h2, h3, h4, h5, h6, .brand-text, .hero-title, .cta-title, .section-header h2
         background-color: #FFFFFF !important;
     }
     .hero-dream-nav.nav-links {
-        border-radius: 0;
-        border: none;
+        border-radius: 0 !important;
+        border: none !important;
+        background: #121212 !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
     }
     .hero-dream-nav.nav-links ul a,
     .hero-dream-nav.nav-links ul a.active {
+        display: block !important;
+        width: 100% !important;
         background: transparent !important;
         color: #FFFFFF !important;
-        font-size: 26px !important;
-        padding: 0 !important;
+        font-size: 24px !important;
+        padding: 20px 36px !important;
     }
     .hero-dream-mid {
         flex-direction: column;

@@ -591,7 +591,7 @@ function renderSharedHead({ title, metaDesc, canonicalUrl, ogImage = 'https://ww
     <meta name="twitter:title" content="${escapeHtml(title)}">
     <meta name="twitter:description" content="${escapeHtml(metaDesc)}">
 ${schemaScripts}
-    <link rel="stylesheet" href="/style.css?v=4.5">
+    <link rel="stylesheet" href="/style.css?v=4.6">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -747,7 +747,7 @@ function renderSharedFooterAndScripts() {
             <span>WhatsApp Agent</span>
         </a>
     </div>
-    <script defer src="/script.js?v=4.8"></script>
+    <script defer src="/script.js?v=4.9"></script>
 </body>
 </html>`;
 }

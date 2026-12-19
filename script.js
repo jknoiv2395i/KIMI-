@@ -432,10 +432,6 @@ document.addEventListener('DOMContentLoaded', () => {
                     const gridHTML = propsToShow.map(renderFallbackCard).join('');
 
                     grids.forEach(grid => {
-                        const activeStrip = document.getElementById('catalog-callback-strip');
-                        if (activeStrip && activeStrip.parentElement === grid && activeStrip.parentElement.parentElement) {
-                            activeStrip.parentElement.parentElement.appendChild(activeStrip);
-                        }
                         grid.innerHTML = gridHTML;
                         
                         // Handle duplicate for marquee if it exists
@@ -666,19 +662,6 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
 
-        const catalogCbStrip = document.getElementById('catalog-callback-strip');
-        if (catalogCbStrip) {
-            const visibleCards = cards.filter(c => c.style.display !== 'none');
-            if (visibleCards.length === 0) {
-                catalogCbStrip.style.display = 'none';
-            } else {
-                catalogCbStrip.style.display = '';
-                const anchorCard = visibleCards[Math.min(3, visibleCards.length - 1)];
-                if (anchorCard && anchorCard.parentElement === propertiesGrid) {
-                    anchorCard.after(catalogCbStrip);
-                }
-            }
-        }
         if (resultCountSpan) {
             resultCountSpan.textContent = visibleCount;
         }
@@ -769,14 +752,29 @@ document.addEventListener('DOMContentLoaded', () => {
         applyFiltersBtn.addEventListener('click', filterProperties);
     }
 
-    // Mobile Menu Toggle
+    // Mobile Menu Toggle (with accessible keyboard & drawer-scroll lock)
     const hamburger = document.querySelector('.hamburger');
     const navLinks = document.querySelector('.nav-links');
     
     if (hamburger && navLinks) {
-        hamburger.addEventListener('click', () => {
-            navLinks.classList.toggle('nav-active');
-            hamburger.classList.toggle('toggle');
+        const toggleDrawer = () => {
+            const isOpen = navLinks.classList.toggle('nav-active');
+            hamburger.classList.toggle('toggle', isOpen);
+            document.body.classList.toggle('nav-drawer-open', isOpen);
+        };
+        hamburger.addEventListener('click', toggleDrawer);
+        hamburger.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                toggleDrawer();
+            }
+        });
+        navLinks.querySelectorAll('a').forEach(link => {
+            link.addEventListener('click', () => {
+                navLinks.classList.remove('nav-active');
+                hamburger.classList.remove('toggle');
+                document.body.classList.remove('nav-drawer-open');
+            });
         });
     }
 

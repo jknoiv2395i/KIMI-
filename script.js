@@ -1111,8 +1111,142 @@ document.addEventListener('DOMContentLoaded', () => {
     setTimeout(() => flushBuffer(false), 600);
 })();
 
+function parseDirectWhatsAppTarget(rawHref) {
+    if (!rawHref) return null;
+    try {
+        let phone = '';
+        let text = '';
+        if (rawHref.startsWith('whatsapp://')) {
+            const parsedNative = new URL(rawHref.replace(/^whatsapp:\/\//i, 'https://whatsapp.local/'));
+            phone = parsedNative.searchParams.get('phone') || '';
+            text = parsedNative.searchParams.get('text') || '';
+        } else {
+            const u = new URL(rawHref, window.location.origin);
+            const host = u.hostname.toLowerCase();
+            if (host.includes('wa.me')) {
+                phone = u.pathname.replace(/^\/+/, '').split('/')[0] || '';
+            } else if (host.includes('whatsapp.com')) {
+                phone = u.searchParams.get('phone') || '';
+            } else {
+                return null;
+            }
+            text = u.searchParams.get('text') || '';
+        }
+        let digits = String(phone).replace(/[^0-9]/g, '');
+        if (digits.length === 11 && digits.startsWith('0')) digits = digits.slice(1);
+        if (digits.length === 10) digits = '91' + digits;
+        if (!digits || digits.length < 8) return null;
+        return { phone: digits, text };
+    } catch (e) {
+        return null;
+    }
+}
+
+function showWhatsAppFallbackToast(webOrWaUrl, isDesktop) {
+    const prev = document.getElementById('kimi-wa-fallback-toast');
+    if (prev && prev.parentNode) prev.parentNode.removeChild(prev);
+
+    const toast = document.createElement('div');
+    toast.id = 'kimi-wa-fallback-toast';
+    toast.className = 'kimi-wa-toast';
+    toast.setAttribute('role', 'status');
+
+    const label = document.createElement('span');
+    label.textContent = isDesktop
+        ? 'WhatsApp Desktop not installed?'
+        : 'WhatsApp app did not open?';
+
+    const link = document.createElement('a');
+    link.className = 'kimi-wa-toast-btn';
+    link.href = webOrWaUrl;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.textContent = isDesktop ? 'Open WhatsApp Web \u2192' : 'Continue on Web \u2192';
+    link.dataset.waFallback = '1';
+
+    const call = document.createElement('a');
+    call.className = 'kimi-wa-toast-btn kimi-wa-toast-call';
+    call.href = 'tel:+919696976950';
+    call.textContent = 'Call +91 96969 76950';
+
+    const close = document.createElement('button');
+    close.type = 'button';
+    close.className = 'kimi-wa-toast-close';
+    close.setAttribute('aria-label', 'Dismiss notice');
+    close.textContent = '\u00d7';
+
+    toast.appendChild(label);
+    toast.appendChild(link);
+    toast.appendChild(call);
+    toast.appendChild(close);
+    document.body.appendChild(toast);
+
+    requestAnimationFrame(() => toast.classList.add('is-open'));
+    const removeToast = () => {
+        if (toast.parentNode) toast.parentNode.removeChild(toast);
+    };
+    close.addEventListener('click', removeToast);
+    setTimeout(removeToast, 14000);
+}
+
+// Route WhatsApp clicks directly into native WhatsApp app instead of api.whatsapp.com landing page
+function openWhatsAppDirect(rawHref) {
+    const parsed = parseDirectWhatsAppTarget(rawHref);
+    if (!parsed) return false;
+
+    const { phone, text } = parsed;
+    const textParam = text ? `&text=${encodeURIComponent(text)}` : '';
+    const nativeUrl = `whatsapp://send?phone=${phone}${textParam}`;
+    const fallbackWaUrl = `https://wa.me/${phone}${text ? `?text=${encodeURIComponent(text)}` : ''}`;
+    const desktopWebUrl = `https://web.whatsapp.com/send/?phone=${phone}${textParam}`;
+    const ua = navigator.userAgent || '';
+    const isAndroid = /Android/i.test(ua);
+    const isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const isMobile = isAndroid || isIOS || /webOS|BlackBerry|IEMobile|Opera Mini/i.test(ua);
+
+    let leftPage = false;
+    let fallbackTimer = null;
+    const onLeave = () => {
+        if (document.hidden || document.visibilityState === 'hidden') {
+            leftPage = true;
+            cleanup();
+        }
+    };
+    const onBlur = () => {
+        leftPage = true;
+        cleanup();
+    };
+    const cleanup = () => {
+        window.removeEventListener('blur', onBlur);
+        window.removeEventListener('pagehide', onBlur);
+        document.removeEventListener('visibilitychange', onLeave);
+        if (fallbackTimer) clearTimeout(fallbackTimer);
+    };
+
+    window.addEventListener('blur', onBlur);
+    window.addEventListener('pagehide', onBlur);
+    document.addEventListener('visibilitychange', onLeave);
+
+    if (isAndroid && !/Firefox/i.test(ua)) {
+        const intentUrl = `intent://send/?phone=${phone}${textParam}#Intent;scheme=whatsapp;S.browser_fallback_url=${encodeURIComponent(fallbackWaUrl)};end`;
+        window.location.href = intentUrl;
+    } else {
+        window.location.href = nativeUrl;
+    }
+
+    fallbackTimer = setTimeout(() => {
+        cleanup();
+        if (!leftPage && document.visibilityState === 'visible') {
+            showWhatsAppFallbackToast(isMobile ? fallbackWaUrl : desktopWebUrl, !isMobile);
+        }
+    }, isIOS ? 2400 : 1800);
+
+    return true;
+}
+
 // Shared WhatsApp dispatcher (never fails silently on popup-blocked browsers)
 function dispatchToWhatsApp(waUrl) {
+    if (openWhatsAppDirect(waUrl)) return true;
     let opened = false;
     try {
         const win = window.open(waUrl, '_blank', 'noopener,noreferrer');
@@ -1358,11 +1492,15 @@ window.gtagSendEvent = function(url) {
     return false;
 };
 
-// Auto-track WhatsApp & Phone Call conversions in GA4 + Google Ads
+// Auto-track WhatsApp & Phone Call conversions + direct WhatsApp app launch
 document.addEventListener('click', function(e) {
     const target = e.target.closest('a');
     if (!target) return;
     const href = target.getAttribute('href') || '';
+    const isDirectWaChat = (href.includes('wa.me') || href.includes('whatsapp.com') || href.startsWith('whatsapp://')) &&
+        !target.classList.contains('guide-share-wa') &&
+        !href.includes('wa.me/?text=');
+
     if (typeof gtag === 'function') {
         if (href.startsWith('tel:')) {
             gtag('event', 'contact', {
@@ -1380,7 +1518,7 @@ document.addEventListener('click', function(e) {
                 transport_type: 'beacon'
             });
             fireGoogleAdsLeadConversion('Phone Call Click', 'phone');
-        } else if ((href.includes('wa.me') || href.includes('whatsapp.com')) && !target.classList.contains('guide-share-wa') && !href.includes('wa.me/?text=')) {
+        } else if (isDirectWaChat && target.dataset.waFallback !== '1') {
             gtag('event', 'generate_lead', {
                 event_category: 'Lead Engagement',
                 event_label: 'WhatsApp Chat Click',
@@ -1398,7 +1536,13 @@ document.addEventListener('click', function(e) {
             fireGoogleAdsLeadConversion('WhatsApp Lead Click', 'whatsapp');
         }
     }
-}, { passive: true });
+
+    if (isDirectWaChat && target.dataset.waFallback !== '1' && !window.location.pathname.includes('admin')) {
+        if (openWhatsAppDirect(href)) {
+            e.preventDefault();
+        }
+    }
+});
 
 function init30sEngagementPrompt() {
     if (window.location.pathname.includes('admin')) return;

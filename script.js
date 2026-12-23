@@ -804,7 +804,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const paramCategory = urlParams.get('category');
     const paramPurpose = urlParams.get('purpose');
     const paramCondition = urlParams.get('condition');
-    const paramQ = urlParams.get('q');
+    const paramQ = urlParams.get('q') || urlParams.get('search');
 
     if (paramLocation || paramType || paramCategory || paramPurpose || paramCondition || paramQ) {
         if (paramQ && keywordInputEl) {

@@ -11,6 +11,7 @@ const {
 } = require('../lib/cardRenderer');
 
 const ROOT = path.join(__dirname, '..');
+const { CORRIDOR_LANDING_PAGES, buildCorridorLandingPages } = require('../lib/corridorBuilder');
 const API_BASE = process.env.SSR_API_BASE || 'http://localhost:3001';
 
 const GUIDES_DATA = [
@@ -21,7 +22,8 @@ const GUIDES_DATA = [
         readTime: '5 min read',
         tag: 'Industrial Comparison 2026',
         title: 'Butibori MIDC vs Hingna MIDC vs Khadgaon Wadi: Where Factory Buyers Win in 2026',
-        metaDesc: 'Honest 2026 breakdown for factory & warehouse buyers in Nagpur: Butibori MIDC vs Hingna MIDC vs Khadgaon Wadi road width, truck access, power load, and ₹82L–₹9.25Cr deals.',
+        seoTitle: 'Butibori vs Hingna vs Wadi Industrial Land 2026 | KIMI',
+        metaDesc: '2026 comparison of Butibori MIDC vs Hingna MIDC & Khadgaon Wadi: factory sheds, truck access, power load & plots from ₹82L to ₹9.25 Cr.',
         whatItCovers: 'Side-by-side site selection rules comparing Butibori, Hingna, and Wadi for manufacturing & logistics—with verified live factories and plots inside.',
         lead: 'Picking the wrong industrial pocket in Nagpur locks your trucks in traffic or stalls heavy power expansion. Here is how Hingna MIDC, Khadgaon Wadi, and Butibori MIDC actually split across truck access, power capacity, and rupee-per-square-foot cost.',
         sections: [
@@ -50,7 +52,7 @@ const GUIDES_DATA = [
             const hay = `${p.name || ''} ${p.location || ''} ${cat}`.toLowerCase();
             return cat.includes('indust') || hay.includes('butibori midc') || hay.includes('wadi') || hay.includes('hingna midc');
         },
-        ctaHref: '/properties?category=Industrial',
+        ctaHref: '/industrial-properties-nagpur',
         ctaLabel: 'Compare Verified Industrial Listings',
         faqs: [
             {
@@ -70,7 +72,8 @@ const GUIDES_DATA = [
         readTime: '5 min read',
         tag: 'New Nagpur IBFC Alert',
         title: '₹11,300 Cr New Nagpur IBFC in Hingna: Which Belts Benefit vs Which Are Overhyped (2026)',
-        metaDesc: 'Ground reality on NMRDA’s 1,710-acre New Nagpur International Business & Finance Centre in Hingna: Godhani–Ladgaon land consent, Metro Phase 2, Wanadongri & Hingna buys.',
+        seoTitle: 'New Nagpur IBFC Hingna Boom: Real Belt vs Hype (2026)',
+        metaDesc: 'Ground report on ₹11,300 Cr New Nagpur IBFC in Hingna: NMRDA Godhani-Ladgaon belt, Metro Phase 2 impact, Wanadongri & Hingna property rates.',
         whatItCovers: 'Where NMRDA’s ₹11,300 Cr New Nagpur project actually sits in Hingna, which surrounding localities benefit first, and live Hingna/Wanadongri listings.',
         lead: 'Everyone in Nagpur is talking about the ₹11,300 crore New Nagpur International Business and Finance Centre (IBFC) in Hingna. Before paying inflated "future hub" rates on random outer layouts, check where the corridor actually sits.',
         sections: [
@@ -99,7 +102,7 @@ const GUIDES_DATA = [
             const hay = `${p.name || ''} ${p.location || ''} ${cat}`.toLowerCase();
             return hay.includes('hingna') || hay.includes('wanadongri') || hay.includes('wadi') || hay.includes('amravati');
         },
-        ctaHref: '/properties',
+        ctaHref: '/hingna-midc-properties',
         ctaLabel: 'Browse Hingna, Wanadongri & Wadi Listings',
         faqs: [
             {
@@ -119,7 +122,8 @@ const GUIDES_DATA = [
         readTime: '5 min read',
         tag: 'MIDC Transfer Audit',
         title: 'Hidden Costs When Buying a Butibori or Hingna MIDC Factory: Transfer Fees, BCC & Power Dues',
-        metaDesc: 'Don’t get stuck with ₹15–₹40 Lakh in surprise MIDC transfer premiums, missing BCC, or MSEB arrears in Butibori & Hingna MIDC Nagpur. Complete buyer audit.',
+        seoTitle: 'Butibori & Hingna MIDC Transfer Fees, BCC & Dues Guide',
+        metaDesc: 'Avoid ₹15-₹40L surprises on Butibori & Hingna MIDC factory deals. Check MIDC transfer premiums, Building Completion (BCC) & MSEB dues first.',
         whatItCovers: 'The 5 MIDC paperwork and hidden-cost traps every Butibori & Hingna factory buyer must verify before signing a token—plus clear-title MIDC listings.',
         lead: 'Buying an MIDC plot or factory shed in Butibori or Hingna isn’t like buying a private residential plot. Because MIDC land runs on a 95-year government lease, skipping four file checks can delay handover for months or cost lakhs extra.',
         sections: [
@@ -148,7 +152,7 @@ const GUIDES_DATA = [
             const hay = `${p.name || ''} ${p.location || ''} ${cat}`.toLowerCase();
             return hay.includes('butibori midc') || hay.includes('hingna midc');
         },
-        ctaHref: '/properties?category=Industrial',
+        ctaHref: '/industrial-properties-nagpur',
         ctaLabel: 'View Verified MIDC Factories & Plots',
         faqs: [
             {
@@ -168,7 +172,8 @@ const GUIDES_DATA = [
         readTime: '4 min read',
         tag: 'MIDC Cost Math',
         title: 'Rent a Shed vs Buy a Plot in Butibori MIDC (2026 Cost Breakdown)',
-        metaDesc: 'Side-by-side 2026 math for logistics & factory owners in Butibori MIDC: ₹18–₹26/sq.ft rent vs ₹800–₹2,500/sq.ft purchase, MSEB 20–100 HP waits, and live sheds.',
+        seoTitle: 'Butibori MIDC: Rent a Shed vs Buy Plot (2026 Cost Math)',
+        metaDesc: 'Real 2026 math for Butibori MIDC: ₹18-₹26/Sq.Ft. godown rent vs buying industrial land, MSEB 20-100 HP timelines & live verified sheds.',
         whatItCovers: 'Exact 5-year breakeven calculation for leasing vs owning factory sheds in Butibori MIDC—plus active ready sheds you can inspect this week.',
         lead: 'If your business pays ₹1.5 Lakh to ₹3.5 Lakh monthly warehouse rent in Nagpur, buying a built shed in Butibori MIDC often costs only slightly more per month than pure rent—while locking in industrial appreciation.',
         sections: [
@@ -197,7 +202,7 @@ const GUIDES_DATA = [
             const hay = `${p.name || ''} ${p.location || ''} ${cat}`.toLowerCase();
             return hay.includes('butibori') || hay.includes('hingna') || hay.includes('shed') || hay.includes('godown');
         },
-        ctaHref: '/properties?category=Industrial',
+        ctaHref: '/butibori-midc-properties',
         ctaLabel: 'Browse Ready Butibori & Hingna Sheds',
         faqs: [
             {
@@ -217,7 +222,8 @@ const GUIDES_DATA = [
         readTime: '5 min read',
         tag: '7/12 Legal Alert',
         title: '7 Red Flags on a Nagpur 7/12 Satbara Extract Before Paying Token',
-        metaDesc: 'Spot hidden co-heir disputes, bank crop loans, fragmentation limits, and missing road access on Nagpur district 7/12 extracts before paying earnest money.',
+        seoTitle: 'Nagpur 7/12 Satbara Checklist: 7 Red Flags Before Token',
+        metaDesc: 'Spot hidden co-heirs, bank crop loans, fragmentation limits & missing road access on Nagpur 7/12 Satbara extracts before paying token money.',
         whatItCovers: 'A practical token-safety checklist for farm buyers around Umred Road, Parshivni, Hingna, and Amravati Road—paired with verified 7/12 listings.',
         lead: '90% of stalled agricultural land deals around Umred Road, Parshivni, and Amravati Highway could have been avoided by reading three specific blocks of the digital 7/12 extract before handing over a token cheque.',
         sections: [
@@ -245,7 +251,7 @@ const GUIDES_DATA = [
             const hay = `${p.name || ''} ${p.location || ''} ${p.category || ''}`.toLowerCase();
             return hay.includes('agri') || hay.includes('acre') || hay.includes('farm') || hay.includes('umred') || hay.includes('parshivni');
         },
-        ctaHref: '/properties?category=Agriculture',
+        ctaHref: '/agricultural-land-nagpur',
         ctaLabel: 'View Clear-Title 7/12 Land Listings',
         faqs: [
             {
@@ -265,7 +271,8 @@ const GUIDES_DATA = [
         readTime: '4 min read',
         tag: 'Investor Comparison',
         title: '₹50 Lakh Budget in Nagpur (2026): Wardha Road Flat vs Hingna vs Umred Land',
-        metaDesc: 'Compare rental yield and 5-year appreciation across Manish Nagar/Wanadongri 2BHK flats, Hingna commercial plots, and Umred Road farmland.',
+        seoTitle: '₹50L Budget in Nagpur: Wardha Road vs Hingna vs Umred',
+        metaDesc: 'Compare 2026 rental yields & 5-year appreciation across Manish Nagar/Wanadongri 2 BHK flats, Hingna commercial plots & Umred Road farmland.',
         whatItCovers: 'Clear comparison for buyers deciding how to deploy ₹30L–₹90L in Nagpur between rental cashflow flats, industrial sheds, and appreciation land.',
         lead: 'Investors holding ₹30 Lakh to ₹90 Lakh in Nagpur face one common dilemma: buy a ready 2BHK apartment for steady monthly rent, pick up an industrial/commercial unit in Hingna, or hold appreciating acreage along Umred–Butibori.',
         sections: [
@@ -291,7 +298,7 @@ const GUIDES_DATA = [
             const hay = `${p.name || ''} ${p.location || ''} ${p.category || ''}`.toLowerCase();
             return hay.includes('manish') || hay.includes('wanadongri') || hay.includes('hingna') || hay.includes('residential');
         },
-        ctaHref: '/properties',
+        ctaHref: '/commercial-properties-nagpur',
         ctaLabel: 'Compare Active Properties Under Your Budget',
         faqs: [
             {
@@ -311,7 +318,8 @@ const GUIDES_DATA = [
         readTime: '4 min read',
         tag: 'Investment & MIDC Zones',
         title: 'Nagpur Property Investment Guide 2026: Wardha Road, Butibori & Hingna',
-        metaDesc: 'Where industrial buyers and plot investors look in Nagpur during 2026: Hingna MIDC, Butibori Block C, MIHAN SEZ, and Samruddhi corridor rates.',
+        seoTitle: 'Nagpur Real Estate Investment Guide 2026 | KIMI Properties',
+        metaDesc: 'Where industrial buyers & plot investors put capital in Nagpur in 2026: Butibori Block C, Hingna MIDC, MIHAN SEZ & Samruddhi corridor rates.',
         whatItCovers: 'Corridor-by-corridor demand drivers across Butibori MIDC, Hingna Sangam Road, and Wardha Road with live matching industrial & plot listings.',
         lead: 'Industrial sheds, warehouse corridors, and residential townships around Nagpur have shifted toward three main infrastructure links: Butibori MIDC expansion, Samruddhi Mahamarg cargo connectivity, and Metro Phase 2 along Wardha Road.',
         sections: [
@@ -345,7 +353,7 @@ const GUIDES_DATA = [
             const hay = `${p.name || ''} ${p.location || ''} ${p.category || ''}`.toLowerCase();
             return hay.includes('industrial') || hay.includes('butibori') || hay.includes('hingna') || hay.includes('amravati');
         },
-        ctaHref: '/properties?category=Industrial',
+        ctaHref: '/industrial-properties-nagpur',
         ctaLabel: 'Browse Active Industrial & Plot Listings',
         faqs: [
             {
@@ -365,7 +373,8 @@ const GUIDES_DATA = [
         readTime: '4 min read',
         tag: 'Residential Corridors',
         title: 'Best Residential Areas in Nagpur for Families & Working Buyers',
-        metaDesc: 'Practical comparison of Manish Nagar, Dharampeth, Wardha Road, Sadar, and Wanadongri for 2BHK/3BHK flat buyers in Nagpur.',
+        seoTitle: 'Best Residential Areas in Nagpur (2026): Buyer Guide',
+        metaDesc: 'Compare Manish Nagar, Dharampeth, Wardha Road, Sadar & Wanadongri for 2BHK/3BHK flats, independent houses, connectivity & budget options.',
         whatItCovers: 'Real ticket sizes, commute times to MIHAN/MIDC, and live verified 2BHK resale & new apartments you can visit right now.',
         lead: 'Choosing a neighborhood in Nagpur comes down to commute time, school and hospital reach, water reliability, and resale liquidity. Here is how the city’s most active residential belts compare today.',
         sections: [
@@ -398,7 +407,7 @@ const GUIDES_DATA = [
             const hay = `${p.name || ''} ${p.location || ''} ${p.category || ''}`.toLowerCase();
             return hay.includes('residential') || hay.includes('flat') || hay.includes('bhk') || hay.includes('manish') || hay.includes('wanadongri');
         },
-        ctaHref: '/properties?category=Residential',
+        ctaHref: '/residential-properties-nagpur',
         ctaLabel: 'See Verified Flats & Homes in Nagpur',
         faqs: [
             {
@@ -418,7 +427,8 @@ const GUIDES_DATA = [
         readTime: '5 min read',
         tag: 'Legal & 7/12 Verification',
         title: 'Property Buying Checklist in Nagpur: 7/12, 8A, MIDC & Title Search',
-        metaDesc: 'Step-by-step document checklist before buying agricultural land, MIDC sheds, plots, or flats in Nagpur district, Maharashtra.',
+        seoTitle: 'Nagpur Property Buying Checklist: 7/12, 8A & MIDC Search',
+        metaDesc: 'Complete legal checklist before buying agricultural land, MIDC factory sheds, commercial plots or flats in Nagpur: 7/12, 8A, P-Card & search.',
         whatItCovers: 'Required legal checks for agricultural land (7/12 & 8A), MIDC transfers, and NMC/NMRDA flat registries—plus verified listings.',
         lead: 'Most delays at the Nagpur sub-registrar desk happen when a missing link deed or pending mutation shows up late. Check these records before paying an earnest token.',
         sections: [
@@ -475,7 +485,8 @@ const GUIDES_DATA = [
         readTime: '4 min read',
         tag: 'Financing & Bank Approvals',
         title: 'Home Loan & Commercial Property Finance Guide for Nagpur Buyers',
-        metaDesc: 'Required legal papers for bank loan approval on Nagpur flats, NA plots, and industrial sheds in Butibori or Hingna MIDC.',
+        seoTitle: 'Home & Commercial Property Loan Guide Nagpur | KIMI',
+        metaDesc: 'Bank loan papers needed for Nagpur flats, NA plots & Butibori/Hingna MIDC sheds: 7/12 chain, NIT/NMRDA sanction, RL & valuation tips.',
         whatItCovers: 'Exact property and ITR papers banks check in Nagpur so loan sanctions clear in 10 days—plus ready bank-loan-eligible properties.',
         lead: 'Banks in Nagpur run separate legal and technical valuations before releasing a sanction letter. Having the right file ready cuts processing time down from four weeks to ten days.',
         sections: [
@@ -503,7 +514,7 @@ const GUIDES_DATA = [
             const hay = `${p.name || ''} ${p.category || ''}`.toLowerCase();
             return hay.includes('residential') || hay.includes('flat') || hay.includes('industrial');
         },
-        ctaHref: '/properties?category=Residential',
+        ctaHref: '/residential-properties-nagpur',
         ctaLabel: 'Browse Bank-Loan-Eligible Listings',
         faqs: [
             {
@@ -523,7 +534,8 @@ const GUIDES_DATA = [
         readTime: '4 min read',
         tag: 'Maharashtra Regulations',
         title: 'MahaRERA Rules for Nagpur Plot & Flat Buyers: Practical Guide',
-        metaDesc: 'How Nagpur property buyers use MahaRERA to check builder track records, possession dates, carpet area definitions, and escrow rules.',
+        seoTitle: 'MahaRERA Rules for Nagpur Plot & Flat Buyers | KIMI',
+        metaDesc: 'Verify builder track record, carpet area definitions, escrow rules & possession timelines on MahaRERA before booking any Nagpur flat or plot.',
         whatItCovers: 'How to verify P505 Nagpur MahaRERA numbers, RERA carpet area vs loading, and compare live registered & clear resale options.',
         lead: 'Under Maharashtra Real Estate Regulatory Authority (MahaRERA) rules, plotted layouts above 500 sq. meters or projects over 8 units require public disclosure before marketing.',
         sections: [
@@ -549,7 +561,7 @@ const GUIDES_DATA = [
             const hay = `${p.name || ''} ${p.category || ''}`.toLowerCase();
             return hay.includes('residential') || hay.includes('plot') || hay.includes('flat');
         },
-        ctaHref: '/properties?category=Residential',
+        ctaHref: '/residential-properties-nagpur',
         ctaLabel: 'Explore Verified Nagpur Properties',
         faqs: [
             {
@@ -564,7 +576,7 @@ const GUIDES_DATA = [
     }
 ];
 
-function renderSharedHead({ title, metaDesc, canonicalUrl, ogImage = 'https://www.kimiproperties.in/assets/logo.png', schemas = [], depthPrefix = '/' }) {
+function renderSharedHead({ title, metaDesc, canonicalUrl, ogImage = 'https://www.kimiproperties.in/assets/hero-dream.webp', ogType = 'article', schemas = [] }) {
     const schemaScripts = schemas.map(s => `    <script type="application/ld+json">\n${JSON.stringify(s, null, 2)}\n    </script>`).join('\n');
     return `<!DOCTYPE html>
 <html lang="en">
@@ -580,7 +592,7 @@ function renderSharedHead({ title, metaDesc, canonicalUrl, ogImage = 'https://ww
     <meta name="geo.placename" content="Nagpur">
     <link rel="icon" type="image/png" href="/assets/logo.png">
     <link rel="manifest" href="/manifest.json">
-    <meta property="og:type" content="article">
+    <meta property="og:type" content="${escapeHtml(ogType)}">
     <meta property="og:url" content="${escapeHtml(canonicalUrl)}">
     <meta property="og:title" content="${escapeHtml(title)}">
     <meta property="og:description" content="${escapeHtml(metaDesc)}">
@@ -590,8 +602,9 @@ function renderSharedHead({ title, metaDesc, canonicalUrl, ogImage = 'https://ww
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="${escapeHtml(title)}">
     <meta name="twitter:description" content="${escapeHtml(metaDesc)}">
+    <meta name="twitter:image" content="${escapeHtml(ogImage)}">
 ${schemaScripts}
-    <link rel="stylesheet" href="/style.css?v=4.7">
+    <link rel="stylesheet" href="/style.css?v=4.8">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -633,7 +646,7 @@ function renderSharedHeader(activeSlug = 'guides') {
                 </div>
                 <ul>
                     <li><a href="/">Home</a></li>
-                    <li><a href="/properties">Properties</a></li>
+                    <li><a href="/properties"${activeSlug === 'properties' ? ' class="active"' : ''}>Properties</a></li>
                     <li><a href="/guides"${activeSlug === 'guides' ? ' class="active"' : ''}>Guides</a></li>
                     <li><a href="/about">About Us</a></li>
                     <li><a href="/contact">Contact Us</a></li>
@@ -684,13 +697,13 @@ function renderSharedFooterAndScripts() {
                 <div class="footer-col">
                     <h4>Localities</h4>
                     <div class="footer-links">
-                        <a href="/properties?location=Hingna">Hingna Properties</a>
-                        <a href="/properties?location=Hingna+MIDC">Hingna MIDC Properties</a>
-                        <a href="/properties?location=Wadi+MIDC">Wadi MIDC Properties</a>
-                        <a href="/properties?location=Butibori+MIDC">Butibori MIDC Properties</a>
-                        <a href="/properties?location=Wanadongri">Wanadongri Properties</a>
-                        <a href="/properties?location=Sangam+Road">Sangam Road Properties</a>
-                        <a href="/properties?location=Nagpur+Agricultural+Land">Nagpur Agricultural Land</a>
+                        <a href="/butibori-midc-properties">Butibori MIDC Properties</a>
+                        <a href="/hingna-midc-properties">Hingna MIDC Properties</a>
+                        <a href="/industrial-properties-nagpur">Industrial Sheds &amp; Plots</a>
+                        <a href="/warehouse-godown-nagpur">Warehouses &amp; Godowns</a>
+                        <a href="/agricultural-land-nagpur">Nagpur Agricultural Land</a>
+                        <a href="/residential-properties-nagpur">Residential Flats &amp; Houses</a>
+                        <a href="/commercial-properties-nagpur">Commercial Plots Nagpur</a>
                     </div>
                 </div>
                 <div class="footer-col">
@@ -747,7 +760,8 @@ function renderSharedFooterAndScripts() {
             <span>WhatsApp Agent</span>
         </a>
     </div>
-    <script defer src="/script.js?v=4.10"></script>
+    <script defer src="/property-helpers.js?v=2.0"></script>
+    <script defer src="/script.js?v=4.11"></script>
 </body>
 </html>`;
 }
@@ -833,9 +847,10 @@ function buildGuidesPages(properties = []) {
     const featuredPreviewCards = properties.slice(0, 3).map(renderPropertyCardHTML).join('\n');
 
     const guidesHubHtml = `${renderSharedHead({
-        title: 'Nagpur Property Buying & MIDC Investment Guides | KIMI Properties',
-        metaDesc: 'Practical Nagpur real estate guides covering Butibori & Hingna MIDC investments, 7/12 land verification, residential areas, home loans, and MahaRERA—with verified live properties inside every guide.',
+        title: 'Nagpur Property & MIDC Buying Guides | KIMI Properties',
+        metaDesc: 'Practical Nagpur real estate guides on Butibori & Hingna MIDC plots, sheds, 7/12 farmland checks, home loans & MahaRERA with live listings inside.',
         canonicalUrl: 'https://www.kimiproperties.in/guides',
+        ogType: 'website',
         schemas: hubSchema
     })}
 <body>
@@ -974,7 +989,7 @@ ${renderSharedFooterAndScripts()}`;
             </details>`).join('\n');
 
         const pageHtml = `${renderSharedHead({
-            title: `${g.title} | KIMI Properties`,
+            title: g.seoTitle || `${g.title} | KIMI Properties`,
             metaDesc: g.metaDesc,
             canonicalUrl: canonical,
             ogImage: ogFull,
@@ -1103,6 +1118,17 @@ async function main() {
     // 1. Build Real Estate Guides Hub & Articles with Matching Properties
     buildGuidesPages(properties);
 
+    // 1b. Build Dedicated Corridor & Category SEO Landing Pages
+    buildCorridorLandingPages({
+        properties,
+        rootDir: ROOT,
+        guidesData: GUIDES_DATA,
+        renderSharedHead,
+        renderSharedHeader,
+        renderSharedFooterAndScripts,
+        renderQuickCallbackStripHTML
+    });
+
     // 2. Build static SSR property pages under listings/<slug>.html
     const listingsDir = path.join(ROOT, 'listings');
     fs.mkdirSync(listingsDir, { recursive: true });
@@ -1113,7 +1139,7 @@ async function main() {
         const slug = slugifyProperty(prop);
         const filename = `${slug}.html`;
         activeFiles.add(filename);
-        const detailHtml = renderPropertyDetailHTML(prop, pdTemplate);
+        const detailHtml = renderPropertyDetailHTML(prop, pdTemplate, properties);
         fs.writeFileSync(path.join(listingsDir, filename), detailHtml, 'utf8');
     }
 
@@ -1155,9 +1181,10 @@ async function main() {
     console.log(`Injected ${properties.length} SSR cards and count into properties.html.`);
 
     // 5. Generate rich sitemap.xml
-    const sitemap = renderSitemapXML(properties, undefined, GUIDES_DATA.map(g => g.slug));
+    const corridorSlugs = CORRIDOR_LANDING_PAGES.map(c => c.slug);
+    const sitemap = renderSitemapXML(properties, undefined, GUIDES_DATA.map(g => g.slug), corridorSlugs);
     fs.writeFileSync(path.join(ROOT, 'sitemap.xml'), sitemap, 'utf8');
-    console.log(`Generated sitemap.xml with ${5 + GUIDES_DATA.length + properties.length} total indexed URLs.`);
+    console.log(`Generated sitemap.xml with ${5 + corridorSlugs.length + GUIDES_DATA.length + properties.length} total indexed URLs.`);
 }
 
 main().catch(err => {

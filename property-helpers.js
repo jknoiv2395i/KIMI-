@@ -325,10 +325,55 @@
         return cleaned;
     }
 
+    function stripEmojis(str) {
+        return String(str || '')
+            .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\uFE0F]/gu, '')
+            .replace(/\s{2,}/g, ' ')
+            .trim();
+    }
+
+    /**
+     * Parses noisy Indian real estate price strings ("₹11.88 Crore", "₹53 Lakh",
+     * "₹1.65 Lakh", "1.65000", "₹4,300/Sq.Ft.") into a clean integer INR string
+     * for Schema.org Offer.price (never concatenating "11.88" into "1188").
+     */
+    function parseNumericPriceINR(priceStr) {
+        if (!priceStr) return '0';
+        const s = String(priceStr)
+            .replace(/,/g, '')
+            .replace(/(\d)\s*\.\s*(\d)/g, '$1.$2')
+            .replace(/\b(?:carore|cror)\b/gi, 'Crore')
+            .replace(/\s+/g, ' ')
+            .trim();
+
+        // Check Sale Price first on dual Sale & Rent strings
+        const saleSub = s.match(/sale\s*price\s*:?\s*([^|]+)/i);
+        const target = saleSub ? saleSub[1] : s;
+
+        // Misplaced decimal on monthly rent like "1.65000" -> 165000
+        const dotRent = target.match(/\b(\d+)\.(\d{5})\b/);
+        if (dotRent) return String(Number(dotRent[1] + dotRent[2]));
+
+        const crMatch = target.match(/(\d+(?:\.\d+)?)\s*(?:crore|cr)\b/i);
+        if (crMatch) return String(Math.round(parseFloat(crMatch[1]) * 10000000));
+
+        const lakhMatch = target.match(/(\d+(?:\.\d+)?)\s*(?:lakh|lac)\b/i);
+        if (lakhMatch) return String(Math.round(parseFloat(lakhMatch[1]) * 100000));
+
+        const numMatch = target.match(/(\d+(?:\.\d+)?)/);
+        if (numMatch) {
+            const val = Math.round(parseFloat(numMatch[1]));
+            if (!isNaN(val) && val > 0) return String(val);
+        }
+        return '0';
+    }
+
     function formatPrice(price, prop) {
         if (!price) return '';
         let str = String(price)
             .replace(/^\s*price\s*[,:\s]+/i, '')
+            .replace(/^\s*only\s+/i, '')
+            .replace(/\bonly\b\s*/gi, '')
             .replace(/(\d)\s+\.(\d)/g, '$1.$2')
             .replace(/\b(?:carore|crore|cror)\b/gi, 'Crore')
             .replace(/\blakh\b/gi, 'Lakh')
@@ -357,6 +402,9 @@
         const raw = formatPrice((prop && prop.price) || '', prop);
         if (!raw) return 'Price on Request';
         if (/2\.50\s*Crore/i.test(raw) && /1,50,000/i.test(raw)) return '₹2.50 Cr / ₹1.5L/mo';
+        const isRentProp = prop && (prop.purpose === 'Rent' ||
+            (prop.category && prop.category.toLowerCase().includes('rental')) ||
+            prop.transactionType === 'Rental');
         const plainNum = raw.replace(/[₹,\s]/g, '');
         if (/^\d+$/.test(plainNum)) {
             const val = Number(plainNum);
@@ -366,7 +414,7 @@
             }
             if (val >= 100000) {
                 const lakh = val / 100000;
-                const suf = prop && prop.purpose === 'Rent' ? 'L/mo' : ' Lakh';
+                const suf = isRentProp ? 'L/mo' : ' Lakh';
                 return `₹${Number.isInteger(lakh) ? lakh : lakh.toFixed(2).replace(/\.?0+$/, '')}${suf}`;
             }
         }
@@ -380,7 +428,7 @@
         }
         if (/(\d+(?:\.\d+)?)\s*lakh/i.test(raw)) {
             const m = raw.match(/(\d+(?:\.\d+)?)\s*lakh/i);
-            return `₹${m[1]} Lakh`;
+            return isRentProp ? `₹${m[1]}L/mo` : `₹${m[1]} Lakh`;
         }
         if (/(\d+(?:,\d+)?)\s*per\s*sq/i.test(raw)) {
             const m = raw.match(/(\d+(?:,\d+)?)/);
@@ -397,11 +445,14 @@
     }
 
     /**
-     * Crafts a concise ~52-64 character SEO <title> with Property Type + True Locality + Price.
+     * Crafts a concise ~50-63 character SEO <title> with Property Type + True Locality + Price.
      */
     function formatSeoTitle(prop) {
         const locality = resolveNagpurLocality(prop);
-        const shortLoc = locality === 'Nagpur' ? 'Nagpur' : locality.replace(/,\s*Nagpur$/i, '');
+        let shortLoc = locality === 'Nagpur' ? 'Nagpur' : locality.replace(/,\s*Nagpur$/i, '');
+        if (/Dhamangaon,\s*Samruddhi Expressway/i.test(shortLoc)) {
+            shortLoc = 'Samruddhi';
+        }
         const priceShort = formatShortPrice(prop);
         const soldPrefix = prop.isSoldOut ? '[SOLD] ' : '';
         const isDual = /sale\s*&\s*rent/i.test(prop.name || '') || /Rent:.*Sale Price:/i.test(prop.price || '');
@@ -413,9 +464,9 @@
         const titleClean = cleanPropertyTitle(prop);
         const catLower = String(prop.category || '').toLowerCase();
 
-        const prep = /Road/i.test(shortLoc) ? 'on' : 'in';
+        const prep = /Road|Expressway/i.test(shortLoc) ? 'on' : (/Samruddhi/i.test(shortLoc) ? 'on' : 'in');
 
-        // Build clean focused subject phrase (area + asset type)
+        // Build clean focused subject phrase (area + high-intent search keyword)
         let subject = '';
         if (/Pre-Leased.*11\.5 Acre/i.test(titleClean)) {
             subject = 'Pre-Leased 11.5 Acre Warehouse';
@@ -424,16 +475,18 @@
         } else if (/2\.5 Acre Premium Industrial Factory/i.test(titleClean)) {
             subject = '2.5 Acre Industrial Factory';
         } else if (/Prime Industrial Property.*Butibori/i.test(titleClean)) {
-            subject = 'Prime Industrial Property';
+            subject = '40,930 Sq.Ft. Industrial Shed';
+        } else if (/Industrial Company.*Butibori/i.test(titleClean)) {
+            subject = `Industrial Shed ${txWord}`;
         } else if (/4,500\s*Sq\.\s*Meter Industrial Plot/i.test(titleClean)) {
             subject = '4,500 Sq. Meter Industrial Plot';
-        } else if (/10,700\s*Sq\.Ft\. Industrial Property/i.test(titleClean)) {
-            subject = `10,700 Sq.Ft. Industrial Unit ${txWord}`;
+        } else if (/10,700\s*Sq\.Ft\. Industrial/i.test(titleClean)) {
+            subject = `10,700 Sq.Ft. Shed ${txWord}`;
         } else if (/Independent House for Sale/i.test(titleClean)) {
             subject = 'Independent House for Sale';
         } else if (/16,000\s*Sq\.Ft\. Plot & 13,000/i.test(titleClean)) {
             subject = '16,000 Sq.Ft. Factory Shed';
-        } else if (/25,000\s*Sq\.Ft\. Industrial Property/i.test(titleClean)) {
+        } else if (/25,000\s*Sq\.Ft\. Industrial/i.test(titleClean)) {
             subject = '25,000 Sq.Ft. Industrial Shed';
         } else if (/1 Acre Industrial Plot.*6,?000/i.test(titleClean)) {
             subject = '1 Acre Plot & 6,000 Sq.Ft. Shed';
@@ -451,33 +504,37 @@
             subject = `3 Acre Industrial Land`;
         } else if (/3\.41 Acre/i.test(titleClean)) {
             subject = `3.41 Acre Highway Land`;
-        } else if (/4\.50 Acre/i.test(titleClean)) {
-            subject = `4.50 Acre Agricultural Land`;
-        } else if (/8 Acre/i.test(titleClean)) {
-            subject = `8 Acre Agricultural Land`;
-        } else if (/2\.5 Acre/i.test(titleClean)) {
-            subject = `2.5 Acre Agricultural Land`;
-        } else if (/5 Acre/i.test(titleClean)) {
-            subject = `5 Acre Agricultural Land`;
-        } else if (/108\s*Acres?/i.test(titleClean)) {
+        } else if (/108\s*Acres?\b/i.test(titleClean)) {
             subject = `108 Acre Agricultural Land`;
+        } else if (/4\.50\s*Acre\b/i.test(titleClean)) {
+            subject = `4.50 Acre Agricultural Land`;
+        } else if (/\b8\s*Acres?\b/i.test(titleClean)) {
+            subject = `8 Acre Agricultural Land`;
+        } else if (/2\.5\s*Acres?\b/i.test(titleClean)) {
+            subject = `2.5 Acre Agricultural Land`;
+        } else if (/\b5\s*Acres?\b/i.test(titleClean)) {
+            subject = `5 Acre Agricultural Land`;
         } else {
             const fallbackType = catLower.includes('agri') ? 'Agricultural Land'
-                : (catLower.includes('indust') ? 'Industrial Property'
+                : (catLower.includes('indust') ? 'Industrial Shed'
                 : (catLower.includes('resid') ? 'Residential Property' : 'Commercial Property'));
             subject = trimToMaxWords(titleClean.replace(new RegExp(shortLoc, 'ig'), '').trim(), 34) || `${fallbackType} ${txWord}`;
         }
 
-        const withFullLoc = `${soldPrefix}${subject} ${prep} ${locality} | ${priceShort}`;
-        if (withFullLoc.length <= 64) return withFullLoc;
+        const fullLocPrep = /Road|Expressway/i.test(locality) ? 'on' : 'in';
+        const withFullLoc = `${soldPrefix}${subject} ${fullLocPrep} ${locality} | ${priceShort}`;
+        if (withFullLoc.length <= 63) return withFullLoc;
 
         const withShortLoc = `${soldPrefix}${subject} ${prep} ${shortLoc} | ${priceShort}`;
-        if (withShortLoc.length <= 64) return withShortLoc;
+        if (withShortLoc.length <= 63) return withShortLoc;
 
-        const compactLoc = `${soldPrefix}${trimToMaxWords(subject, 30)} ${prep} ${shortLoc} | ${priceShort}`;
-        if (compactLoc.length <= 64) return compactLoc;
+        const withShortLocCompact = `${soldPrefix}${subject}, ${shortLoc} | ${priceShort}`;
+        if (withShortLocCompact.length <= 63) return withShortLocCompact;
 
-        return `${trimToMaxWords(`${soldPrefix}${subject} ${prep} ${shortLoc}`, 46)} | ${priceShort}`;
+        const compactSubj = `${soldPrefix}${trimToMaxWords(subject, 30)} ${prep} ${shortLoc} | ${priceShort}`;
+        if (compactSubj.length <= 63) return compactSubj;
+
+        return `${trimToMaxWords(`${soldPrefix}${subject} ${prep} ${shortLoc}`, 44)} | ${priceShort}`;
     }
 
     /**
@@ -488,8 +545,7 @@
         const priceShort = formatShortPrice(prop);
         const cat = String(prop.category || 'Property').replace(/\(.*\)/g, '').trim();
         const isDual = /sale\s*&\s*rent/i.test(prop.name || '') || /Rent:.*Sale Price:/i.test(prop.price || '');
-        const action = isDual ? 'sale & rent' : (prop.purpose === 'Rent' ? 'rent' : 'sale');
-        const prep = /Road/i.test(locality) ? 'on' : 'in';
+        const prep = /Road|Expressway/i.test(locality) ? 'on' : 'in';
         const cleanHeading = cleanPropertyTitle(prop)
             .replace(/\s*\|\s*₹[^\n|]+$/i, '')
             .replace(/\s*\([^)]*\)$/, '')
@@ -497,9 +553,9 @@
 
         let core;
         if (/16,000\s*Sq\.Ft\. Plot & 13,000/i.test(cleanHeading)) {
-            core = `16,000 Sq.Ft. industrial plot with 13,000 Sq.Ft. shed (20 HP power) for sale & rent in ${locality} at ${priceShort}.`;
-        } else if (/25,000\s*Sq\.Ft\. Industrial Property/i.test(cleanHeading)) {
-            core = `25,000 Sq.Ft. industrial premises with 18,000 Sq.Ft. shed for sale & rent in ${locality} (${priceShort}).`;
+            core = `16,000 Sq.Ft. plot & 13,000 Sq.Ft. shed (20 HP) for ${isDual ? 'sale/rent' : 'sale'} in ${locality} at ${priceShort}.`;
+        } else if (/25,000\s*Sq\.Ft\. Industrial/i.test(cleanHeading)) {
+            core = `25,000 Sq.Ft. premises with 18,000 Sq.Ft. shed in ${locality} (${priceShort}).`;
         } else if (cleanHeading.toLowerCase().includes(locality.split(',')[0].toLowerCase())) {
             core = `${cleanHeading} at ${priceShort}.`;
         } else {
@@ -509,14 +565,17 @@
 
         const proof = cat.toLowerCase().includes('agri')
             ? 'Clear 7/12 title & direct site visits. Call +91 96969 76950.'
-            : 'Verified paperwork & direct site visits via KIMI Properties (+91 96969 76950).';
-        const shortProof = 'Verified title & site visits via KIMI Properties (+91 96969 76950).';
+            : 'Verified paperwork & direct visits via KIMI Properties (+91 96969 76950).';
+        const shortProof = 'Verified title & visits: KIMI Properties (+91 96969 76950).';
+        const miniProof = 'Call KIMI Properties +91 96969 76950.';
 
         const full = `${core} ${proof}`;
         if (full.length <= 158) return full;
         const compact = `${core} ${shortProof}`;
         if (compact.length <= 158) return compact;
-        return `${core} Call KIMI Properties +91 96969 76950.`;
+        const mini = `${core} ${miniProof}`;
+        if (mini.length <= 158) return mini;
+        return trimToMaxWords(mini, 156);
     }
 
     function renderPropertyCardHTML(prop) {
@@ -731,7 +790,7 @@
         <a href="https://wa.me/919696976950?text=${encodeURIComponent('Hello KIMI Properties! I am looking for Commercial property / showroom / office space in Nagpur. Please share verified options.')}" target="_blank" rel="noopener noreferrer" class="commercial-cta-btn">
             Request Commercial Shortlist →
         </a>
-        <a href="/properties?category=Commercial" class="commercial-cta-sublink">Browse All Commercial Listings →</a>
+        <a href="/commercial-properties-nagpur" class="commercial-cta-sublink">Browse All Commercial Listings →</a>
     </div>
 </div>`;
     }
@@ -753,6 +812,8 @@
         formatCleanAddress,
         cleanPropertyTitle,
         formatPrice,
+        parseNumericPriceINR,
+        stripEmojis,
         formatShortPrice,
         formatSeoTitle,
         formatSeoDescription,

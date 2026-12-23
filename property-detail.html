@@ -15,7 +15,7 @@
     <meta property="og:type" content="website">
     <meta property="og:title" content="Property Details | KIMI Properties Nagpur">
     <meta property="og:description" content="View property details, photos, videos, pricing and location on KIMI Properties Nagpur.">
-    <meta property="og:image" content="https://www.kimiproperties.in/assets/logo.png">
+    <meta property="og:image" content="https://www.kimiproperties.in/assets/hero-dream.webp">
     <meta property="og:locale" content="en_IN">
     <meta property="og:site_name" content="KIMI Properties">
 
@@ -23,7 +23,7 @@
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Property Details | KIMI Properties Nagpur">
     <meta name="twitter:description" content="View property details, photos, videos, pricing and location on KIMI Properties Nagpur.">
-    <meta name="twitter:image" content="https://www.kimiproperties.in/assets/logo.png">
+    <meta name="twitter:image" content="https://www.kimiproperties.in/assets/hero-dream.webp">
 
     <!-- BreadcrumbList Schema -->
     <script type="application/ld+json">
@@ -39,7 +39,7 @@
     </script>
     <link rel="icon" type="image/png" href="/assets/logo.png">
     <link rel="manifest" href="/manifest.json">
-    <link rel="stylesheet" href="/style.css?v=4.7">
+    <link rel="stylesheet" href="/style.css?v=4.8">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -413,6 +413,12 @@
                             <div id="pd-video-box"></div>
                         </div>
                     </div>
+
+                    <!-- Related Corridor Hub, Similar Properties & Buyer Guides -->
+                    <section class="pd-related-hub" id="pd-related-hub" aria-label="Similar Properties and Guides">
+                        <!-- SSR:RELATED:START -->
+                        <!-- SSR:RELATED:END -->
+                    </section>
                 </div>
 
                 <!-- Right Column (Sticky Inquiry / Booking Card - Image 1 Style) -->
@@ -642,33 +648,41 @@
         const twImageEl = document.querySelector('meta[name="twitter:image"]');
         if (twImageEl && prop.images && prop.images.length > 0) twImageEl.content = prop.images[0];
 
-        // Dynamic RealEstateListing Schema
+        // Dynamic RealEstateListing Schema (skip duplicating when SSR schema already exists)
         try {
-            const dynamicListingSchema = {
-                "@context": "https://schema.org",
-                "@type": "RealEstateListing",
-                "name": cleanName,
-                "description": prop.description || descContent,
-                "url": window.location.href,
-                "image": (prop.images && prop.images[0]) || "https://www.kimiproperties.in/assets/logo.png",
-                "datePosted": prop.createdAt || new Date().toISOString(),
-                "offers": {
-                    "@type": "Offer",
-                    "price": String(prop.price || '').replace(/[^0-9]/g, '') || "0",
-                    "priceCurrency": "INR",
-                    "availability": prop.isSoldOut ? "https://schema.org/SoldOut" : "https://schema.org/InStock"
-                },
-                "address": {
-                    "@type": "PostalAddress",
-                    "addressLocality": resolvedLoc,
-                    "addressRegion": "Maharashtra",
-                    "addressCountry": "IN"
-                }
-            };
-            const schemaTag = document.createElement('script');
-            schemaTag.type = 'application/ld+json';
-            schemaTag.textContent = JSON.stringify(dynamicListingSchema);
-            document.head.appendChild(schemaTag);
+            if (!document.getElementById('ssr-listing-schema')) {
+                const numericPrice = typeof KH.parseNumericPriceINR === 'function'
+                    ? KH.parseNumericPriceINR(prop.price)
+                    : (String(prop.price || '').replace(/[^0-9]/g, '') || '0');
+                const cleanSchemaDesc = typeof KH.stripEmojis === 'function'
+                    ? (KH.stripEmojis(prop.description) || descContent)
+                    : (prop.description || descContent);
+                const dynamicListingSchema = {
+                    "@context": "https://schema.org",
+                    "@type": "RealEstateListing",
+                    "name": cleanName,
+                    "description": cleanSchemaDesc,
+                    "url": window.location.href,
+                    "image": (prop.images && prop.images[0]) || "https://www.kimiproperties.in/assets/hero-dream.webp",
+                    "datePosted": prop.createdAt || new Date().toISOString(),
+                    "offers": {
+                        "@type": "Offer",
+                        "price": numericPrice,
+                        "priceCurrency": "INR",
+                        "availability": prop.isSoldOut ? "https://schema.org/SoldOut" : "https://schema.org/InStock"
+                    },
+                    "address": {
+                        "@type": "PostalAddress",
+                        "addressLocality": resolvedLoc,
+                        "addressRegion": "Maharashtra",
+                        "addressCountry": "IN"
+                    }
+                };
+                const schemaTag = document.createElement('script');
+                schemaTag.type = 'application/ld+json';
+                schemaTag.textContent = JSON.stringify(dynamicListingSchema);
+                document.head.appendChild(schemaTag);
+            }
         } catch(e) {}
 
         // Price formatting (delegates to shared KimiHelpers when loaded)
@@ -1031,7 +1045,7 @@
         };
     });
     </script>
-    <script defer src="/property-helpers.js?v=1.9"></script>
-    <script defer src="/script.js?v=4.10"></script>
+    <script defer src="/property-helpers.js?v=2.0"></script>
+    <script defer src="/script.js?v=4.11"></script>
 </body>
 </html>

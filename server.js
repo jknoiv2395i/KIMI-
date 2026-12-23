@@ -709,7 +709,7 @@ app.get('/listings/:slug', async (req, res) => {
         if (match) {
             match = await attachMediaForSSR({ ...match });
             const pdTemplate = fs.readFileSync(path.join(__dirname, 'property-detail.html'), 'utf8');
-            return res.send(renderPropertyDetailHTML(match, pdTemplate));
+            return res.send(renderPropertyDetailHTML(match, pdTemplate, properties));
         }
 
         const staticPath = path.join(__dirname, 'listings', `${slug}.html`);
@@ -734,7 +734,7 @@ app.get('/property-detail', async (req, res) => {
             if (match) {
                 match = await attachMediaForSSR({ ...match });
                 const pdTemplate = fs.readFileSync(path.join(__dirname, 'property-detail.html'), 'utf8');
-                return res.send(renderPropertyDetailHTML(match, pdTemplate));
+                return res.send(renderPropertyDetailHTML(match, pdTemplate, properties));
             }
         }
         return res.sendFile(path.join(__dirname, 'property-detail.html'));

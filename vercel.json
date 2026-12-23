@@ -64,7 +64,7 @@
     },
     { "handle": "filesystem" },
     {
-      "src": "^/(properties|about|contact|guides|admin|property-detail)$",
+      "src": "^/(properties|about|contact|guides|admin|property-detail|butibori-midc-properties|hingna-midc-properties|industrial-properties-nagpur|warehouse-godown-nagpur|agricultural-land-nagpur|residential-properties-nagpur|commercial-properties-nagpur)$",
       "dest": "/$1.html"
     },
     {

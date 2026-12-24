@@ -4,9 +4,10 @@ function getApiUrl(path) {
                        window.location.hostname === '127.0.0.1' ||
                        window.location.hostname === '';
     const isFileProtocol = window.location.protocol === 'file:';
-    const isDifferentPort = window.location.port && window.location.port !== '3001';
+    const staticPreviewPorts = ['5500', '5501', '5173', '4173', '8080', '8000'];
+    const isStaticPreview = staticPreviewPorts.includes(window.location.port);
 
-    if (isFileProtocol || (isLocalDev && isDifferentPort)) {
+    if (isFileProtocol || (isLocalDev && isStaticPreview)) {
         return 'http://localhost:3001' + path;
     }
     return path;
@@ -39,6 +40,7 @@ window.addEventListener('orientationchange', initMobilePresetAutomation, { passi
 
 document.addEventListener('DOMContentLoaded', () => {
     initMobilePresetAutomation();
+    initInlineBookingForms();
     init30sEngagementPrompt();
     // Testimonial Carousel
     const grid = document.querySelector('.testimonials-grid');
@@ -1142,6 +1144,12 @@ function parseDirectWhatsAppTarget(rawHref) {
     }
 }
 
+function isMobileDevice() {
+    const ua = navigator.userAgent || '';
+    return /Android|iPhone|iPad|iPod|webOS|BlackBerry|IEMobile|Opera Mini/i.test(ua) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+}
+
 function showWhatsAppFallbackToast(webOrWaUrl, isDesktop) {
     const prev = document.getElementById('kimi-wa-fallback-toast');
     if (prev && prev.parentNode) prev.parentNode.removeChild(prev);
@@ -1153,7 +1161,7 @@ function showWhatsAppFallbackToast(webOrWaUrl, isDesktop) {
 
     const label = document.createElement('span');
     label.textContent = isDesktop
-        ? 'WhatsApp Desktop not installed?'
+        ? 'WhatsApp Web opened. Prefer a quick phone call?'
         : 'WhatsApp app did not open?';
 
     const link = document.createElement('a');
@@ -1164,10 +1172,16 @@ function showWhatsAppFallbackToast(webOrWaUrl, isDesktop) {
     link.textContent = isDesktop ? 'Open WhatsApp Web \u2192' : 'Continue on Web \u2192';
     link.dataset.waFallback = '1';
 
-    const call = document.createElement('a');
-    call.className = 'kimi-wa-toast-btn kimi-wa-toast-call';
-    call.href = 'tel:+919696976950';
-    call.textContent = 'Call +91 96969 76950';
+    const bookBtn = document.createElement('button');
+    bookBtn.type = 'button';
+    bookBtn.className = 'kimi-wa-toast-btn kimi-wa-toast-call';
+    bookBtn.textContent = 'Book 5-Min Call';
+    bookBtn.addEventListener('click', () => {
+        if (toast.parentNode) toast.parentNode.removeChild(toast);
+        if (typeof window.openKimiBookCallModal === 'function') {
+            window.openKimiBookCallModal({ propertyTitle: document.getElementById('pd-name')?.textContent || '' });
+        }
+    });
 
     const close = document.createElement('button');
     close.type = 'button';
@@ -1177,7 +1191,7 @@ function showWhatsAppFallbackToast(webOrWaUrl, isDesktop) {
 
     toast.appendChild(label);
     toast.appendChild(link);
-    toast.appendChild(call);
+    toast.appendChild(bookBtn);
     toast.appendChild(close);
     document.body.appendChild(toast);
 
@@ -1186,10 +1200,13 @@ function showWhatsAppFallbackToast(webOrWaUrl, isDesktop) {
         if (toast.parentNode) toast.parentNode.removeChild(toast);
     };
     close.addEventListener('click', removeToast);
-    setTimeout(removeToast, 14000);
+    setTimeout(removeToast, 12000);
 }
 
-// Route WhatsApp clicks directly into native WhatsApp app instead of api.whatsapp.com landing page
+/**
+ * Routes WhatsApp clicks directly: WhatsApp Web on desktop (preventing broken protocol
+ * prompts / blur-killed fallbacks) and native app intent/scheme on mobile devices.
+ */
 function openWhatsAppDirect(rawHref) {
     const parsed = parseDirectWhatsAppTarget(rawHref);
     if (!parsed) return false;
@@ -1201,30 +1218,40 @@ function openWhatsAppDirect(rawHref) {
     const desktopWebUrl = `https://web.whatsapp.com/send/?phone=${phone}${textParam}`;
     const ua = navigator.userAgent || '';
     const isAndroid = /Android/i.test(ua);
-    const isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-    const isMobile = isAndroid || isIOS || /webOS|BlackBerry|IEMobile|Opera Mini/i.test(ua);
+    const isMobile = isMobileDevice();
+
+    if (!isMobile) {
+        let opened = false;
+        try {
+            const win = window.open(desktopWebUrl, '_blank', 'noopener,noreferrer');
+            if (win) opened = true;
+        } catch (e) {}
+        if (!opened) {
+            window.location.href = desktopWebUrl;
+        }
+        showWhatsAppFallbackToast(desktopWebUrl, true);
+        return true;
+    }
 
     let leftPage = false;
     let fallbackTimer = null;
+    const cleanup = () => {
+        window.removeEventListener('pagehide', onHide);
+        document.removeEventListener('visibilitychange', onLeave);
+        if (fallbackTimer) clearTimeout(fallbackTimer);
+    };
+    const onHide = () => {
+        leftPage = true;
+        cleanup();
+    };
     const onLeave = () => {
         if (document.hidden || document.visibilityState === 'hidden') {
             leftPage = true;
             cleanup();
         }
     };
-    const onBlur = () => {
-        leftPage = true;
-        cleanup();
-    };
-    const cleanup = () => {
-        window.removeEventListener('blur', onBlur);
-        window.removeEventListener('pagehide', onBlur);
-        document.removeEventListener('visibilitychange', onLeave);
-        if (fallbackTimer) clearTimeout(fallbackTimer);
-    };
 
-    window.addEventListener('blur', onBlur);
-    window.addEventListener('pagehide', onBlur);
+    window.addEventListener('pagehide', onHide);
     document.addEventListener('visibilitychange', onLeave);
 
     if (isAndroid && !/Firefox/i.test(ua)) {
@@ -1237,9 +1264,9 @@ function openWhatsAppDirect(rawHref) {
     fallbackTimer = setTimeout(() => {
         cleanup();
         if (!leftPage && document.visibilityState === 'visible') {
-            showWhatsAppFallbackToast(isMobile ? fallbackWaUrl : desktopWebUrl, !isMobile);
+            showWhatsAppFallbackToast(fallbackWaUrl, false);
         }
-    }, isIOS ? 2400 : 1800);
+    }, 1500);
 
     return true;
 }
@@ -1492,7 +1519,264 @@ window.gtagSendEvent = function(url) {
     return false;
 };
 
-// Auto-track WhatsApp & Phone Call conversions + direct WhatsApp app launch
+function escapeInlineHtml(str) {
+    return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+/**
+ * Shared call/visit booking submission handler used by modal, concierge bar,
+ * listing sidebar, empty filter box, and inline quick-booking strips.
+ */
+async function submitKimiCallbackBooking({ phone, name = '', slot = 'Call Immediately', visitType = 'Phone Call Back', propertyTitle = '', location = 'Nagpur', type = 'Booked Call Back', label = 'Book Call Back', method = 'book_call_form', feedbackEl = null, submitBtn = null, formEl = null }) {
+    const cleanPhone = String(phone || '').trim();
+    const digits = normalizeLeadPhoneDigits(cleanPhone);
+    if (digits.length < 10) {
+        if (feedbackEl) {
+            feedbackEl.className = 'kimi-book-feedback is-error';
+            feedbackEl.textContent = 'Please enter a valid 10-digit mobile / WhatsApp number.';
+            feedbackEl.hidden = false;
+        }
+        return { ok: false, error: 'Please enter a valid 10-digit mobile / WhatsApp number.' };
+    }
+
+    const cleanName = String(name || '').trim() || 'Property Buyer';
+    const slotText = String(slot || 'Call Immediately').trim();
+    const typeText = String(visitType || 'Phone Call Back').trim();
+    const propText = String(propertyTitle || document.getElementById('pd-name')?.textContent || '').trim();
+    const reqSummary = `${typeText} | Slot: ${slotText}` + (propText ? ` | Property: ${propText}` : '');
+
+    if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.dataset.origText = submitBtn.dataset.origText || submitBtn.textContent;
+        submitBtn.textContent = 'Booking Call...';
+    }
+
+    const result = await submitLeadRecord({
+        name: cleanName,
+        phone: digits,
+        requirement: reqSummary,
+        propertyTitle: propText,
+        location,
+        type,
+        label: `${label} (${slotText})`,
+        method,
+        waLines: [
+            `*${typeText} Request — KIMI Properties*`,
+            '',
+            `*Name:* ${cleanName}`,
+            `*Mobile:* +91 ${digits}`,
+            `*Preferred Time:* ${slotText}`,
+            ...(propText ? [`*Property:* ${propText}`] : []),
+            `*Page:* ${window.location.href}`
+        ]
+    });
+
+    if (submitBtn) {
+        submitBtn.disabled = false;
+        if (submitBtn.dataset.origText) submitBtn.textContent = submitBtn.dataset.origText;
+    }
+
+    if (!result.ok) {
+        if (feedbackEl) {
+            feedbackEl.className = 'kimi-book-feedback is-error';
+            feedbackEl.textContent = result.error;
+            feedbackEl.hidden = false;
+        }
+        return result;
+    }
+
+    if (feedbackEl) {
+        feedbackEl.className = 'kimi-book-feedback is-success';
+        feedbackEl.innerHTML = `
+            <div class="kimi-book-ok-title">Call Booked for ${escapeInlineHtml(slotText)}</div>
+            <div class="kimi-book-ok-sub">Our Nagpur advisor will call <strong>+91 ${escapeInlineHtml(digits)}</strong>. Want instant papers right now?</div>
+            <div class="kimi-book-ok-actions">
+                <a href="${escapeInlineHtml(result.waUrl)}" target="_blank" rel="noopener noreferrer" class="kimi-book-wa-confirm">Send Details on WhatsApp \u2192</a>
+                <a href="tel:+919696976950" data-allow-native-tel="1" class="kimi-book-call-confirm">Dial +91 96969 76950</a>
+            </div>`;
+        feedbackEl.hidden = false;
+    }
+
+    if (formEl) {
+        const pInput = formEl.querySelector('input[type="tel"], input[name="phone"]');
+        if (pInput) pInput.value = '';
+    }
+    return result;
+}
+window.submitKimiCallbackBooking = submitKimiCallbackBooking;
+
+function initInlineBookingForms() {
+    document.querySelectorAll('.kimi-inline-book-form').forEach(form => {
+        if (form.dataset.kimiBound === '1') return;
+        form.dataset.kimiBound = '1';
+
+        const slotBtns = form.querySelectorAll('[data-slot-pill]');
+        const slotHidden = form.querySelector('input[name="slot"]');
+        slotBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                slotBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                if (slotHidden) slotHidden.value = btn.getAttribute('data-slot-pill') || 'Call Immediately';
+            });
+        });
+
+        const modeBtns = form.querySelectorAll('[data-visit-mode]');
+        const modeHidden = form.querySelector('input[name="visitType"]');
+        modeBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                modeBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                if (modeHidden) modeHidden.value = btn.getAttribute('data-visit-mode') || 'Phone Call Back';
+            });
+        });
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const phoneEl = form.querySelector('input[name="phone"]');
+            const nameEl = form.querySelector('input[name="name"]');
+            const slotEl = form.querySelector('[name="slot"]');
+            const modeEl = form.querySelector('[name="visitType"]');
+            const feedbackEl = form.querySelector('.kimi-book-feedback') || (form.parentElement && form.parentElement.querySelector('.kimi-book-feedback'));
+            const submitBtn = form.querySelector('button[type="submit"]');
+
+            const propTitleFromDom = document.getElementById('pd-name')?.textContent?.trim();
+            const cleanPropTitle = (propTitleFromDom && propTitleFromDom !== 'Loading...')
+                ? propTitleFromDom
+                : (form.getAttribute('data-property') || '');
+
+            await submitKimiCallbackBooking({
+                phone: phoneEl ? phoneEl.value : '',
+                name: nameEl ? nameEl.value : '',
+                slot: slotEl ? slotEl.value : 'Call Immediately',
+                visitType: modeEl ? modeEl.value : (form.getAttribute('data-visit-type') || 'Phone Call Back'),
+                propertyTitle: cleanPropTitle,
+                type: form.getAttribute('data-lead-type') || 'Booked Call Back',
+                label: form.getAttribute('data-lead-label') || 'Inline Book Call',
+                method: form.getAttribute('data-lead-method') || 'inline_book_call',
+                feedbackEl,
+                submitBtn,
+                formEl: form
+            });
+        });
+    });
+}
+window.initInlineBookingForms = initInlineBookingForms;
+
+/**
+ * Opens an accessible call-booking and direct-number modal (rescues Desktop tel:
+ * clicks that would otherwise fail in browser OS prompts, and supports explicit CTA triggers).
+ */
+window.openKimiBookCallModal = function(options = {}) {
+    const existing = document.getElementById('kimi-call-overlay');
+    if (existing && existing.parentNode) existing.parentNode.removeChild(existing);
+
+    const displayNum = options.phoneDisplay || '+91 96969 76950';
+    const telHref = options.telHref || 'tel:+919696976950';
+    const propTitle = (options.propertyTitle || '').trim();
+    const waHref = `https://wa.me/919696976950?text=${encodeURIComponent(propTitle ? `Hello KIMI Properties! Please schedule a call regarding: "${propTitle}".` : 'Hello KIMI Properties! I want to book a call regarding Nagpur properties.')}`;
+
+    const overlay = document.createElement('div');
+    overlay.id = 'kimi-call-overlay';
+    overlay.className = 'kimi-30s-overlay';
+    overlay.setAttribute('role', 'dialog');
+    overlay.setAttribute('aria-modal', 'true');
+    overlay.setAttribute('aria-labelledby', 'kimi-call-heading');
+
+    overlay.innerHTML = `
+        <div class="kimi-30s-modal kimi-call-modal">
+            <button type="button" class="kimi-30s-close" aria-label="Close call booking dialog">&times;</button>
+            <div class="kimi-30s-badge">Direct Advisor &bull; Zero Spam</div>
+            <h2 id="kimi-call-heading" class="kimi-30s-title">${propTitle ? 'Book a Call About This Property' : 'Book a Call or Dial Directly'}</h2>
+            ${propTitle ? `<p class="kimi-call-prop-tag">${escapeInlineHtml(propTitle)}</p>` : ''}
+            <div class="kimi-call-direct-box">
+                <div>
+                    <span class="kimi-call-direct-label">Advisor Helpline</span>
+                    <strong class="kimi-call-direct-num">${escapeInlineHtml(displayNum)}</strong>
+                </div>
+                <div class="kimi-call-direct-btns">
+                    <button type="button" class="kimi-copy-num-btn" data-copy-num="${escapeInlineHtml(displayNum)}">Copy Number</button>
+                    <a href="${escapeInlineHtml(telHref)}" data-allow-native-tel="1" class="kimi-native-tel-link">Dial App \u2197</a>
+                </div>
+            </div>
+            <form class="kimi-modal-book-form">
+                <label class="kimi-modal-field-label">Or enter your mobile number — we call you back:</label>
+                <div class="kimi-slot-pills" role="group" aria-label="Preferred callback time">
+                    <button type="button" class="kimi-slot-pill active" data-modal-slot="Call Me Now (5-15 min)">Call Now</button>
+                    <button type="button" class="kimi-slot-pill" data-modal-slot="Today 11 AM - 2 PM">11 AM - 2 PM</button>
+                    <button type="button" class="kimi-slot-pill" data-modal-slot="Today 3 PM - 7 PM">3 PM - 7 PM</button>
+                    <button type="button" class="kimi-slot-pill" data-modal-slot="Tomorrow Morning">Tomorrow</button>
+                </div>
+                <input type="hidden" name="slot" value="Call Me Now (5-15 min)">
+                <div class="kimi-modal-inputs">
+                    <input type="tel" name="phone" inputmode="numeric" placeholder="10-Digit Mobile Number*" required>
+                    <input type="text" name="name" placeholder="Your Name (Optional)">
+                </div>
+                <button type="submit" class="kimi-modal-submit-btn">Book Free Call Back &rarr;</button>
+                <div class="kimi-book-feedback" hidden></div>
+            </form>
+            <div class="kimi-modal-footer-row">
+                <a href="${escapeInlineHtml(waHref)}" target="_blank" rel="noopener noreferrer" class="kimi-modal-wa-link">Prefer WhatsApp Chat Instead? &rarr;</a>
+            </div>
+        </div>`;
+
+    document.body.appendChild(overlay);
+    requestAnimationFrame(() => {
+        overlay.classList.add('is-open');
+        const phoneInput = overlay.querySelector('input[name="phone"]');
+        if (phoneInput) try { phoneInput.focus({ preventScroll: true }); } catch (e) {}
+    });
+
+    const closeModal = () => {
+        overlay.classList.remove('is-open');
+        document.removeEventListener('keydown', onEsc);
+        setTimeout(() => { if (overlay.parentNode) overlay.parentNode.removeChild(overlay); }, 220);
+    };
+    const onEsc = (e) => { if (e.key === 'Escape') closeModal(); };
+    document.addEventListener('keydown', onEsc);
+    overlay.querySelector('.kimi-30s-close').addEventListener('click', closeModal);
+    overlay.addEventListener('click', (e) => { if (e.target === overlay) closeModal(); });
+
+    const copyBtn = overlay.querySelector('.kimi-copy-num-btn');
+    if (copyBtn) {
+        copyBtn.addEventListener('click', () => {
+            const num = copyBtn.getAttribute('data-copy-num') || '+91 96969 76950';
+            if (navigator.clipboard) navigator.clipboard.writeText(num).catch(() => {});
+            copyBtn.textContent = 'Copied \u2713';
+            copyBtn.classList.add('is-copied');
+            fireGoogleAdsLeadConversion('Desktop Number Copied', 'phone_copy');
+            setTimeout(() => { copyBtn.textContent = 'Copy Number'; copyBtn.classList.remove('is-copied'); }, 2500);
+        });
+    }
+
+    const slotHidden = overlay.querySelector('input[name="slot"]');
+    overlay.querySelectorAll('.kimi-slot-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+            overlay.querySelectorAll('.kimi-slot-pill').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            if (slotHidden) slotHidden.value = btn.getAttribute('data-modal-slot') || 'Call Me Now (5-15 min)';
+        });
+    });
+
+    const form = overlay.querySelector('.kimi-modal-book-form');
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        await submitKimiCallbackBooking({
+            phone: form.querySelector('input[name="phone"]').value,
+            name: form.querySelector('input[name="name"]').value,
+            slot: slotHidden ? slotHidden.value : 'Call Me Now (5-15 min)',
+            visitType: 'Booked Call Modal',
+            propertyTitle: propTitle,
+            type: 'Booked Call Back',
+            label: 'Desktop/CTA Book Call Modal',
+            method: 'book_call_modal',
+            feedbackEl: form.querySelector('.kimi-book-feedback'),
+            submitBtn: form.querySelector('.kimi-modal-submit-btn'),
+            formEl: form
+        });
+    });
+};
+
+// Auto-track WhatsApp & Phone Call conversions + Desktop Call Rescue + direct WhatsApp routing
 document.addEventListener('click', function(e) {
     const target = e.target.closest('a');
     if (!target) return;
@@ -1501,8 +1785,30 @@ document.addEventListener('click', function(e) {
         !target.classList.contains('guide-share-wa') &&
         !href.includes('wa.me/?text=');
 
-    if (typeof gtag === 'function') {
-        if (href.startsWith('tel:')) {
+    if (href.startsWith('tel:')) {
+        if (typeof window.clarity === 'function') {
+            try { window.clarity('event', 'tel_click_intent'); } catch (err) {}
+        }
+        // On desktop browsers, rescue raw tel: clicks (which silently fail on most PCs) with Book-Call + Copy modal
+        if (!isMobileDevice() && target.dataset.allowNativeTel !== '1' && !window.location.pathname.includes('admin')) {
+            e.preventDefault();
+            if (typeof gtag === 'function') {
+                gtag('event', 'contact', {
+                    event_category: 'Lead Engagement',
+                    event_label: 'Desktop Call Modal Opened',
+                    method: 'phone_modal',
+                    transport_type: 'beacon'
+                });
+            }
+            const cleanNum = href.replace('tel:', '').replace(/^\+91/, '+91 ');
+            window.openKimiBookCallModal({
+                telHref: href,
+                phoneDisplay: '+91 96969 76950',
+                propertyTitle: document.getElementById('pd-name')?.textContent?.trim() || ''
+            });
+            return;
+        }
+        if (typeof gtag === 'function') {
             gtag('event', 'contact', {
                 event_category: 'Lead Engagement',
                 event_label: 'Phone Call: ' + href.replace('tel:', ''),
@@ -1518,7 +1824,9 @@ document.addEventListener('click', function(e) {
                 transport_type: 'beacon'
             });
             fireGoogleAdsLeadConversion('Phone Call Click', 'phone');
-        } else if (isDirectWaChat && target.dataset.waFallback !== '1') {
+        }
+    } else if (isDirectWaChat && target.dataset.waFallback !== '1') {
+        if (typeof gtag === 'function') {
             gtag('event', 'generate_lead', {
                 event_category: 'Lead Engagement',
                 event_label: 'WhatsApp Chat Click',
@@ -1544,6 +1852,10 @@ document.addEventListener('click', function(e) {
     }
 });
 
+/**
+ * Non-blocking slide-in Call Concierge card (replaces the 100%-dismissed center 30s
+ * overlay). Lets visitors enter their mobile without leaving photos or filters.
+ */
 function init30sEngagementPrompt() {
     if (window.location.pathname.includes('admin')) return;
     try {
@@ -1563,12 +1875,13 @@ function init30sEngagementPrompt() {
     } catch (e) {}
 
     const elapsed = Math.max(0, now - visitStart);
-    const waitMs = Math.max(4000, 30000 - elapsed);
+    const waitMs = Math.max(6000, 35000 - elapsed);
     let shown = false;
 
     const isVisitorBusy = () => {
         const active = document.activeElement;
         if (active && /^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName)) return true;
+        if (document.getElementById('kimi-call-overlay')) return true;
         const lightbox = document.getElementById('kimi-lightbox');
         if (lightbox && lightbox.style.display === 'flex') return true;
         const navDrawer = document.getElementById('nav-links') || document.querySelector('.nav-links');
@@ -1576,7 +1889,7 @@ function init30sEngagementPrompt() {
         return false;
     };
 
-    const showPrompt = () => {
+    const showConcierge = () => {
         if (shown) return;
         try {
             if (sessionStorage.getItem('kimi_30s_dismissed') === '1') return;
@@ -1584,114 +1897,75 @@ function init30sEngagementPrompt() {
         } catch (e) {}
 
         if (isVisitorBusy()) {
-            setTimeout(showPrompt, 5000);
+            setTimeout(showConcierge, 5000);
             return;
         }
         shown = true;
 
         const pageTitle = (document.title || 'Nagpur Property').split('|')[0].trim();
-        const waText = encodeURIComponent(`Hello KIMI Properties! I was browsing "${pageTitle}" and would like help finding the best property for my requirement.`);
+        const waText = encodeURIComponent(`Hello KIMI Properties! I was checking "${pageTitle}" and would like verified listings & owner prices.`);
 
-        const overlay = document.createElement('div');
-        overlay.id = 'kimi-30s-overlay';
-        overlay.className = 'kimi-30s-overlay';
-        overlay.setAttribute('role', 'dialog');
-        overlay.setAttribute('aria-modal', 'true');
-        overlay.setAttribute('aria-labelledby', 'kimi-30s-heading');
+        const card = document.createElement('aside');
+        card.id = 'kimi-concierge-card';
+        card.className = 'kimi-concierge-card';
+        card.setAttribute('aria-label', 'Quick Call Back Assistant');
 
-        const modal = document.createElement('div');
-        modal.className = 'kimi-30s-modal';
+        card.innerHTML = `
+            <button type="button" class="kimi-concierge-close" aria-label="Dismiss call back bar">&times;</button>
+            <div class="kimi-concierge-badge">Free 5-Min Advisor Call &bull; Direct Owner Deals</div>
+            <p class="kimi-concierge-title">Need exact pricing, 7/12 papers or site visit?</p>
+            <form class="kimi-concierge-form">
+                <input type="tel" name="phone" inputmode="numeric" placeholder="Enter 10-digit mobile*" required>
+                <button type="submit" class="kimi-concierge-submit">Book Call &rarr;</button>
+            </form>
+            <div class="kimi-book-feedback" hidden></div>
+            <div class="kimi-concierge-links">
+                <a href="tel:+919696976950">Call +91 96969 76950</a>
+                <span>&bull;</span>
+                <a href="https://wa.me/919696976950?text=${waText}" target="_blank" rel="noopener noreferrer">WhatsApp Direct</a>
+            </div>`;
 
-        const closeBtn = document.createElement('button');
-        closeBtn.type = 'button';
-        closeBtn.className = 'kimi-30s-close';
-        closeBtn.setAttribute('aria-label', 'Close call prompt');
-        closeBtn.textContent = '\u00d7';
-
-        const badge = document.createElement('div');
-        badge.className = 'kimi-30s-badge';
-        badge.textContent = 'Nagpur & Butibori MIDC Experts';
-
-        const heading = document.createElement('h2');
-        heading.id = 'kimi-30s-heading';
-        heading.className = 'kimi-30s-title';
-        heading.textContent = 'Call us to get the best property of your need.';
-
-        const sub = document.createElement('p');
-        sub.className = 'kimi-30s-sub';
-        sub.textContent = 'Tell us your plot size, budget, or shed requirement — speak directly with KIMI Properties for verified & off-market deals.';
-
-        const ctaRow = document.createElement('div');
-        ctaRow.className = 'kimi-30s-cta-row';
-
-        const callLink = document.createElement('a');
-        callLink.id = 'kimi-30s-call-btn';
-        callLink.className = 'kimi-30s-call-btn';
-        callLink.href = 'tel:+919696976950';
-        callLink.innerHTML = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg><span>Call Now: +91 96969 76950</span>';
-
-        const waLink = document.createElement('a');
-        waLink.id = 'kimi-30s-wa-btn';
-        waLink.className = 'kimi-30s-wa-btn';
-        waLink.href = `https://wa.me/919696976950?text=${waText}`;
-        waLink.target = '_blank';
-        waLink.rel = 'noopener noreferrer';
-        waLink.innerHTML = '<svg width="17" height="17" viewBox="0 0 448 512" fill="currentColor" aria-hidden="true"><path d="M380.9 97.1C339 55.1 283.2 32 223.9 32c-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480l114.1-29.9c32.7 17.8 69.4 27.2 107.4 27.2h.1c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157zm-157 341.6c-33.1 0-65.6-8.9-93.9-25.7l-6.7-4-69.8 18.3 18.7-68.1-4.4-7c-18.5-29.4-28.2-63.3-28.2-98.2 0-101.7 82.8-184.5 184.6-184.5 49.3 0 95.6 19.2 130.4 54.1 34.8 34.9 56.2 81.2 56.1 130.5 0 101.8-84.9 184.6-186.6 184.6zm101.2-138.2c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8-3.7 5.6-14.3 18-17.6 21.8-3.2 3.7-6.5 4.2-12 1.4-5.5-2.8-23.2-8.5-44.2-27.3-16.3-14.5-27.3-32.5-30.5-37.9-3.2-5.5-.3-8.5 2.5-11.2 2.5-2.5 5.5-6.5 8.3-9.7 2.8-3.2 3.7-5.5 5.6-9.2 1.9-3.7.9-6.9-.5-9.7-1.4-2.8-12.5-30.1-17.1-41.2-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2-3.7 0-9.7 1.4-14.8 6.9-5.1 5.6-19.4 19-19.4 46.3 0 27.3 19.9 53.7 22.6 57.4 2.8 3.7 39.1 59.7 94.8 83.8 13.2 5.8 23.5 9.2 31.5 11.8 13.3 4.2 25.4 3.6 35 2.2 10.7-1.6 32.8-13.4 37.4-26.3 4.6-13 4.6-24.1 3.2-26.3-1.4-2.2-5-3.5-10.5-6.3z"/></svg><span>WhatsApp Us</span>';
-
-        ctaRow.appendChild(callLink);
-        ctaRow.appendChild(waLink);
-
-        modal.appendChild(closeBtn);
-        modal.appendChild(badge);
-        modal.appendChild(heading);
-        modal.appendChild(sub);
-        modal.appendChild(ctaRow);
-        overlay.appendChild(modal);
-        document.body.appendChild(overlay);
-
-        const previousFocus = document.activeElement;
-        requestAnimationFrame(() => {
-            overlay.classList.add('is-open');
-            try { callLink.focus({ preventScroll: true }); } catch (e) {}
-        });
+        document.body.appendChild(card);
+        requestAnimationFrame(() => card.classList.add('is-open'));
 
         if (typeof window.clarity === 'function') {
-            try { window.clarity('event', 'prompt_30s_shown'); } catch (e) {}
+            try { window.clarity('event', 'concierge_shown'); } catch (e) {}
         }
 
-        const dismissModal = (reason) => {
+        const dismissCard = (reason) => {
             try { sessionStorage.setItem('kimi_30s_dismissed', '1'); } catch (e) {}
             if (reason && typeof window.clarity === 'function') {
                 try { window.clarity('event', reason); } catch (e) {}
             }
-            overlay.classList.remove('is-open');
-            document.removeEventListener('keydown', onKeyDown);
-            setTimeout(() => {
-                if (overlay.parentNode) overlay.parentNode.removeChild(overlay);
-                if (previousFocus && typeof previousFocus.focus === 'function') {
-                    try { previousFocus.focus({ preventScroll: true }); } catch (e) {}
-                }
-            }, 250);
+            card.classList.remove('is-open');
+            setTimeout(() => { if (card.parentNode) card.parentNode.removeChild(card); }, 250);
         };
 
-        const onKeyDown = (e) => {
-            if (e.key === 'Escape') dismissModal('prompt_30s_dismissed');
-        };
-        document.addEventListener('keydown', onKeyDown);
-
-        closeBtn.addEventListener('click', () => dismissModal('prompt_30s_dismissed'));
-        overlay.addEventListener('click', (e) => {
-            if (e.target === overlay) dismissModal('prompt_30s_dismissed');
-        });
-        callLink.addEventListener('click', () => {
-            setTimeout(() => dismissModal('prompt_30s_call_click'), 150);
-        });
-        waLink.addEventListener('click', () => {
-            setTimeout(() => dismissModal('prompt_30s_wa_click'), 150);
+        card.querySelector('.kimi-concierge-close').addEventListener('click', () => dismissCard('concierge_dismissed'));
+        const cForm = card.querySelector('.kimi-concierge-form');
+        cForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const phone = cForm.querySelector('input[name="phone"]').value;
+            const res = await submitKimiCallbackBooking({
+                phone,
+                name: 'Concierge Buyer',
+                slot: 'Call Me Now (5-15 min)',
+                visitType: 'Floating Concierge Callback',
+                propertyTitle: document.getElementById('pd-name')?.textContent?.trim() || pageTitle,
+                type: 'Booked Call Back',
+                label: 'Slide-In Concierge',
+                method: 'concierge_book_call',
+                feedbackEl: card.querySelector('.kimi-book-feedback'),
+                submitBtn: card.querySelector('.kimi-concierge-submit'),
+                formEl: cForm
+            });
+            if (res && res.ok) {
+                cForm.style.display = 'none';
+            }
         });
     };
 
-    setTimeout(showPrompt, waitMs);
+    setTimeout(showConcierge, waitMs);
 }
 
 

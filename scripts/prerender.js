@@ -604,7 +604,7 @@ function renderSharedHead({ title, metaDesc, canonicalUrl, ogImage = 'https://ww
     <meta name="twitter:description" content="${escapeHtml(metaDesc)}">
     <meta name="twitter:image" content="${escapeHtml(ogImage)}">
 ${schemaScripts}
-    <link rel="stylesheet" href="/style.css?v=4.8">
+    <link rel="stylesheet" href="/style.css?v=4.9">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -760,8 +760,8 @@ function renderSharedFooterAndScripts() {
             <span>WhatsApp Agent</span>
         </a>
     </div>
-    <script defer src="/property-helpers.js?v=2.0"></script>
-    <script defer src="/script.js?v=4.11"></script>
+    <script defer src="/property-helpers.js?v=2.1"></script>
+    <script defer src="/script.js?v=4.12"></script>
 </body>
 </html>`;
 }
@@ -798,6 +798,19 @@ function renderQuickCallbackStripHTML(contextLabel, ctaHref, ctaLabel) {
             <span>WhatsApp Direct</span>
         </a>
     </div>
+    <form class="kimi-inline-book-form qcb-book-inline" data-lead-type="Quick Call Back Booking" data-lead-label="Inline Strip Book Call" data-lead-method="strip_book_call">
+        <div class="qcb-book-grid">
+            <input type="tel" name="phone" inputmode="numeric" placeholder="Enter 10-digit mobile for a 5-min callback*" required>
+            <select name="slot" aria-label="Preferred callback time">
+                <option value="Call Me Now (5-15 min)">Call Immediately (5–15 min)</option>
+                <option value="Today 11 AM - 2 PM">Today 11 AM – 2 PM</option>
+                <option value="Today 3 PM - 7 PM">Today 3 PM – 7 PM</option>
+                <option value="Tomorrow Morning">Tomorrow Morning</option>
+            </select>
+            <button type="submit" class="qcb-book-btn">Book Call Back &rarr;</button>
+        </div>
+        <div class="kimi-book-feedback" hidden></div>
+    </form>
 </div>`;
 }
 

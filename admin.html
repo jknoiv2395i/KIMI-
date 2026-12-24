@@ -1021,7 +1021,7 @@
                                 ${sourceBadge}
                             </div>
                             <div style="font-size:14px;color:#1E293B;font-weight:600;margin-bottom:4px;">📞 ${esc(lead.phone)}${lead.email ? ' • ' + esc(lead.email) : ''}</div>
-                            <div style="font-size:13.5px;color:#475569;margin-bottom:4px;">${esc(lead.propertyTitle || lead.requirement || 'General Inquiry')}</div>
+                            <div style="font-size:13.5px;color:#475569;margin-bottom:4px;">${esc(lead.propertyTitle || 'General Inquiry')}${lead.requirement && lead.requirement !== lead.propertyTitle ? ' — ' + esc(lead.requirement) : ''}</div>
                             <div style="font-size:12px;color:#94A3B8;">Page: ${esc(lead.source || '/')} • ${esc(dt)}</div>
                         </div>
                         <div class="property-actions">

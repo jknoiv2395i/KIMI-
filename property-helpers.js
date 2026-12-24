@@ -80,7 +80,13 @@
         if (!prop) return 'On Request';
         const title = String(prop.name || '');
         let raw = String(prop.area || prop.plotArea || '').trim();
-        if (!raw) return 'On Request';
+        if (!raw) {
+            const titleAcreM = title.match(/\b(\d+(?:\.\d+)?)\s*Acres?\b/i);
+            if (titleAcreM) return `${titleAcreM[1]} Acres`;
+            const titleSqftM = title.match(/\b([\d,]+)\s*sq\.?\s*ft/i);
+            if (titleSqftM) return `${Number(titleSqftM[1].replace(/,/g, '')).toLocaleString('en-IN')} Sq.Ft.`;
+            return 'On Request';
+        }
 
         // Guard against admin entry extra trailing zero / decimal-for-comma / hectare-for-acre typos
         if (/25,000\s*sq\.?\s*ft/i.test(title) && /^250000\b/i.test(raw)) {
@@ -95,6 +101,7 @@
 
         raw = raw
             .replace(/\b(\d+(?:\.\d+)?)\.\s*aced\b/gi, '$1 Acre')
+            .replace(/\baced\b/gi, 'Acres')
             .replace(/\b1,96,0,20\b/g, '1,96,020')
             .replace(/\s+total$/i, '')
             .replace(/\bsq\.?\s*ft\.?/gi, 'Sq.Ft.')
@@ -265,6 +272,9 @@
         }
 
         let cleaned = raw
+            .replace(/\b1070007\s*sqft\b/gi, '10,700 Sq.Ft.')
+            .replace(/[\{\}]/g, ' ')
+            .replace(/\bfood zone nagpur\b/gi, 'Food Zone, Butibori MIDC, Nagpur')
             .replace(/\bwrehouse\b/gi, 'Warehouse')
             .replace(/\bwarehous\b/gi, 'Warehouse')
             .replace(/\bcomoany\b/gi, 'Company')
@@ -304,8 +314,10 @@
             cleaned = '10,700 Sq.Ft. Industrial Property for Rent in Hingna MIDC, Nagpur';
         } else if (/^4,500 Sq\. Meter industrial plot.*butibori/i.test(cleaned)) {
             cleaned = '4,500 Sq. Meter Industrial Plot (48,438 Sq.Ft.) for Sale in Butibori MIDC, Nagpur';
+        } else if (/^10,700 Sq\.Ft\. industrial company shed.*food zone/i.test(cleaned)) {
+            cleaned = '10,700 Sq.Ft. Industrial Shed (Food Zone) for Sale in Butibori MIDC, Nagpur';
         } else if (/^10,700 Sq\.Ft\. industrial company.*butibori/i.test(cleaned)) {
-            cleaned = '10,700 Sq.Ft. Industrial Property for Sale in Butibori MIDC, Nagpur';
+            cleaned = '10,700 Sq.Ft. Industrial Shed for Sale in Butibori MIDC, Nagpur';
         } else if (/^Plot area 16,000 Factory/i.test(cleaned)) {
             cleaned = '16,000 Sq.Ft. Plot & 13,000 Sq.Ft. Factory Shed (20 HP) for Sale & Rent in Butibori MIDC';
         } else if (/^Jambhla pani/i.test(cleaned)) {
@@ -346,9 +358,9 @@
             .replace(/\s+/g, ' ')
             .trim();
 
-        // Check Sale Price first on dual Sale & Rent strings
-        const saleSub = s.match(/sale\s*price\s*:?\s*([^|]+)/i);
-        const target = saleSub ? saleSub[1] : s;
+        // Check total/sale price first on compound strings (e.g. "2.15 crore total 15.05 crore" or "Sale Price: 2.50 Crore")
+        const totalSub = s.match(/(?:sale\s*price|total)\s*:?\s*([^|]+)/i);
+        const target = totalSub ? totalSub[1] : s;
 
         // Misplaced decimal on monthly rent like "1.65000" -> 165000
         const dotRent = target.match(/\b(\d+)\.(\d{5})\b/);
@@ -384,6 +396,12 @@
             .replace(/\bsqft\b/gi, 'Sq.Ft.')
             .replace(/\s{2,}/g, ' ')
             .trim();
+
+        // Format compound per-acre + total pricing cleanly
+        if (/(\d+(?:\.\d+)?)\s*Crore\s+total\s+(\d+(?:\.\d+)?)\s*Crore/i.test(str)) {
+            const m = str.match(/(\d+(?:\.\d+)?)\s*Crore\s+total\s+(\d+(?:\.\d+)?)\s*Crore/i);
+            return `₹${m[2]} Crore (₹${m[1]} Cr/Acre)`;
+        }
 
         // Catch misplaced dot instead of Indian comma on rent (e.g. "1.65000" -> "165000")
         if (/^\d+\.\d{5}$/.test(str)) {
@@ -480,8 +498,14 @@
             subject = `Industrial Shed ${txWord}`;
         } else if (/4,500\s*Sq\.\s*Meter Industrial Plot/i.test(titleClean)) {
             subject = '4,500 Sq. Meter Industrial Plot';
+        } else if (/Food Zone/i.test(titleClean) && /10,700/i.test(titleClean)) {
+            subject = `10,700 Sq.Ft. Shed (Food Zone)`;
         } else if (/10,700\s*Sq\.Ft\. Industrial/i.test(titleClean)) {
             subject = `10,700 Sq.Ft. Shed ${txWord}`;
+        } else if (/7\s*Acre Industrial Land/i.test(titleClean)) {
+            subject = `7 Acre Industrial Land ${txWord}`;
+        } else if (/3\.30\s*Acre Industrial/i.test(titleClean)) {
+            subject = `3.30 Acre Industrial Plot`;
         } else if (/Independent House for Sale/i.test(titleClean)) {
             subject = 'Independent House for Sale';
         } else if (/16,000\s*Sq\.Ft\. Plot & 13,000/i.test(titleClean)) {

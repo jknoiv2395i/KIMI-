@@ -7436,6 +7436,434 @@ h1, h2, h3, h4, h5, h6, .brand-text, .hero-title, .cta-title, .section-header h2
     }
 }
 
+/* =========================================================
+   Desktop Call Rescue Modal, Floating Concierge & Book-a-Call Forms
+   ========================================================= */
+.kimi-call-modal {
+    max-width: 490px;
+}
+
+.kimi-call-prop-tag {
+    margin: -2px 0 12px;
+    padding: 8px 12px;
+    background: #F1F5F9;
+    border: 1px solid #E2E8F0;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #1E293B;
+}
+
+.kimi-call-direct-box {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 14px;
+    background: #F8FAFC;
+    border: 1px solid #CBD5E1;
+    border-radius: 12px;
+    margin-bottom: 16px;
+}
+
+.kimi-call-direct-label {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #64748B;
+}
+
+.kimi-call-direct-num {
+    font-size: 18px;
+    font-weight: 800;
+    color: #0F172A;
+    letter-spacing: -0.01em;
+}
+
+.kimi-call-direct-btns {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.kimi-copy-num-btn {
+    background: #0F172A;
+    color: #FFFFFF;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.kimi-copy-num-btn.is-copied {
+    background: #059669;
+}
+
+.kimi-native-tel-link {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #1D4ED8;
+    text-decoration: underline;
+    padding: 6px 4px;
+}
+
+.kimi-modal-field-label {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+    color: #334155;
+    margin-bottom: 8px;
+}
+
+.kimi-slot-pills {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+    margin-bottom: 10px;
+}
+
+.kimi-slot-pill,
+.kimi-mode-pill {
+    padding: 8px 6px;
+    border-radius: 8px;
+    border: 1px solid #CBD5E1;
+    background: #F8FAFC;
+    color: #334155;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.14s ease;
+}
+
+.kimi-slot-pill.active,
+.kimi-mode-pill.active {
+    background: #0F172A;
+    border-color: #0F172A;
+    color: #FFFFFF;
+}
+
+.kimi-modal-inputs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+.kimi-modal-inputs input,
+.kimi-inline-input {
+    width: 100%;
+    padding: 11px 12px;
+    border-radius: 10px;
+    border: 1px solid #CBD5E1;
+    font-size: 14px;
+    font-family: var(--font-alt);
+    color: #0F172A;
+    background: #FFFFFF;
+    box-sizing: border-box;
+}
+
+.kimi-modal-inputs input:focus,
+.kimi-inline-input:focus {
+    outline: none;
+    border-color: #1D4ED8;
+    box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14);
+}
+
+.kimi-modal-submit-btn {
+    width: 100%;
+    padding: 13px 16px;
+    border-radius: 11px;
+    border: none;
+    background: #1D4ED8;
+    color: #FFFFFF;
+    font-family: var(--font-main);
+    font-size: 14.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.kimi-modal-submit-btn:hover {
+    background: #1E40AF;
+}
+
+.kimi-modal-footer-row {
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid #E2E8F0;
+    text-align: center;
+}
+
+.kimi-modal-wa-link {
+    font-size: 13px;
+    font-weight: 700;
+    color: #16A34A;
+    text-decoration: none;
+}
+
+.kimi-book-feedback {
+    margin-top: 10px;
+    padding: 12px 14px;
+    border-radius: 11px;
+    font-size: 13px;
+    line-height: 1.45;
+}
+
+.kimi-book-feedback.is-error {
+    background: #FEF2F2;
+    border: 1px solid #FECACA;
+    color: #B91C1C;
+}
+
+.kimi-book-feedback.is-success {
+    background: #ECFDF5;
+    border: 1px solid #A7F3D0;
+    color: #065F46;
+}
+
+.kimi-book-ok-title {
+    font-weight: 800;
+    font-size: 14px;
+    margin-bottom: 3px;
+}
+
+.kimi-book-ok-sub {
+    margin-bottom: 10px;
+}
+
+.kimi-book-ok-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.kimi-book-wa-confirm,
+.kimi-book-call-confirm {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 12px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.kimi-book-wa-confirm {
+    background: #16A34A;
+    color: #FFFFFF;
+}
+
+.kimi-book-call-confirm {
+    background: #0F172A;
+    color: #FFFFFF;
+}
+
+/* Non-Blocking Floating Concierge Card (Bottom Corner) */
+.kimi-concierge-card {
+    position: fixed;
+    right: 22px;
+    bottom: 24px;
+    z-index: 99990;
+    width: min(370px, calc(100vw - 24px));
+    background: #FFFFFF;
+    color: #0F172A;
+    border: 1px solid #CBD5E1;
+    border-radius: 16px;
+    padding: 16px 16px 14px;
+    box-shadow: 0 20px 44px -10px rgba(15, 23, 42, 0.28);
+    transform: translateY(20px);
+    opacity: 0;
+    transition: opacity 0.24s ease, transform 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.kimi-concierge-card.is-open {
+    transform: translateY(0);
+    opacity: 1;
+}
+
+.kimi-concierge-close {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 1px solid #E2E8F0;
+    background: #F8FAFC;
+    color: #475569;
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.kimi-concierge-badge {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #1D4ED8;
+    margin-bottom: 4px;
+    padding-right: 24px;
+}
+
+.kimi-concierge-title {
+    margin: 0 0 10px;
+    font-size: 14.5px;
+    font-weight: 800;
+    color: #0F172A;
+    line-height: 1.3;
+    padding-right: 20px;
+}
+
+.kimi-concierge-form {
+    display: flex;
+    gap: 6px;
+}
+
+.kimi-concierge-form input {
+    flex: 1;
+    min-width: 0;
+    padding: 9px 11px;
+    border-radius: 9px;
+    border: 1px solid #CBD5E1;
+    font-size: 13.5px;
+}
+
+.kimi-concierge-submit {
+    background: #0F172A;
+    color: #FFFFFF;
+    border: none;
+    border-radius: 9px;
+    padding: 9px 13px;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.kimi-concierge-links {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 9px;
+    font-size: 12px;
+    color: #64748B;
+}
+
+.kimi-concierge-links a {
+    color: #1D4ED8;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+/* Inline Callback Strips on Homepage, /properties, Hubs & Guides */
+.qcb-book-inline {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid rgba(148, 163, 184, 0.25);
+}
+
+.qcb-book-grid {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr auto;
+    gap: 8px;
+    align-items: center;
+}
+
+.qcb-book-grid input,
+.qcb-book-grid select {
+    padding: 11px 12px;
+    border-radius: 10px;
+    border: 1px solid rgba(148, 163, 184, 0.4);
+    background: rgba(255, 255, 255, 0.08);
+    color: #FFFFFF;
+    font-size: 13.5px;
+    font-family: var(--font-alt);
+}
+
+.qcb-book-grid select option {
+    background: #0F172A;
+    color: #FFFFFF;
+}
+
+.qcb-book-grid input::placeholder {
+    color: #94A3B8;
+}
+
+.qcb-book-btn {
+    padding: 11px 18px;
+    border-radius: 10px;
+    border: none;
+    background: #2563EB;
+    color: #FFFFFF;
+    font-size: 14px;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+    min-height: 44px;
+}
+
+.qcb-book-btn:hover {
+    background: #1D4ED8;
+}
+
+/* No-Results Off-Market Lead Recovery Box */
+.no-results-box {
+    background: #FFFFFF;
+    border: 1px solid #CBD5E1;
+    border-radius: 18px;
+    padding: 28px 24px;
+    text-align: center;
+    max-width: 680px;
+    margin: 24px auto;
+}
+
+.no-results-box h3 {
+    margin: 0 0 8px;
+    font-size: 20px;
+    color: #0F172A;
+}
+
+.no-results-box p {
+    margin: 0 0 18px;
+    font-size: 14px;
+    color: #475569;
+    line-height: 1.55;
+}
+
+.no-results-form-row {
+    display: grid;
+    grid-template-columns: 1.2fr 1.2fr auto;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+@media (max-width: 768px) {
+    .kimi-slot-pills {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .kimi-modal-inputs,
+    .qcb-book-grid,
+    .no-results-form-row {
+        grid-template-columns: 1fr;
+    }
+    .kimi-concierge-card {
+        left: 12px;
+        right: 12px;
+        bottom: 72px;
+        width: auto;
+        padding: 14px;
+    }
+}
+
 
 
 

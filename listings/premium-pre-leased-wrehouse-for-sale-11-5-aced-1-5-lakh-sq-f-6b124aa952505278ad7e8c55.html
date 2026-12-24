@@ -84,7 +84,7 @@
 </script>
     <link rel="icon" type="image/png" href="/assets/logo.png">
     <link rel="manifest" href="/manifest.json">
-    <link rel="stylesheet" href="/style.css?v=4.8">
+    <link rel="stylesheet" href="/style.css?v=4.9">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -140,8 +140,8 @@
         .pd-quick-cta-price-row { display: flex; align-items: baseline; gap: 6px; }
         .pd-quick-cta-price { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 22px; font-weight: 800; color: #0F172A; letter-spacing: -0.3px; }
         .pd-quick-cta-unit { font-size: 13px; color: #64748B; font-weight: 500; }
-        .pd-quick-cta-btns { display: flex; gap: 10px; align-items: center; flex: 1 1 auto; justify-content: flex-end; }
-        .pd-quick-cta-btns .pd-btn-call-agent, .pd-quick-cta-btns .pd-btn-wa-agent { width: auto; min-width: 175px; padding: 12px 18px; }
+        .pd-quick-cta-btns { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; flex: 1 1 auto; justify-content: flex-end; }
+        .pd-quick-cta-btns .pd-btn-book-call, .pd-quick-cta-btns .pd-btn-call-agent, .pd-quick-cta-btns .pd-btn-wa-agent { width: auto; min-width: 158px; padding: 11px 16px; white-space: nowrap; }
         
         .pd-gallery-grid { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 14px; height: 100%; }
         .pd-gallery-thumb { position: relative; width: 100%; height: 100%; overflow: hidden; cursor: pointer; border-radius: 12px; }
@@ -220,6 +220,13 @@
 
         .pd-btn-wa-agent { width: 100%; background: #25D366; color: #FFFFFF; border: none; padding: 12px; border-radius: 12px; font-size: 13px; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; transition: all 0.2s ease; }
         .pd-btn-wa-agent:hover { background: #1DA851; }
+        .pd-btn-book-call { width: 100%; background: #1D4ED8; color: #FFFFFF; border: none; padding: 12px 14px; border-radius: 12px; font-size: 13.5px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 7px; font-family: 'Plus Jakarta Sans', sans-serif; transition: background-color 0.16s ease, transform 0.14s ease; }
+        .pd-btn-book-call:hover { background: #1E40AF; transform: translateY(-1px); }
+        .pd-book-form-box { background: #F8FAFC; border: 1px solid #CBD5E1; border-radius: 14px; padding: 14px; margin-bottom: 16px; }
+        .pd-book-form-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; font-size: 14px; font-weight: 700; color: #0F172A; }
+        .pd-book-mode-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 8px; }
+        .pd-book-form-fields { display: flex; flex-direction: column; gap: 8px; }
+        .pd-book-form-fields input, .pd-book-form-fields select { width: 100%; padding: 10px 11px; border-radius: 9px; border: 1px solid #CBD5E1; font-size: 13.5px; font-family: 'Inter', sans-serif; color: #0F172A; background: #FFFFFF; box-sizing: border-box; }
 
         /* Bottom Promotion Box (Image 1 Style) */
         .pd-promo-box { background: #F0FDF4; border: 1px solid #DCFCE7; border-radius: 12px; padding: 14px; margin-top: 14px; }
@@ -270,7 +277,7 @@
             .pd-below-gallery-cta { flex-direction: column; align-items: stretch; gap: 12px; margin: -10px 0 20px; padding: 14px; border-radius: 14px; }
             .pd-quick-cta-price { font-size: 20px; }
             .pd-quick-cta-btns { flex-direction: column; align-items: stretch; gap: 8px; }
-            .pd-quick-cta-btns .pd-btn-call-agent, .pd-quick-cta-btns .pd-btn-wa-agent { width: 100%; min-width: 0; }
+            .pd-quick-cta-btns .pd-btn-book-call, .pd-quick-cta-btns .pd-btn-call-agent, .pd-quick-cta-btns .pd-btn-wa-agent { width: 100%; min-width: 0; }
             .pd-mobile-gallery-badge { position: absolute; bottom: 10px; right: 10px; background: rgba(15, 23, 42, 0.85); color: #FFFFFF; border: 1px solid rgba(255,255,255,0.2); padding: 6px 12px; border-radius: 16px; font-size: 11px; font-weight: 600; cursor: pointer; backdrop-filter: blur(4px); display: flex; align-items: center; gap: 4px; z-index: 10; }
             
             .pd-sec-heading { font-size: 18px; margin-bottom: 12px; }
@@ -387,9 +394,13 @@
                     </div>
                 </div>
                 <div class="pd-quick-cta-btns">
+                    <button type="button" id="pd-quick-book-btn" class="pd-btn-book-call" onclick="if(typeof window.openKimiBookCallModal==='function'){window.openKimiBookCallModal({propertyTitle:document.getElementById('pd-name')?.textContent?.trim()||''});}">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                        Book Free Call / Visit
+                    </button>
                     <a href="tel:+919696976950" id="pd-quick-call" class="pd-btn-call-agent">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-                        Call Agent Now
+                        Call +91 96969 76950
                     </a>
                     <a href="https://wa.me/919696976950?text=Hello%20KIMI%20Properties!%20I%20am%20interested%20in%20details%20and%20site%20visit%20for%3A%20%22Pre-Leased%2011.5%20Acre%20Warehouse%20(1.5%20Lakh%2B%20Sq.Ft.)%20on%20Samruddhi%20Expressway%2C%20Dhamangaon%22%20in%20Dhamangaon%2C%20Samruddhi%20Expressway.%20Please%20share%20price%20and%20inspection%20schedule." id="pd-quick-wa" class="pd-btn-wa-agent" target="_blank" rel="noopener noreferrer">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981z"/></svg>
@@ -546,16 +557,30 @@ www.kimiproperties.in</p>
                             <span class="pd-book-unit" id="pd-book-unit"></span>
                         </div>
 
-                        <!-- Schedule Visit Direct WhatsApp Box -->
-                        <a id="pd-site-visit-wa" class="pd-date-selector" href="https://wa.me/919696976950?text=Hello%20KIMI%20Properties!%20I%20would%20like%20to%20schedule%20a%20site%20visit%20for%3A%20%22Pre-Leased%2011.5%20Acre%20Warehouse%20(1.5%20Lakh%2B%20Sq.Ft.)%20on%20Samruddhi%20Expressway%2C%20Dhamangaon%22%20in%20Dhamangaon%2C%20Samruddhi%20Expressway." target="_blank" rel="noopener noreferrer" style="display: block; text-decoration: none;">
-                            <div style="display: flex; align-items: center; justify-content: space-between;">
-                                <div style="display: flex; align-items: center; gap: 10px;">
-                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#335C67" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-                                    <span style="font-weight: 600; font-size: 14px; color: #0F172A;">Schedule Site Visit</span>
-                                </div>
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                        <!-- Interactive Book Call & Schedule Site Visit Form -->
+                        <div class="pd-book-form-box" id="pd-book-call-panel">
+                            <div class="pd-book-form-head">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1D4ED8" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                                <span>Book Free Call or Site Visit</span>
                             </div>
-                        </a>
+                            <form class="kimi-inline-book-form pd-book-form-fields" id="pd-book-call-form" data-lead-type="Listing Call & Visit Booking" data-lead-label="Sidebar Book Call" data-lead-method="listing_book_call">
+                                <div class="pd-book-mode-row" role="group" aria-label="Booking type">
+                                    <button type="button" class="kimi-mode-pill active" data-visit-mode="10-Min Advisor Call">Advisor Call</button>
+                                    <button type="button" class="kimi-mode-pill" data-visit-mode="Physical Site Visit">Site Visit</button>
+                                </div>
+                                <input type="hidden" name="visitType" value="10-Min Advisor Call">
+                                <select name="slot" aria-label="Preferred call time">
+                                    <option value="Call Me Now (5-15 min)">Call Me Immediately (5–15 min)</option>
+                                    <option value="Today 11 AM - 2 PM">Today 11:00 AM – 2:00 PM</option>
+                                    <option value="Today 3 PM - 7 PM">Today 3:00 PM – 7:00 PM</option>
+                                    <option value="Tomorrow Morning">Tomorrow Morning</option>
+                                </select>
+                                <input type="tel" name="phone" inputmode="numeric" placeholder="Your 10-Digit Mobile / WhatsApp*" required>
+                                <input type="text" name="name" placeholder="Your Name (Optional)">
+                                <button type="submit" class="kimi-modal-submit-btn">Book Call &amp; Get 7/12 Papers &rarr;</button>
+                                <div class="kimi-book-feedback" hidden></div>
+                            </form>
+                        </div>
 
                         <!-- Breakdown Summary -->
                         <div class="pd-book-breakdown">
@@ -588,7 +613,7 @@ www.kimiproperties.in</p>
                         <div class="pd-book-actions">
                             <a href="tel:+919696976950" id="pd-btn-call" class="pd-btn-call-agent">
                                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-                                Call Agent Now
+                                Call Now: +91 96969 76950
                             </a>
                             <a href="https://wa.me/919696976950?text=Hello%20KIMI%20Properties!%20I%20am%20interested%20in%20details%20and%20site%20visit%20for%3A%20%22Pre-Leased%2011.5%20Acre%20Warehouse%20(1.5%20Lakh%2B%20Sq.Ft.)%20on%20Samruddhi%20Expressway%2C%20Dhamangaon%22%20in%20Dhamangaon%2C%20Samruddhi%20Expressway.%20Please%20share%20price%20and%20inspection%20schedule." id="pd-btn-wa" class="pd-btn-wa-agent" target="_blank" rel="noopener noreferrer">
                                 <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981z"/></svg>
@@ -657,9 +682,10 @@ www.kimiproperties.in</p>
                                window.location.hostname === '127.0.0.1' || 
                                window.location.hostname === '';
             const isFileProtocol = window.location.protocol === 'file:';
-            const isDifferentPort = window.location.port && window.location.port !== '3001';
+            const staticPreviewPorts = ['5500', '5501', '5173', '4173', '8080', '8000'];
+            const isStaticPreview = staticPreviewPorts.includes(window.location.port);
             
-            if (isFileProtocol || (isLocalDev && isDifferentPort)) {
+            if (isFileProtocol || (isLocalDev && isStaticPreview)) {
                 return 'http://localhost:3001' + path;
             }
             return path;
@@ -702,9 +728,12 @@ www.kimiproperties.in</p>
         }
 
         if (!prop) {
-            document.getElementById('pd-name').textContent = 'Property not found';
-            const rMeta = document.querySelector('meta[name="robots"]');
-            if (rMeta) rMeta.content = 'noindex, follow';
+            const hasSsrPage = Boolean(document.querySelector('.pd-page')?.dataset?.ssrId);
+            if (!hasSsrPage) {
+                document.getElementById('pd-name').textContent = 'Property not found';
+                const rMeta = document.querySelector('meta[name="robots"]');
+                if (rMeta) rMeta.content = 'noindex, follow';
+            }
             return;
         }
 
@@ -1162,7 +1191,7 @@ www.kimiproperties.in</p>
         };
     });
     </script>
-    <script defer src="/property-helpers.js?v=2.0"></script>
-    <script defer src="/script.js?v=4.11"></script>
+    <script defer src="/property-helpers.js?v=2.1"></script>
+    <script defer src="/script.js?v=4.12"></script>
 </body>
 </html>
